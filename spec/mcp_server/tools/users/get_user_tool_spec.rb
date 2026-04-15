@@ -9,13 +9,13 @@ RSpec.describe Tools::Users::GetUserTool do
   let(:server_context) { { user_id: current_user.id } }
 
   describe '.call' do
-    context "quand la cible est visible par current_user" do
+    context "when target is visible by current_user" do
       before do
         create(:membership, user: current_user, group: group)
         create(:membership, user: target_user, group: group)
       end
 
-      it "retourne les détails de l'utilisateur" do
+      it "returns user details" do
         result = described_class.call(server_context: server_context, user_id: target_user.id)
         expect(result).not_to be_error
         content = result.structured_content
@@ -24,13 +24,13 @@ RSpec.describe Tools::Users::GetUserTool do
         expect(content['account_type']).to eq('standard')
       end
 
-      it 'inclut les groupes communs' do
+      it 'includes common groups' do
         result = described_class.call(server_context: server_context, user_id: target_user.id)
         group_ids = result.structured_content['common_groups'].map { |g| g['id'] }
         expect(group_ids).to include(group.id)
       end
 
-      it 'inclut les enfants managés visibles' do
+      it 'includes visible managed children' do
         child = create(:managed_user, parent: target_user)
         create(:membership, user: child, group: group)
         result = described_class.call(server_context: server_context, user_id: target_user.id)
@@ -38,11 +38,37 @@ RSpec.describe Tools::Users::GetUserTool do
         expect(child_ids).to include(child.id)
       end
 
-      it 'exclut les enfants managés non visibles' do
+      it 'excludes non-visible managed children' do
         _invisible_child = create(:managed_user, parent: target_user)
         result = described_class.call(server_context: server_context, user_id: target_user.id)
         child_ids = result.structured_content['managed_children'].map { |c| c['id'] }
         expect(child_ids).to be_empty
+      end
+
+      it 'returns empty common_groups_via_children when no child-based connection' do
+        result = described_class.call(server_context: server_context, user_id: target_user.id)
+        expect(result.structured_content['common_groups_via_children']).to eq([])
+      end
+    end
+
+    context 'when target_user shares a group with a child of current_user but not directly' do
+      let(:child_group) { create(:group) }
+      let(:child) { create(:managed_user, parent: current_user) }
+
+      before do
+        create(:membership, user: child, group: child_group)
+        create(:membership, user: target_user, group: child_group)
+      end
+
+      it 'returns common_groups_via_children with the shared group' do
+        result = described_class.call(server_context: server_context, user_id: target_user.id)
+        group_ids = result.structured_content['common_groups_via_children'].map { |g| g['id'] }
+        expect(group_ids).to include(child_group.id)
+      end
+
+      it 'returns empty common_groups (no direct connection)' do
+        result = described_class.call(server_context: server_context, user_id: target_user.id)
+        expect(result.structured_content['common_groups']).to eq([])
       end
     end
 

@@ -18,15 +18,18 @@ module Tools
           },
           description: {
             type: "string",
-            description: "Description détaillée (optionnel)"
+            description: "Description détaillée (optionnel)",
+            nullable: true
           },
           price: {
             type: "number",
-            description: "Prix indicatif en euros (optionnel)"
+            description: "Prix indicatif en euros (optionnel)",
+            nullable: true
           },
           url: {
             type: "string",
-            description: "Lien vers le produit (optionnel)"
+            description: "Lien vers le produit (optionnel)",
+            nullable: true
           }
         },
         required: %w[title recipient_ids]

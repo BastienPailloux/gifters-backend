@@ -98,13 +98,13 @@ RSpec.describe "Api::V1::McpController", type: :request do
         }.to_json
       end
 
-      it "returns 403 Forbidden" do
+      it "returns 200 OK with JSON-RPC error (MCP protocol requires HTTP 200 for errors)" do
         without_partial_double_verification do
           allow(tool_klass).to receive(:respond_to?).and_call_original
           allow(tool_klass).to receive(:respond_to?).with(:authorize!).and_return(true)
           allow(tool_klass).to receive(:authorize!).and_return(false)
           post "/", params: body, headers: headers.merge('CONTENT_TYPE' => 'application/json')
-          expect(response).to have_http_status(:forbidden)
+          expect(response).to have_http_status(:ok)
         end
       end
 

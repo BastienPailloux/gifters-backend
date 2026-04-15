@@ -8,10 +8,10 @@ module Tools
       input_schema(
         properties: {
           id:          { type: "integer", description: "ID de l'idée de cadeau (obtenu via search_gift_ideas)" },
-          title:       { type: "string",  description: "Nouveau titre (optionnel)" },
-          description: { type: "string",  description: "Nouvelle description (optionnel)" },
-          price:       { type: "number",  description: "Nouveau prix en euros (optionnel)" },
-          url:         { type: "string",  description: "Nouveau lien produit (optionnel)" }
+          title:       { type: "string",  description: "Nouveau titre (optionnel)", nullable: true },
+          description: { type: "string",  description: "Nouvelle description (optionnel)", nullable: true },
+          price:       { type: "number",  description: "Nouveau prix en euros (optionnel)", nullable: true },
+          url:         { type: "string",  description: "Nouveau lien produit (optionnel)", nullable: true }
         },
         required: %w[id]
       )

@@ -24,9 +24,11 @@ module Tools
               properties: {
                 id:           { type: "integer" },
                 name:         { type: "string" },
-                account_type: { type: "string" }
+                account_type: { type: "string" },
+                connection:   { type: "string", enum: %w[direct via_child],
+                                description: "How this user is visible: 'direct' means you share a group, 'via_child' means you share a group only through one of your managed children" }
               },
-              required: %w[id name account_type]
+              required: %w[id name account_type connection]
             }
           }
         },
@@ -43,7 +45,7 @@ module Tools
 
           # 1. Fuzzy text search
           fuzzy_results = scope.where("name ILIKE ?", "%#{q}%").limit(10).to_a
-          return respond(fuzzy_results) if fuzzy_results.any?
+          return respond(fuzzy_results, user) if fuzzy_results.any?
 
           # 2. Vector fallback
           begin
@@ -52,9 +54,9 @@ module Tools
                                   .nearest_neighbors(:embedding, query_vector, distance: "cosine")
                                   .limit(5)
                                   .to_a
-            respond(vector_results)
+            respond(vector_results, user)
           rescue StandardError
-            respond([])
+            respond([], user)
           end
         end
 
@@ -65,8 +67,14 @@ module Tools
           User.find(user_id)
         end
 
-        def respond(users)
-          data = users.map { |u| Serializers::UserSerializer.serialize_compact(u).transform_keys(&:to_s) }
+        def respond(users, current_user)
+          direct_group_ids = Membership.where(user_id: current_user.id).pluck(:group_id).to_set
+          data = users.map do |u|
+            serialized = Serializers::UserSerializer.serialize_compact(u).transform_keys(&:to_s)
+            user_group_ids = Membership.where(user_id: u.id).pluck(:group_id)
+            connection = user_group_ids.any? { |gid| direct_group_ids.include?(gid) } ? "direct" : "via_child"
+            serialized.merge("connection" => connection)
+          end
           MCP::Tool::Response.new(
             [{ type: "text", text: data.to_json }],
             structured_content: { "users" => data }

@@ -31,6 +31,25 @@ module Tools
               required: %w[id name]
             }
           },
+          common_groups_via_children: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id:        { type: "integer" },
+                name:      { type: "string" },
+                via_child: {
+                  type: "object",
+                  properties: {
+                    id:   { type: "integer" },
+                    name: { type: "string" }
+                  },
+                  required: %w[id name]
+                }
+              },
+              required: %w[id name via_child]
+            }
+          },
           managed_children: {
             type: "array",
             items: {
@@ -44,7 +63,7 @@ module Tools
             }
           }
         },
-        required: %w[id name account_type common_groups managed_children]
+        required: %w[id name account_type common_groups common_groups_via_children managed_children]
       )
 
       class << self
@@ -68,8 +87,13 @@ module Tools
 
           raw  = Serializers::UserSerializer.serialize_full(target, current)
           data = raw.transform_keys(&:to_s)
-          data["common_groups"]    = data["common_groups"].map { |g| g.transform_keys(&:to_s) }
-          data["managed_children"] = data["managed_children"].map { |c| c.transform_keys(&:to_s) }
+          data["common_groups"]              = data["common_groups"].map { |g| g.transform_keys(&:to_s) }
+          data["common_groups_via_children"] = data["common_groups_via_children"].map do |g|
+            entry = g.transform_keys(&:to_s)
+            entry["via_child"] = entry["via_child"]&.transform_keys(&:to_s)
+            entry
+          end
+          data["managed_children"]           = data["managed_children"].map { |c| c.transform_keys(&:to_s) }
 
           MCP::Tool::Response.new(
             [{ type: "text", text: data.to_json }],
@@ -86,11 +110,12 @@ module Tools
 
         def error_content
           {
-            "id"               => 0,
-            "name"             => "",
-            "account_type"     => "standard",
-            "common_groups"    => [],
-            "managed_children" => []
+            "id"                        => 0,
+            "name"                      => "",
+            "account_type"              => "standard",
+            "common_groups"             => [],
+            "common_groups_via_children" => [],
+            "managed_children"          => []
           }
         end
       end

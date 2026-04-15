@@ -29,10 +29,33 @@ RSpec.describe Tools::Users::SearchUsersTool do
         expect(ids).not_to include(stranger.id)
       end
 
-      it 'retourne id, name, account_type' do
+      it 'returns id, name, account_type, connection for each user' do
         result = described_class.call(server_context: server_context, query: 'Alice')
         user_data = result.structured_content['users'].find { |u| u['id'] == alice.id }
-        expect(user_data.keys).to contain_exactly('id', 'name', 'account_type')
+        expect(user_data.keys).to contain_exactly('id', 'name', 'account_type', 'connection')
+      end
+
+      it 'marks direct group members as connection "direct"' do
+        result = described_class.call(server_context: server_context, query: 'Alice')
+        user_data = result.structured_content['users'].find { |u| u['id'] == alice.id }
+        expect(user_data['connection']).to eq('direct')
+      end
+    end
+
+    context 'when a user is visible only via a child group' do
+      let!(:child) { create(:managed_user, parent: user) }
+      let(:child_group) { create(:group) }
+      let!(:via_child_user) { create(:user, name: 'Charlie') }
+
+      before do
+        create(:membership, user: child, group: child_group)
+        create(:membership, user: via_child_user, group: child_group)
+      end
+
+      it 'marks the user as connection "via_child"' do
+        result = described_class.call(server_context: server_context, query: 'Charlie')
+        user_data = result.structured_content['users'].find { |u| u['id'] == via_child_user.id }
+        expect(user_data['connection']).to eq('via_child')
       end
     end
 

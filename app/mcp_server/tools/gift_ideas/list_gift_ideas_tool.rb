@@ -12,15 +12,18 @@ module Tools
           status: {
             type: "string",
             enum: %w[proposed buying bought],
-            description: "Filtrer par statut : proposed, buying, bought (optionnel)"
+            description: "Filtrer par statut : proposed, buying, bought (optionnel)",
+            nullable: true
           },
           group_id: {
             type: "integer",
-            description: "Filtrer par ID de groupe (optionnel)"
+            description: "Filtrer par ID de groupe (optionnel)",
+            nullable: true
           },
           recipient_id: {
             type: "integer",
-            description: "Filtrer par ID du destinataire (optionnel)"
+            description: "Filtrer par ID du destinataire (optionnel)",
+            nullable: true
           },
           limit: {
             type: "integer",

@@ -72,7 +72,7 @@ module Api
             jsonrpc: "2.0",
             error: { code: 4003, message: "Forbidden" },
             id: parsed["id"] || 0
-          }, status: :forbidden
+          }, status: :ok
         end
       end
 
@@ -98,7 +98,11 @@ module Api
         optional_missing = props - required - args.keys.map(&:to_s)
         return raw_body if optional_missing.empty?
 
-        optional_missing.each { |p| args[p] = nil }
+        optional_missing.each do |p|
+          prop = (schema[:properties] || {})[p.to_sym] || (schema[:properties] || {})[p]
+          next if prop&.key?(:enum) # null would fail enum validation
+          args[p] = nil
+        end
         parsed["params"]["arguments"] = args
         parsed.to_json
       end
