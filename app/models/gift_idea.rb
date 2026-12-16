@@ -99,12 +99,14 @@ class GiftIdea < ApplicationRecord
   }
 
   # Scope principal pour les idées visibles par un utilisateur
+  # Mirrors #visible_to? in SQL: recipients never see their gift; bought gifts are
+  # only visible to their creator and buyer; otherwise creator or common groups.
   scope :visible_to_user, ->(user) {
-    created_by_user(user)
-      .or(
-        not_for_user(user)
-          .for_users_in_common_groups(user)
-      )
+    not_for_user(user).and(
+      created_by_user(user)
+        .or(where(status: 'bought', buyer_id: user.id))
+        .or(for_users_in_common_groups(user).where.not(status: 'bought'))
+    )
   }
 
   # Methods
