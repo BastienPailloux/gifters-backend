@@ -28,7 +28,7 @@ Le serveur MCP, le chat IA (conversations, proxy SSE vers agent-gifters), pgvect
 ## CI & Release
 
 - CI `.github/workflows/ci.yml` bloquante : jobs `test` (RuboCop + RSpec) et `security` (Brakeman + bundle-audit). Nouvelles offenses RuboCop interdites (historique dans `.rubocop_todo.yml`).
-- Release via release-please sur `master` (`version.txt`, `CHANGELOG.md`, tags `vX.Y.Z`), déploiement Scalingo automatique, migrations via `postdeploy` du `Procfile`.
+- Release via release-please sur `master` (`version.txt`, `CHANGELOG.md`, tags `vX.Y.Z`), déploiement Scalingo automatique par archive (`deploy.yml`), migrations via `postdeploy` du `Procfile`.
 - Commits conventionnels obligatoires.
 
 ## Development Guidelines

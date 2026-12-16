@@ -1,0 +1,67 @@
+name: Deploy
+
+# Deploys a release tag to Scalingo by archive (git push deployments are not used:
+# they depend on Scalingo's git server). Called by release.yml after a release,
+# or run by hand from the Actions tab to (re)deploy any tag.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      SCALINGO_API_TOKEN:
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to deploy (e.g. v1.1.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SCALINGO_APP: gifters-backend
+  SCALINGO_REGION: osc-fr1
+  SCALINGO_CLI_VERSION: 1.53.0
+  SCALINGO_CLI_SHA256: a713e192e33e8b49132a906b09c763ad73999b7559763e99a410bbc95c96f656
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Validate tag
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid tag: $TAG (expected vX.Y.Z)"; exit 1
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" > /dev/null
+
+      - name: Install Scalingo CLI
+        run: |
+          archive="scalingo_${SCALINGO_CLI_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/Scalingo/cli/releases/download/${SCALINGO_CLI_VERSION}/${archive}"
+          echo "${SCALINGO_CLI_SHA256}  ${archive}" | sha256sum -c -
+          tar xzf "$archive"
+          sudo install "scalingo_${SCALINGO_CLI_VERSION}_linux_amd64/scalingo" /usr/local/bin/scalingo
+
+      - name: Deploy archive to Scalingo
+        env:
+          SCALINGO_API_TOKEN: ${{ secrets.SCALINGO_API_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          scalingo login --api-token "$SCALINGO_API_TOKEN"
+          scalingo --region "$SCALINGO_REGION" --app "$SCALINGO_APP" deploy \
+            "https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${TAG}.tar.gz" "$TAG"
