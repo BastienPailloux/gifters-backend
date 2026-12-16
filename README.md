@@ -202,7 +202,7 @@ users                # User accounts
 
 Le workflow `.github/workflows/ci.yml` tourne sur chaque PR et chaque push vers `develop` / `master`. Tous les contrôles sont **bloquants** :
 
-- **`test`** : RuboCop (offenses historiques listées dans `.rubocop_todo.yml`) puis RSpec avec SimpleCov, sur Postgres + pgvector
+- **`test`** : RuboCop (offenses historiques listées dans `.rubocop_todo.yml`) puis RSpec avec SimpleCov, sur Postgres
 - **`security`** : Brakeman (faux positifs justifiés dans `config/brakeman.ignore`) et bundle-audit
 
 ### 🚀 Release & déploiement

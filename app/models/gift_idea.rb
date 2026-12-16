@@ -1,8 +1,6 @@
 class GiftIdea < ApplicationRecord
   belongs_to :created_by, class_name: 'User'
   belongs_to :buyer, class_name: 'User', optional: true
-  has_neighbors :embedding
-  include Backgroundable
 
   # Relation many-to-many avec les destinataires
   has_many :gift_recipients, dependent: :destroy
@@ -21,7 +19,6 @@ class GiftIdea < ApplicationRecord
 
   # Callbacks
   before_validation :set_default_status
-  after_save :update_embedding_if_needed
 
   # Scopes
   scope :proposed, -> { where(status: 'proposed') }
@@ -126,14 +123,6 @@ class GiftIdea < ApplicationRecord
     update_columns(status: 'proposed', buyer_id: nil)
   end
 
-  def generate_embedding
-    text = "#{title} #{description}".strip
-    embedding_vector = MistralEmbeddingService.new.embed(text)
-    update_column(:embedding, embedding_vector)
-  rescue StandardError => e
-    Rails.logger.error("[GiftIdea#generate_embedding] id=#{id} #{e.class}: #{e.message}")
-  end
-
   def visible_to?(user)
     # Recipient rule is absolute — cannot see a gift intended for them
     return false if is_recipient?(user)
@@ -193,11 +182,5 @@ class GiftIdea < ApplicationRecord
 
   def set_default_status
     self.status ||= 'proposed'
-  end
-
-  def update_embedding_if_needed
-    return unless saved_change_to_title? || saved_change_to_description?
-
-    background_generate_embedding
   end
 end
