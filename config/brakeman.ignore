@@ -1,0 +1,19 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Mass Assignment",
+      "check_name": "PermitAttributes",
+      "fingerprint": "2ecacede3c24cf1b806c481bc7bbb2ef6436b4da0ce81ff233136887efe7c85b",
+      "file": "app/controllers/api/v1/invitations_controller.rb",
+      "note": "role is only settable by group admins (GroupPolicy#manage_invitations?) and constrained by Invitation::ROLES inclusion validation."
+    },
+    {
+      "warning_type": "Mass Assignment",
+      "check_name": "PermitAttributes",
+      "fingerprint": "9930ac483de5e1daf3417a9ee9f7366e87c3eee0cb57bd60910155c196284fec",
+      "file": "app/controllers/api/v1/memberships_controller.rb",
+      "note": "role is only settable by group admins (GroupPolicy#manage_memberships? / MembershipPolicy#update?) and constrained by Membership::ROLES inclusion validation."
+    }
+  ],
+  "brakeman_version": "7.1.0"
+}

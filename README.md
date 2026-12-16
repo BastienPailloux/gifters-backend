@@ -1,6 +1,6 @@
 # 🎁 Gifters Backend API
 
-[![Ruby](https://img.shields.io/badge/Ruby-3.4.2-red)](https://www.ruby-lang.org/)
+[![Ruby](https://img.shields.io/badge/Ruby-3.4.13-red)](https://www.ruby-lang.org/)
 [![Rails](https://img.shields.io/badge/Rails-8.0.3-red)](https://rubyonrails.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15.x-blue)](https://www.postgresql.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -168,7 +168,7 @@ users                # User accounts
 ## 🛠️ Technologies
 
 ### Core Stack
-- **Ruby 3.4.2**: Programming language
+- **Ruby 3.4.13**: Programming language
 - **Rails 8.0.3**: Web framework
 - **PostgreSQL 15.x**: Database
 - **Puma**: Web server
@@ -198,22 +198,26 @@ users                # User accounts
 
 ## 🔄 CI/CD
 
-Ce projet utilise un pipeline CI/CD complet via GitHub Actions pour automatiser le processus de test, build.
-
 ### ✅ Intégration Continue (CI)
 
-Le workflow CI (`rails-ci.yml`) s'exécute à chaque push sur les branches principales ou lors de pull requests pour garantir la qualité du code :
+Le workflow `.github/workflows/ci.yml` tourne sur chaque PR et chaque push vers `develop` / `master`. Tous les contrôles sont **bloquants** :
 
-- **Tests automatisés** : Exécution de la suite de tests RSpec complète
-- **Analyse de code** : Vérification du style de code avec RuboCop
-- **Scans de sécurité** : Analyse via Brakeman et Bundle Audit
-- **Couverture de tests** : Génération de rapports de couverture avec SimpleCov
+- **`test`** : RuboCop (offenses historiques listées dans `.rubocop_todo.yml`) puis RSpec avec SimpleCov, sur Postgres
+- **`security`** : Brakeman (faux positifs justifiés dans `config/brakeman.ignore`) et bundle-audit
 
+### 🚀 Release & déploiement
+
+- `develop` = intégration, `master` = production, merge uniquement par PR avec CI verte.
+- Commits conventionnels obligatoires (`feat:`, `fix:`, `chore:`…) : ils pilotent la version (`version.txt`) et le `CHANGELOG.md`.
+- Livrer : PR `develop → master`, puis merger la PR `chore(master): release X.Y.Z` ouverte par release-please (`.github/workflows/release.yml`) → tag `vX.Y.Z` + GitHub Release + déploiement Scalingo automatique + PR de back-merge `master → develop`.
+- Les migrations sont jouées par `postdeploy: bundle exec rails db:migrate` (`Procfile`).
+- Utiliser *merge commit* (pas de squash) pour la PR `develop → master` et la PR de back-merge.
+- Hotfix : `hotfix/*` depuis `master` → PR vers `master`.
+- Secrets requis : `RAILS_MASTER_KEY`, `RELEASE_PLEASE_TOKEN`, `SCALINGO_SSH_KEY`.
 
 ### 🔧 Maintenance automatisée
 
 - **Dependabot** : Mises à jour automatiques des dépendances via des pull requests
-- **Tests de pull requests** : Vérification automatique des nouvelles contributions
 
 ## 🔒 Security
 

@@ -86,6 +86,9 @@ class GiftIdeaPolicy < ApplicationPolicy
     # Visible via show? (créé par lui/enfant ou enfant destinataire - déjà exclu ci-dessus)
     return true if owned_by_user_or_children?(record)
 
+    # Parent peut acheter pour son enfant destinataire
+    return true if child_is_recipient?
+
     # Visible pour un de ses enfants (enfant partage un groupe avec un destinataire)
     if user.has_children?
       user.children.each do |child|
@@ -125,6 +128,26 @@ class GiftIdeaPolicy < ApplicationPolicy
     # Si un enfant est l'acheteur, le parent peut aussi annuler
     User.exists?(id: record.buyer_id, parent_id: user.id)
   end
+
+  # Annuler l'achat (en cours d'achat ou déjà acheté) : même règle que cancel_buying mais pour buying ou bought
+  def cancel_purchase?
+    return false unless record.status.in?(%w[buying bought])
+    return true if record.buyer_id == user.id
+
+    User.exists?(id: record.buyer_id, parent_id: user.id)
+  end
+
+  private
+
+  # Vérifie si l'un des destinataires du cadeau est un enfant de l'utilisateur courant
+  def child_is_recipient?
+    GiftRecipient.joins(:user)
+      .where(gift_idea_id: record.id)
+      .where(users: { parent_id: user.id })
+      .exists?
+  end
+
+  public
 
   # Méthode helper pour vérifier si un créateur peut créer pour un destinataire
   def self.can_create_for_recipient?(creator, recipient)

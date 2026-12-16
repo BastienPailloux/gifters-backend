@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    branches: [develop, master]
+
+jobs:
+  test:
+    name: test
+    # Pinned: postgresql-18-pgvector below matches the Postgres preinstalled on ubuntu-26.04
+    runs-on: ubuntu-26.04
+
+    # No Docker service container: pulling pgvector/pgvector from Docker Hub fails
+    # on GitHub-hosted runners ("authentication required"). Use the runner's
+    # preinstalled Postgres + pgvector from the PGDG apt repo instead.
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/gifters_test
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      DEVISE_JWT_SECRET_KEY: ${{ secrets.DEVISE_JWT_SECRET_KEY || 'dummy_key_for_tests' }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY || 'dummy_api_key' }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Postgres with pgvector
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-18-pgvector
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Setup database
+        run: bin/rails db:create db:schema:load
+
+      - name: RuboCop
+        run: bundle exec rubocop --parallel
+
+      - name: RSpec
+        run: bundle exec rspec
+        env:
+          COVERAGE: 'true'
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: code-coverage
+          path: coverage/
+
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Brakeman
+        run: bundle exec brakeman -z --no-pager
+
+      - name: Bundle Audit
+        run: bundle exec bundle-audit check --update

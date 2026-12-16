@@ -96,43 +96,43 @@ class GiftIdea < ApplicationRecord
   }
 
   # Scope principal pour les idées visibles par un utilisateur
+  # Mirrors #visible_to? in SQL: recipients never see their gift; bought gifts are
+  # only visible to their creator and buyer; otherwise creator or common groups.
   scope :visible_to_user, ->(user) {
-    created_by_user(user)
-      .or(
-        not_for_user(user)
-          .for_users_in_common_groups(user)
-      )
+    not_for_user(user).and(
+      created_by_user(user)
+        .or(where(status: 'bought', buyer_id: user.id))
+        .or(for_users_in_common_groups(user).where.not(status: 'bought'))
+    )
   }
 
   # Methods
   def mark_as_buying(user = nil)
-    # Mettre à jour le statut même si aucun utilisateur n'est fourni
-    result = update(status: 'buying')
-    # Si un utilisateur est fourni, mettre à jour l'acheteur également
-    update(buyer: user) if user && result
-    result
+    cols = { status: 'buying' }
+    cols[:buyer_id] = user.id if user
+    update_columns(cols)
   end
 
   def mark_as_bought(user = nil)
     buyer_to_set = user || self.buyer
-    update(status: 'bought', buyer: buyer_to_set)
+    update_columns(status: 'bought', buyer_id: buyer_to_set&.id)
+  end
+
+  # Annuler l'achat (en cours ou déjà marqué acheté) : remet le cadeau en "proposé" sans acheteur
+  def cancel_purchase
+    update_columns(status: 'proposed', buyer_id: nil)
   end
 
   def visible_to?(user)
-    # Si le cadeau est acheté...
+    # Recipient rule is absolute — cannot see a gift intended for them
+    return false if is_recipient?(user)
+
     if status == 'bought'
-      # Le créateur et l'acheteur peuvent toujours voir le cadeau acheté
-      return true if created_by_id == user.id || buyer_id == user.id
-      # Pour les autres, ils ne peuvent pas voir le cadeau acheté
-      return false
+      return created_by_id == user.id || buyer_id == user.id
     end
 
     # Le créateur peut toujours voir ses propres cadeaux
     return true if created_by_id == user.id
-
-    # Le destinataire ne peut pas voir le cadeau qui lui est destiné
-    # (sauf s'il est aussi le créateur, ce qui est déjà vérifié ci-dessus)
-    return false if is_recipient?(user)
 
     # Pour les autres utilisateurs, ils doivent avoir un groupe en commun avec tous les destinataires
     recipients.all? { |r| user.has_common_group_with?(r) }

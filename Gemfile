@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-ruby "3.4.2"
+ruby "3.4.13"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails"
@@ -103,6 +103,9 @@ group :development do
 
   # Visualiser les emails en développement
   gem "letter_opener"
+
+  # To optimize Claude Code
+  gem 'claude-on-rails'
 end
 
 group :test do

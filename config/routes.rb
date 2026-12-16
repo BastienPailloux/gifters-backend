@@ -52,6 +52,7 @@ Rails.application.routes.draw do
         member do
           put 'mark_as_buying'
           put 'mark_as_bought'
+          put 'cancel_purchase'
           get 'eligible_buyers'
         end
       end
@@ -73,6 +74,7 @@ Rails.application.routes.draw do
 
       # Route pour se désabonner de la newsletter
       delete 'newsletter/unsubscribe', to: 'newsletter_subscriptions#destroy'
+
     end
   end
 

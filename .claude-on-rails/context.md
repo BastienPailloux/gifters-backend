@@ -1,0 +1,43 @@
+# ClaudeOnRails Context
+
+This project uses ClaudeOnRails with a swarm of specialized agents for Rails development.
+
+## Project Information
+- **Rails Version**: 8.1.4.1
+- **Ruby Version**: 3.4.13
+- **Project Type**: API-only
+- **Test Framework**: RSpec
+
+## Swarm Configuration
+
+The claude-swarm.yml file defines specialized agents for different aspects of Rails development:
+- Each agent has specific expertise and works in designated directories
+- Agents collaborate to implement features across all layers
+- The architect agent coordinates the team
+
+## Key Models
+
+- `User` — `account_type: standard | managed`, lié via `parent_id` pour les comptes enfants
+- `GiftIdea` — statuts `proposed → buying → bought`, avec `created_by`, `buyer`, `recipients` (via `GiftRecipient`)
+- `Group` / `Membership` / `Invitation`
+
+## Chat IA & MCP — non livrés
+
+Le serveur MCP, le chat IA (conversations, proxy SSE vers agent-gifters), pgvector et les embeddings Mistral ont été retirés de `develop` car non finalisés. Le code est conservé sur la branche `feat/mcp-chat` ; il sera réintégré par PR une fois prêt.
+
+## CI & Release
+
+- CI `.github/workflows/ci.yml` bloquante : jobs `test` (RuboCop + RSpec) et `security` (Brakeman + bundle-audit). Nouvelles offenses RuboCop interdites (historique dans `.rubocop_todo.yml`).
+- Release via release-please sur `master` (`version.txt`, `CHANGELOG.md`, tags `vX.Y.Z`), déploiement Scalingo automatique, migrations via `postdeploy` du `Procfile`.
+- Commits conventionnels obligatoires.
+
+## Development Guidelines
+
+When working on this project:
+- Follow Rails conventions and best practices
+- Write tests for all new functionality (TDD: red → green → refactor)
+- Use strong parameters in controllers
+- Keep models focused with single responsibilities
+- Extract complex business logic to service objects
+- Ensure proper database indexing for foreign keys and queries
+- `# frozen_string_literal: true` est présent sur tous les fichiers — utiliser `String.new` pour les buffers mutables
