@@ -13,19 +13,12 @@ on:
 jobs:
   test:
     name: Tests & Linting
-    runs-on: ubuntu-latest
+    # Pinned: postgresql-18-pgvector below matches the Postgres preinstalled on ubuntu-26.04
+    runs-on: ubuntu-26.04
 
-    services:
-      postgres:
-        image: pgvector/pgvector:pg17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: gifters_test
-        ports:
-          - 5432:5432
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
-
+    # No Docker service container: pulling pgvector/pgvector from Docker Hub fails
+    # on GitHub-hosted runners ("authentication required"). Use the runner's
+    # preinstalled Postgres + pgvector from the PGDG apt repo instead.
     env:
       RAILS_ENV: test
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/gifters_test
@@ -36,6 +29,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Set up Postgres with pgvector
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-18-pgvector
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
