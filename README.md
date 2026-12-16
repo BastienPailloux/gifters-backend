@@ -211,6 +211,7 @@ Le workflow `.github/workflows/ci.yml` tourne sur chaque PR et chaque push vers 
 - Commits conventionnels obligatoires (`feat:`, `fix:`, `chore:`…) : ils pilotent la version (`version.txt`) et le `CHANGELOG.md`.
 - Livrer : PR `develop → master`, puis merger la PR `chore(master): release X.Y.Z` ouverte par release-please (`.github/workflows/release.yml`) → tag `vX.Y.Z` + GitHub Release + déploiement Scalingo automatique + PR de back-merge `master → develop`.
 - Les migrations sont jouées par `postdeploy: bundle exec rails db:migrate` (`Procfile`).
+- Utiliser *merge commit* (pas de squash) pour la PR `develop → master` et la PR de back-merge.
 - Hotfix : `hotfix/*` depuis `master` → PR vers `master`.
 - Secrets requis : `RAILS_MASTER_KEY`, `RELEASE_PLEASE_TOKEN`, `SCALINGO_SSH_KEY`.
 
