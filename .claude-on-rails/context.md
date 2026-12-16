@@ -57,6 +57,12 @@ Tools disponibles dans `Tools::GiftIdeas` :
 - `BackgroundMethodJob` (`app/jobs/background_method_job.rb`) — job générique qui invoque une méthode sur un modèle en arrière-plan
 - Les embeddings sont stockés dans `gift_ideas.embedding` (colonne pgvector), générés automatiquement après `create`/`update`
 
+## CI & Release
+
+- CI `.github/workflows/ci.yml` bloquante : jobs `test` (RuboCop + RSpec) et `security` (Brakeman + bundle-audit). Nouvelles offenses RuboCop interdites (historique dans `.rubocop_todo.yml`).
+- Release via release-please sur `master` (`version.txt`, `CHANGELOG.md`, tags `vX.Y.Z`), déploiement Scalingo automatique, migrations via `postdeploy` du `Procfile`.
+- Commits conventionnels obligatoires.
+
 ## Development Guidelines
 
 When working on this project:
