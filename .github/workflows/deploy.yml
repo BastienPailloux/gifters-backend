@@ -47,7 +47,12 @@ jobs:
           if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Invalid tag: $TAG (expected vX.Y.Z)"; exit 1
           fi
-          gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" > /dev/null
+          # Only deploy released tags that are part of master's history
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          status=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${TAG}...master" -q .status)
+          if [ "$status" != "identical" ] && [ "$status" != "ahead" ]; then
+            echo "Tag $TAG is not contained in master (compare status: $status)"; exit 1
+          fi
 
       - name: Install Scalingo CLI
         run: |
