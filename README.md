@@ -1,6 +1,6 @@
 # 🎁 Gifters Backend API
 
-[![Ruby](https://img.shields.io/badge/Ruby-3.4.2-red)](https://www.ruby-lang.org/)
+[![Ruby](https://img.shields.io/badge/Ruby-3.4.13-red)](https://www.ruby-lang.org/)
 [![Rails](https://img.shields.io/badge/Rails-8.0.3-red)](https://rubyonrails.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15.x-blue)](https://www.postgresql.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -168,7 +168,7 @@ users                # User accounts
 ## 🛠️ Technologies
 
 ### Core Stack
-- **Ruby 3.4.2**: Programming language
+- **Ruby 3.4.13**: Programming language
 - **Rails 8.0.3**: Web framework
 - **PostgreSQL 15.x**: Database
 - **Puma**: Web server
