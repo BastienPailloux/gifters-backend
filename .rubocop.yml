@@ -1,3 +1,8 @@
+inherit_from: .rubocop_todo.yml
+
+plugins:
+  - rubocop-rails
+
 AllCops:
   NewCops: enable
   TargetRubyVersion: 3.3
@@ -78,9 +83,6 @@ Style/HashSyntax:
 # Préférer les cas explicites de parenthèses
 Style/MethodCallWithArgsParentheses:
   Enabled: false
-
-Rails:
-  Enabled: true
 
 # Rails spécifique
 Rails/HasManyOrHasOneDependent:
