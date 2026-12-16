@@ -73,7 +73,8 @@ module Api
         }, status: :ok
       end
 
-      def respond_to_on_destroy
+      # Devise >= 5 passes `non_navigational_status:`; on renvoie toujours 200 en JSON.
+      def respond_to_on_destroy(**_options)
         render json: {
           status: { code: 200, message: 'Logged out successfully' }
         }, status: :ok
