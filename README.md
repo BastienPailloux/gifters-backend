@@ -4,7 +4,7 @@
 [![Rails](https://img.shields.io/badge/Rails-8.0.3-red)](https://rubyonrails.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15.x-blue)](https://www.postgresql.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI Status](https://github.com/BastienPailloux/gifters/actions/workflows/rails-ci.yml/badge.svg)](https://github.com/BastienPailloux/gifters/actions/workflows/rails-ci.yml)
+[![CI Status](https://github.com/BastienPailloux/gifters/actions/workflows/ci.yml/badge.svg)](https://github.com/BastienPailloux/gifters/actions/workflows/ci.yml)
 [![Maintainability](https://img.shields.io/badge/Maintainability-A-brightgreen)](https://codeclimate.com)
 [![Test Coverage](https://img.shields.io/badge/Coverage-88.46%25-brightgreen)](https://codecov.io)
 
