@@ -14,8 +14,8 @@ module Api
         user = User.find_by(email: email)
 
         if user && user.valid_password?(password)
-          # Connecter l'utilisateur avec Devise
-          sign_in(resource_name, user)
+          # Connecter l'utilisateur avec Devise, sans session : l'API est stateless (JWT)
+          sign_in(resource_name, user, store: false)
 
           # Le token JWT est automatiquement généré par devise-jwt
           token = request.env['warden-jwt_auth.token']

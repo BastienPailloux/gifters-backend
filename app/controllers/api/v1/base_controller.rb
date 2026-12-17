@@ -30,8 +30,13 @@ module Api
         @current_user ||= warden_user || jwt_user
       end
 
+      # Stateless API: only the JWT of the Authorization header authenticates.
+      # A session cookie alone (e.g. from the HTML UI) must never authenticate
+      # an API request, since API controllers have no CSRF protection.
       def warden_user
-        warden.authenticate(scope: :user) if warden.present?
+        return nil unless auth_header.present? && warden.present?
+
+        warden.authenticate(scope: :user, store: false)
       end
 
       def jwt_user
