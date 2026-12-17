@@ -5,7 +5,7 @@ This project uses ClaudeOnRails with a swarm of specialized agents for Rails dev
 ## Project Information
 - **Rails Version**: 8.1.4.1
 - **Ruby Version**: 3.4.13
-- **Project Type**: API-only
+- **Project Type**: Full-stack (API JSON `/api/v1` + vues HTML Hotwire derrière `NEW_UI`)
 - **Test Framework**: RSpec
 
 ## Swarm Configuration
@@ -24,6 +24,15 @@ The claude-swarm.yml file defines specialized agents for different aspects of Ra
 ## Chat IA & MCP — non livrés
 
 Le serveur MCP, le chat IA (conversations, proxy SSE vers agent-gifters), pgvector et les embeddings Mistral ont été retirés de `develop` car non finalisés. Le code est conservé sur la branche `feat/mcp-chat` ; il sera réintégré par PR une fois prêt.
+
+## UI HTML (Hotwire) — refonte « Ruban »
+
+- `ApplicationController` (ActionController::Base, CSRF, session, flash) pour les vues HTML ; l'API garde `Api::V1::BaseController` (ActionController::API, JWT).
+- Interrupteur `NEW_UI` (`lib/new_ui.rb`, désactivé par défaut) : contrainte de route, `GET /` sert `pages#home` quand actif, sinon le JSON historique.
+- Assets : Propshaft + importmap (Turbo, Stimulus) + tailwindcss-rails (Tailwind v4, source `app/assets/tailwind/application.css`, build dans `app/assets/builds/`). Dev : `bin/dev` (serveur + watch Tailwind).
+- Composants : ViewComponent dans `app/components/` (base `ApplicationComponent`), specs `type: :component`.
+- System specs : `spec/system/`, Chrome headless via Cuprite. Lancer `bin/rails tailwindcss:build` avant `rspec` si le CSS a changé.
+- Jobs : Solid Queue (prod), Cable : Solid Cable (prod), tables dans la base Postgres principale. Process `worker` (`bin/jobs`) dans le `Procfile`.
 
 ## CI & Release
 

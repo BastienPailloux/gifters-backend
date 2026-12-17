@@ -78,5 +78,10 @@ Rails.application.routes.draw do
     end
   end
 
+  # New Rails + Hotwire UI, hidden behind the NEW_UI switch (see lib/new_ui.rb).
+  constraints(NewUi) do
+    root "pages#home", as: :new_ui_root
+  end
+
   root "home#index"
 end

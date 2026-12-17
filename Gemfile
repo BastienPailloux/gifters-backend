@@ -8,8 +8,18 @@ gem "rails"
 # Use rack-cors for handling Cross-Origin Resource Sharing
 gem 'rack-cors'
 
-# The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
-gem "sprockets-rails"
+# The modern asset pipeline for Rails [https://github.com/rails/propshaft]
+gem "propshaft"
+
+# Tailwind CSS v4 for the Rails views [https://github.com/rails/tailwindcss-rails]
+gem "tailwindcss-rails", "~> 4.0"
+
+# Reusable, testable view components [https://viewcomponent.org]
+gem "view_component"
+
+# Database-backed adapters for Active Job and Action Cable (Postgres)
+gem "solid_queue"
+gem "solid_cable"
 
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.1"
@@ -111,5 +121,5 @@ end
 group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
-  gem "selenium-webdriver"
+  gem "cuprite"
 end
