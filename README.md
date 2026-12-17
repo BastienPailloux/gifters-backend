@@ -63,16 +63,24 @@
 Start the Rails server:
 
 ```bash
-bin/rails server
+bin/rails server   # API only
+# or
+bin/dev            # Rails server + Tailwind CSS watcher (HTML UI)
 ```
 
-The API will be available at http://localhost:3000.
+The API will be available at http://localhost:3000/api/v1.
+
+The new Rails + Hotwire UI (redesign "Ruban") is hidden behind the `NEW_UI`
+switch, disabled by default. Set `NEW_UI=true` to serve the HTML pages
+(`GET /` then renders `pages#home` instead of the JSON welcome message).
 
 ### Testing
 
-Run the test suite:
+Run the test suite (system specs in `spec/system` use headless Chrome via Cuprite,
+and need the Tailwind CSS build):
 
 ```bash
+bin/rails tailwindcss:build
 bin/rails spec
 # or
 bundle exec rspec
@@ -95,7 +103,10 @@ http://localhost:3000/api-docs
 ```
 backend-gifters/
 ├── app/                        # Application code
-│   ├── controllers/            # API controllers
+│   ├── assets/                 # Propshaft assets (tailwind/ source, builds/ output)
+│   ├── components/             # ViewComponents of the HTML UI
+│   ├── javascript/             # Importmap JS: Turbo + Stimulus controllers
+│   ├── controllers/            # HTML controllers (ApplicationController) + API controllers
 │   │   └── api/v1/            # API v1 endpoints
 │   │       ├── groups_controller.rb
 │   │       ├── children_controller.rb
@@ -179,6 +190,16 @@ users                # User accounts
 - **Devise-JWT**: JWT integration for Devise
 - **Pundit**: Authorization framework for fine-grained access control
 
+### HTML UI (Hotwire)
+- **Turbo + Stimulus** via **importmap**, assets served by **Propshaft**
+- **Tailwind CSS v4** via tailwindcss-rails
+- **ViewComponent**: reusable, testable view components
+
+### Background jobs & real time
+- **Solid Queue**: Active Job backend (production), run by the `worker` process (`bin/jobs`)
+- **Solid Cable**: Action Cable / Turbo Streams adapter (production)
+- Both store their data in the primary PostgreSQL database
+
 ### API & Views
 - **Jbuilder**: JSON template engine for API responses
 - **ActiveModel::Serializers**: JSON serialization
@@ -190,6 +211,7 @@ users                # User accounts
 - **SimpleCov**: Code coverage analysis
 - **Shoulda Matchers**: RSpec matchers for common use cases
 - **Pundit Matchers**: RSpec matchers for testing authorization policies
+- **Capybara + Cuprite**: system specs in headless Chrome
 
 ### Development Tools
 - **RuboCop**: Ruby code analyzer and formatter
@@ -202,7 +224,7 @@ users                # User accounts
 
 Le workflow `.github/workflows/ci.yml` tourne sur chaque PR et chaque push vers `develop` / `master`. Tous les contrôles sont **bloquants** :
 
-- **`test`** : RuboCop (offenses historiques listées dans `.rubocop_todo.yml`) puis RSpec avec SimpleCov, sur Postgres
+- **`test`** : RuboCop (offenses historiques listées dans `.rubocop_todo.yml`), build Tailwind, puis RSpec avec SimpleCov (system specs comprises, Chrome headless), sur Postgres
 - **`security`** : Brakeman (faux positifs justifiés dans `config/brakeman.ignore`) et bundle-audit
 
 ### 🚀 Release & déploiement
@@ -211,6 +233,7 @@ Le workflow `.github/workflows/ci.yml` tourne sur chaque PR et chaque push vers 
 - Commits conventionnels obligatoires (`feat:`, `fix:`, `chore:`…) : ils pilotent la version (`version.txt`) et le `CHANGELOG.md`.
 - Livrer : PR `develop → master`, puis merger la PR `chore(master): release X.Y.Z` ouverte par release-please (`.github/workflows/release.yml`) → tag `vX.Y.Z` + GitHub Release + déploiement Scalingo automatique + PR de back-merge `master → develop`.
 - Les migrations sont jouées par `postdeploy: bundle exec rails db:migrate` (`Procfile`).
+- Le `Procfile` déclare aussi un process `worker` (Solid Queue, `bin/jobs`) : il doit être scalé à 1 container sur Scalingo, sinon les jobs (dont les mails `deliver_later`) ne sont pas exécutés.
 - Utiliser *merge commit* (pas de squash) pour la PR `develop → master` et la PR de back-merge.
 - Déploiement par archive via `.github/workflows/deploy.yml` ; redéployer un tag à la main : Actions → *Deploy* → *Run workflow*.
 - Hotfix : `hotfix/*` depuis `master` → PR vers `master`.
