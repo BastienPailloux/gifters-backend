@@ -19,21 +19,28 @@ module Ruban
 
     def initialize(value:, max:, label: nil, tone: :ruban, size: :md)
       super()
-      @value = value
-      @max = max
+      # Same bounds for the fill and for what assistive technology announces.
+      @max = tidy([max.to_f, 0].max)
+      @value = tidy(value.to_f.clamp(0, @max))
       @label = label
       @tone = TONES.fetch(tone.to_sym) { raise ArgumentError, "unknown tone: #{tone}" }
       @size = SIZES.fetch(size.to_sym) { raise ArgumentError, "unknown size: #{size}" }
     end
 
     def call
-      tag.div(class: class_names('block overflow-hidden rounded-full', @tone[:track], @size), **accessibility) do
+      # A span (display: block) so the bar is valid inside inline elements, e.g. a pill.
+      tag.span(class: class_names('block overflow-hidden rounded-full', @tone[:track], @size), **accessibility) do
         tag.span(class: "block h-full rounded-full #{@tone[:fill]}",
                  style: "width: #{self.class.percent(@value, @max)}%")
       end
     end
 
     private
+
+    # 90.0 -> 90, 12.5 stays 12.5 (aria-valuenow="90", not "90.0").
+    def tidy(number)
+      number == number.to_i ? number.to_i : number
+    end
 
     def accessibility
       return { 'aria-hidden': 'true' } if @label.nil?

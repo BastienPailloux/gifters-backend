@@ -34,4 +34,13 @@ RSpec.describe 'Styleguide', type: :request do
 
     expect(response).to have_http_status(:not_found)
   end
+
+  it 'serves the stylesheet with fingerprinted, self-hosted font URLs' do
+    get ActionController::Base.helpers.asset_path('tailwind.css')
+
+    expect(response).to have_http_status(:ok)
+    %w[inter-latin-variable.woff2 bricolage-grotesque-latin-variable.woff2].each do |font|
+      expect(response.body).to include(%(url("#{ActionController::Base.helpers.asset_path(font)}")))
+    end
+  end
 end

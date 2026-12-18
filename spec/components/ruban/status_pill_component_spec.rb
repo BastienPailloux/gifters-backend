@@ -26,7 +26,8 @@ RSpec.describe Ruban::StatusPillComponent, type: :component, locale: :fr do
 
     expect(page).to have_css('span.bg-beurre', text: "À plusieurs · 60\u00A0/\u00A0120\u00A0€")
     expect(page).to have_css('.tabular-nums', text: "60\u00A0/\u00A0120\u00A0€")
-    expect(page).to have_css('span.bg-beurre div[aria-hidden="true"] > span[style="width: 50%"]')
+    expect(page).to have_css('span.bg-beurre > span[aria-hidden="true"] > span[style="width: 50%"]')
+    expect(page).to have_no_css('span div')
   end
 
   it 'keeps decimal amounts' do
