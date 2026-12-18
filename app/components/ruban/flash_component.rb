@@ -20,7 +20,8 @@ module Ruban
     }.freeze
 
     # rubocop:disable-next Metrics/ParameterLists -- each one is a distinct, optional part of the message
-    def initialize(tone:, title:, body: nil, action_label: nil, action_href: nil, duration: :default)
+    def initialize(tone:, title:, body: nil, action_label: nil, action_href: nil, duration: :default,
+                   classes: nil)
       super()
       @tone = TONES.fetch(tone.to_sym) { raise ArgumentError, "unknown tone: #{tone}" }
       @title = title
@@ -28,6 +29,7 @@ module Ruban
       @action_label = action_label
       @action_href = action_href
       @duration = duration == :default ? default_duration : duration
+      @classes = classes
     end
 
     def call
@@ -44,7 +46,7 @@ module Ruban
 
     def container_classes
       class_names('group relative flex w-full items-start gap-3 overflow-hidden rounded-[18px] py-3.5 pr-3.5 pl-4',
-                  @tone[:classes])
+                  @tone[:classes], @classes)
     end
 
     def data_attributes
@@ -80,8 +82,10 @@ module Ruban
     def timer
       return unless @duration
 
+      # Not group-hover: Tailwind v4 wraps it in @media (hover: hover), which some
+      # browsers with a mouse do not report (headless Chrome on Linux).
       tag.span(class: 'absolute bottom-0 left-0 h-1 w-full animate-flash-timer bg-beurre ' \
-                      'group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]',
+                      '[.group:hover_&]:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]',
                data: { flash_target: 'timer', action: 'animationend->flash#dismiss' }, 'aria-hidden': 'true')
     end
   end
