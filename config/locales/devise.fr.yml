@@ -1,0 +1,56 @@
+# Devise messages in French, in the tutoiement of the Ruban charte.
+# Apostrophes are typographic (’), non-breaking spaces before « ? ! : ».
+
+fr:
+  devise:
+    confirmations:
+      confirmed: "Ton adresse e-mail est confirmée."
+      send_instructions: "Tu vas recevoir dans quelques minutes un e-mail pour confirmer ton adresse."
+      send_paranoid_instructions: "Si un compte existe pour cette adresse, tu vas recevoir dans quelques minutes un e-mail pour la confirmer."
+    failure:
+      account_managed: "Ce profil est géré par un parent\u00A0: il ne peut pas se connecter."
+      already_authenticated: "Tu es déjà connecté·e."
+      inactive: "Ton compte n’est pas encore activé."
+      invalid: "Adresse e-mail ou mot de passe incorrect."
+      locked: "Ton compte est verrouillé."
+      last_attempt: "Il te reste une tentative avant que ton compte soit verrouillé."
+      not_found_in_database: "Adresse e-mail ou mot de passe incorrect."
+      timeout: "Ta session a expiré. Connecte-toi à nouveau pour continuer."
+      unauthenticated: "Connecte-toi pour continuer."
+      unconfirmed: "Confirme ton adresse e-mail pour continuer."
+    omniauth_callbacks:
+      failure: "Impossible de te connecter avec %{kind}\u00A0: «\u00A0%{reason}\u00A0»."
+      success: "Connecté·e avec ton compte %{kind}."
+    passwords:
+      no_token: "Le lien de réinitialisation n’est pas valide. Utilise le lien complet reçu par e-mail."
+      send_instructions: "C’est parti\u00A0: tu vas recevoir un e-mail pour choisir un nouveau mot de passe."
+      send_paranoid_instructions: "Si un compte existe pour cette adresse, tu vas recevoir un e-mail pour choisir un nouveau mot de passe."
+      updated: "Ton mot de passe est changé, tu es connecté·e."
+      updated_not_active: "Ton mot de passe est changé."
+    registrations:
+      destroyed: "Ton compte est supprimé. À bientôt, on l’espère\u00A0!"
+      signed_up: "Bienvenue sur Gifters\u00A0!"
+      signed_up_but_inactive: "Ton compte est créé, mais il n’est pas encore activé."
+      signed_up_but_locked: "Ton compte est créé, mais il est verrouillé."
+      signed_up_but_unconfirmed: "On t’a envoyé un e-mail avec un lien pour activer ton compte."
+      update_needs_confirmation: "Ton compte est mis à jour. Confirme ta nouvelle adresse avec le lien reçu par e-mail."
+      updated: "Ton compte est mis à jour."
+      updated_but_not_signed_in: "Ton mot de passe a changé\u00A0: connecte-toi à nouveau."
+    sessions:
+      signed_in: "Te revoilà\u00A0!"
+      signed_out: "À bientôt\u00A0!"
+      already_signed_out: "À bientôt\u00A0!"
+    unlocks:
+      send_instructions: "Tu vas recevoir dans quelques minutes un e-mail pour déverrouiller ton compte."
+      send_paranoid_instructions: "Si un compte existe pour cette adresse, tu vas recevoir un e-mail pour le déverrouiller."
+      unlocked: "Ton compte est déverrouillé. Connecte-toi pour continuer."
+  errors:
+    messages:
+      already_confirmed: "est déjà confirmée, connecte-toi"
+      confirmation_period_expired: "doit être confirmée sous %{period}, demandes-en une nouvelle"
+      expired: "a expiré, demandes-en un nouveau"
+      not_found: "introuvable"
+      not_locked: "n’est pas verrouillé"
+      not_saved:
+        one: "Une erreur empêche d’enregistrer\u00A0:"
+        other: "%{count} erreurs empêchent d’enregistrer\u00A0:"

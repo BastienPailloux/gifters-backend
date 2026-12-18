@@ -123,3 +123,5 @@ group :test do
   gem "capybara"
   gem "cuprite"
 end
+
+gem "rails-i18n", "~> 8.1"

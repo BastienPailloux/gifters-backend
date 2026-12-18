@@ -1,0 +1,48 @@
+en:
+  users:
+    auth:
+      tagline: "Nobody sees what we are preparing for them."
+    sessions:
+      new:
+        title: "Sign in · Gifters"
+        heading: "Good to see you again"
+        no_account: "No account yet?"
+        sign_up: "Create your circle"
+        email: "Email address"
+        email_placeholder: "firstname@example.com"
+        password: "Password"
+        forgot_password: "Forgot it?"
+        submit: "Sign in"
+    registrations:
+      new:
+        title: "Sign up · Gifters"
+        heading: "Create your account"
+        already_member: "Already have an account?"
+        sign_in: "Sign in"
+        name: "First name"
+        email: "Email address"
+        email_placeholder: "firstname@example.com"
+        password: "Password"
+        password_hint:
+          one: "At least %{count} character."
+          other: "At least %{count} characters."
+        submit: "Create my account"
+    passwords:
+      new:
+        title: "Forgot password · Gifters"
+        heading: "Forgot your password"
+        intro: "Enter your email address, we will send you a link to choose a new one."
+        email: "Email address"
+        email_placeholder: "firstname@example.com"
+        submit: "Get the link"
+        back: "Back to sign in"
+      edit:
+        title: "New password · Gifters"
+        heading: "Choose a new password"
+        password: "New password"
+        submit: "Change my password"
+  dashboards:
+    show:
+      title: "Dashboard · Gifters"
+      greeting: "Hello %{name}"
+      sign_out: "Sign out"

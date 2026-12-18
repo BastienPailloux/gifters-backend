@@ -1,0 +1,7 @@
+<% content_for :title, t(".title") %>
+
+<section class="flex flex-col items-start gap-6">
+  <h1 class="font-display text-4xl font-extrabold tracking-tight"><%= t(".greeting", name: current_user.name) %></h1>
+  <%= button_to t(".sign_out"), destroy_user_session_path, method: :delete,
+                class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:secondary]) %>
+</section>

@@ -1,5 +1,4 @@
 Rails.application.routes.draw do
-  # devise_for :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -8,6 +7,30 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  # New Rails + Hotwire UI, hidden behind the NEW_UI switch (see lib/new_ui.rb).
+  constraints(NewUi) do
+    root "pages#home", as: :new_ui_root
+
+    # Web authentication by session cookie (Devise scope :user). The API keeps
+    # its own stateless JWT scope (:api_v1_user) below. Declared first on
+    # purpose: Devise::Mapping.find_scope!(user) returns the first mapping of
+    # User, and the remember cookie, stored location and sign out hooks use it.
+    scope path_names: { new: 'nouveau', edit: 'modifier' } do
+      devise_for :users,
+                 path: '',
+                 only: %i[sessions passwords],
+                 controllers: { sessions: 'users/sessions', passwords: 'users/passwords' },
+                 path_names: { sign_in: 'connexion', sign_out: 'deconnexion', password: 'mot-de-passe' }
+    end
+
+    devise_scope :user do
+      get 'inscription' => 'users/registrations#new', as: :new_user_registration
+      post 'inscription' => 'users/registrations#create', as: :user_registration
+    end
+
+    get 'tableau-de-bord' => 'dashboards#show', as: :dashboard
+  end
 
   namespace :api do
     namespace :v1, defaults: { format: :json } do
@@ -76,11 +99,6 @@ Rails.application.routes.draw do
       delete 'newsletter/unsubscribe', to: 'newsletter_subscriptions#destroy'
 
     end
-  end
-
-  # New Rails + Hotwire UI, hidden behind the NEW_UI switch (see lib/new_ui.rb).
-  constraints(NewUi) do
-    root "pages#home", as: :new_ui_root
   end
 
   # Ruban design system: tokens and components, development and test only.
