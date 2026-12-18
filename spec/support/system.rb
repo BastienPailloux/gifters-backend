@@ -3,7 +3,8 @@
 require 'capybara/cuprite'
 
 # System specs run in headless Chrome driven over CDP (Cuprite), no chromedriver needed.
-Capybara.register_driver(:cuprite) do |app|
+# Not named :cuprite: Rails `driven_by :cuprite` registers its own driver with default options.
+Capybara.register_driver(:headless_chrome_cdp) do |app|
   Capybara::Cuprite::Driver.new(
     app,
     window_size: [1400, 1000],
@@ -17,6 +18,6 @@ end
 
 RSpec.configure do |config|
   config.before(:each, type: :system) do
-    driven_by :cuprite
+    driven_by :headless_chrome_cdp
   end
 end
