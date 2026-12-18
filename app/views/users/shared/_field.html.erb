@@ -1,0 +1,10 @@
+<%# Labelled Ruban text field. Locals: form (scope), attribute, label, type, and optional value, aside (link next to the label), options. %>
+<% field_id = "#{scope}_#{attribute}" %>
+<div class="flex flex-col gap-1.5">
+  <div class="flex items-baseline justify-between gap-3">
+    <%= label_tag field_id, label, class: "text-sm font-semibold" %>
+    <%= local_assigns[:aside] %>
+  </div>
+  <%= render Ruban::InputComponent.new(name: "#{scope}[#{attribute}]", type: type, value: local_assigns[:value],
+                                       id: field_id, class: "w-full", **local_assigns.fetch(:options, {})) %>
+</div>

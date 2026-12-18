@@ -51,4 +51,12 @@ RSpec.describe FlashComponent, type: :component, locale: :fr do
     region = page.find('[data-turbo-temporary]')
     expect(region[:class].split).to include('fixed', 'top-3', 'inset-x-2.5', 'sm:top-6', 'sm:right-6', 'sm:w-[400px]')
   end
+
+  it 'fits the surrounding column when embedded (auth screens), without floating over the page' do
+    render_inline(described_class.new(flash: { 'alert' => 'Oops' }, embedded: true))
+
+    expect(page).to have_css("[role='alert'].bg-ruban", text: 'Oops')
+    expect(page).to have_no_css('.fixed')
+    expect(page).to have_css('[data-turbo-temporary].flex.flex-col.gap-3')
+  end
 end

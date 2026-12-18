@@ -10,6 +10,7 @@ class DeviseMailer < Devise::Mailer
 
     # Inclure le token dans l'email via la variable @token (utilisée dans le template)
     @token = token
+    @reset_url = reset_password_url_for(token)
 
     # Récupérer la préférence de langue de l'utilisateur ou utiliser la langue par défaut
     user_locale = record.locale.presence || I18n.default_locale.to_s
@@ -29,6 +30,18 @@ class DeviseMailer < Devise::Mailer
       # La méthode avec super utilisera automatiquement le bon template
       # basé sur la locale courante (reset_password_instructions.fr.html.erb)
       super
+    end
+  end
+
+  private
+
+  # Nouvelle UI Rails (NEW_UI) : page de réinitialisation servie par Rails,
+  # sinon celle du frontend React. Le même token marche sur les deux.
+  def reset_password_url_for(token)
+    if NewUi.enabled?
+      edit_user_password_url(reset_password_token: token)
+    else
+      "#{@frontend_url}/reset-password?reset_password_token=#{token}"
     end
   end
 end

@@ -39,6 +39,17 @@ RSpec.describe DeviseMailer, type: :mailer do
       expect(mail.body.encoded).to include("http://test.host/reset-password?reset_password_token=#{token}")
     end
 
+    context "when the new UI (NEW_UI) is enabled" do
+      before { allow(NewUi).to receive(:enabled?).and_return(true) }
+
+      it "links to the Rails reset password page instead of the React one" do
+        body = mail.body.encoded
+
+        expect(body).to include("http://test.example.com/mot-de-passe/modifier?reset_password_token=#{token}")
+        expect(body).not_to include("/reset-password?")
+      end
+    end
+
     it "uses default frontend URL when ENV variable is not set" do
       allow(ENV).to receive(:[]).with('FRONTEND_URL').and_return(nil)
       mail = described_class.reset_password_instructions(user, token)

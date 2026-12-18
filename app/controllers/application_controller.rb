@@ -5,4 +5,16 @@
 # Api::V1::BaseController (ActionController::API, stateless JWT) instead.
 class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
+
+  protected
+
+  # Back to the page that required a session (e.g. an invitation link),
+  # stored by Devise when authenticate_user! redirected to the sign in page.
+  def after_sign_in_path_for(resource_or_scope)
+    stored_location_for(resource_or_scope) || dashboard_path
+  end
+
+  def after_sign_out_path_for(_resource_or_scope)
+    new_user_session_path
+  end
 end

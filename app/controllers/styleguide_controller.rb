@@ -10,10 +10,9 @@ class StyleguideController < ApplicationController
     trait: 'Trait', blanc: 'Blanc'
   }.freeze
 
-  helper_method :color_name
+  include FrenchLocale
 
-  # The charte is written in French; full locale switching comes with i18n (GIF-7).
-  around_action :use_french
+  helper_method :color_name
 
   def show
     @colors = Ruban::Palette::COLORS
@@ -22,10 +21,6 @@ class StyleguideController < ApplicationController
   end
 
   private
-
-  def use_french(&)
-    I18n.with_locale(:fr, &)
-  end
 
   def color_name(key)
     COLOR_NAMES.fetch(key)

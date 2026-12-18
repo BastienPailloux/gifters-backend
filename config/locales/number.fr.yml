@@ -4,3 +4,7 @@ fr:
       separator: ","
       delimiter: "\u202F" # narrow no-break space: 1 200
       precision: 2
+    # rails-i18n empties the delimiter of number_with_precision: keep 1 200.
+    precision:
+      format:
+        delimiter: "\u202F"

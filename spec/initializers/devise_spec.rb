@@ -24,4 +24,10 @@ RSpec.describe 'Devise configuration' do
 
     expect(Devise.secret_key).to eq(Rails.application.credentials.secret_key_base)
   end
+
+  # Remember cookie, stored location and sign out hooks resolve the scope with
+  # find_scope!: it must be the web session scope, not the API JWT one.
+  it 'resolves a user to the web session scope (:user) first' do
+    expect(Devise::Mapping.find_scope!(build(:user))).to eq(:user)
+  end
 end

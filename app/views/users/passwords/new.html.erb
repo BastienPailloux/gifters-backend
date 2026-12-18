@@ -1,0 +1,19 @@
+<% content_for :title, t(".title") %>
+
+<header>
+  <h1 class="font-display text-4xl font-extrabold tracking-tight"><%= t(".heading") %></h1>
+  <p class="mt-1.5 text-base text-encre-douce"><%= t(".intro") %></p>
+</header>
+
+<%= render "users/shared/errors", resource: resource %>
+
+<%= form_with url: user_password_path, scope: resource_name, method: :post, class: "flex flex-col gap-[18px]" do %>
+  <%= render "users/shared/field", scope: resource_name, attribute: :email, type: :email, value: resource.email,
+                                   label: t(".email"),
+                                   options: { autocomplete: "email", required: true, autofocus: true,
+                                              placeholder: t(".email_placeholder") } %>
+  <%= render Ruban::ButtonComponent.new(type: :submit, class: "w-full") do %><%= t(".submit") %><% end %>
+<% end %>
+
+<%= link_to t(".back"), new_user_session_path,
+            class: "self-center p-2 text-[15px] font-semibold text-ruban hover:text-ruban-fonce" %>

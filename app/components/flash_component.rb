@@ -13,9 +13,13 @@ class FlashComponent < ApplicationComponent
   REGION_CLASSES = 'fixed inset-x-2.5 top-3 z-50 flex flex-col gap-3 ' \
                    'max-sm:[&>*:not(:last-child)]:hidden sm:inset-x-auto sm:top-6 sm:right-6 sm:w-[400px]'
 
-  def initialize(flash:)
+  EMBEDDED_CLASSES = 'flex flex-col gap-3'
+
+  # embedded: in the flow of its column (auth screens) instead of floating over the page.
+  def initialize(flash:, embedded: false)
     super()
     @messages = flash.to_h.stringify_keys.slice(*TONES.keys).compact_blank
+    @embedded = embedded
   end
 
   def render?
@@ -24,7 +28,7 @@ class FlashComponent < ApplicationComponent
 
   def call
     # Temporary: Turbo does not cache it, so going back never replays a message.
-    tag.div(class: REGION_CLASSES, data: { turbo_temporary: true }) do
+    tag.div(class: @embedded ? EMBEDDED_CLASSES : REGION_CLASSES, data: { turbo_temporary: true }) do
       safe_join(@messages.map { |type, message| render(message_component(TONES.fetch(type), message)) })
     end
   end
