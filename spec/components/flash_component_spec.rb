@@ -52,6 +52,20 @@ RSpec.describe FlashComponent, type: :component, locale: :fr do
     expect(region[:class].split).to include('fixed', 'top-3', 'inset-x-2.5', 'sm:top-6', 'sm:right-6', 'sm:w-[400px]')
   end
 
+  it 'keeps only the latest message on mobile, even once it is gone (no :last-child rule)' do
+    render_inline(described_class.new(flash: { 'alert' => 'Oops', 'notice' => 'Saved' }))
+
+    expect(page.find("[role='alert']")[:class].split).to include('max-sm:hidden')
+    expect(page.find("[role='status']")[:class].split).not_to include('max-sm:hidden')
+    expect(page.find('[data-turbo-temporary]')[:class]).not_to include('last-child')
+  end
+
+  it 'shows every message in the column when embedded' do
+    render_inline(described_class.new(flash: { 'alert' => 'Oops', 'notice' => 'Saved' }, embedded: true))
+
+    expect(page).to have_no_css('.max-sm\\:hidden')
+  end
+
   it 'fits the surrounding column when embedded (auth screens), without floating over the page' do
     render_inline(described_class.new(flash: { 'alert' => 'Oops' }, embedded: true))
 

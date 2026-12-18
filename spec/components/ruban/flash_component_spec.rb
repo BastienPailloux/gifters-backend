@@ -76,6 +76,12 @@ RSpec.describe Ruban::FlashComponent, type: :component, locale: :fr do
     expect(rendered_content).not_to match(/\bshadow/)
   end
 
+  it 'accepts extra classes' do
+    render_inline(described_class.new(tone: :error, title: 'Oups', classes: 'max-sm:hidden'))
+
+    expect(page.find("[role='alert']")[:class].split).to include('max-sm:hidden', 'bg-ruban')
+  end
+
   it 'rejects an unknown tone' do
     expect { described_class.new(tone: :party, title: 'x') }.to raise_error(ArgumentError, /party/)
   end
