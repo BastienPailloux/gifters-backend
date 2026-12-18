@@ -24,3 +24,5 @@ en:
       label: "Product link"
       placeholder: "Paste a product link"
       submit: "Add"
+    flash:
+      close: "Close"

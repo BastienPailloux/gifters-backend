@@ -46,6 +46,14 @@
   /* Round and generous: 16 px corners. */
   --radius-ruban: 16px;
 
+  /* Flash messages: the Beurre bar shows the time left (duration set by flash_controller.js). */
+  --animate-flash-timer: flash-timer 5s linear forwards;
+
+  @keyframes flash-timer {
+    from { width: 100%; }
+    to { width: 0; }
+  }
+
   /* No drop shadows in the charte. */
   --shadow-*: initial;
   --drop-shadow-*: initial;

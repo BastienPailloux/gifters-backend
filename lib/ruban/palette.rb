@@ -31,14 +31,15 @@ module Ruban
       %i[blanc ruban], %i[ruban papier], %i[ruban blanc], %i[ruban_fonce kraft],
       %i[blanc ruban_fonce], %i[ruban_fonce papier], %i[ruban_fonce blanc], # hover states
       %i[ruban_encre ruban_pale],
-      %i[blanc sapin], %i[sapin blanc], %i[sapin papier], %i[sapin sapin_pale],
+      %i[blanc sapin], %i[sapin blanc], %i[sapin papier], %i[sapin sapin_pale], %i[sapin_pale sapin],
       %i[beurre encre], %i[papier encre]
     ].freeze
 
     # Pairs that look fine but fail WCAG AA: do not use them for text.
     FORBIDDEN_PAIRS = [
-      %i[ruban kraft],      # use ruban_fonce on Kraft
-      %i[encre_pale beurre] # only encre on Beurre
+      %i[ruban kraft], # use ruban_fonce on Kraft
+      %i[encre_pale beurre], # only encre on Beurre
+      %i[ruban_pale ruban] # white on Ruban (error flash)
     ].freeze
 
     module_function
