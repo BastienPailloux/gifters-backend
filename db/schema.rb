@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,8 +25,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "buyer_id"
+    t.bigint "occasion_id"
     t.index ["buyer_id"], name: "index_gift_ideas_on_buyer_id"
     t.index ["created_by_id"], name: "index_gift_ideas_on_created_by_id"
+    t.index ["occasion_id"], name: "index_gift_ideas_on_occasion_id"
   end
 
   create_table "gift_recipients", force: :cascade do |t|
@@ -74,6 +76,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.datetime "updated_at", null: false
     t.index ["group_id"], name: "index_memberships_on_group_id"
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "occasion_participants", force: :cascade do |t|
+    t.bigint "occasion_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["occasion_id", "user_id"], name: "index_occasion_participants_on_occasion_id_and_user_id", unique: true
+    t.index ["occasion_id"], name: "index_occasion_participants_on_occasion_id"
+    t.index ["user_id"], name: "index_occasion_participants_on_user_id"
+  end
+
+  create_table "occasions", force: :cascade do |t|
+    t.bigint "group_id", null: false
+    t.string "kind", null: false
+    t.string "title"
+    t.date "date", null: false
+    t.bigint "celebrated_user_id"
+    t.decimal "budget", precision: 10, scale: 2
+    t.boolean "auto_generated", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["celebrated_user_id"], name: "index_occasions_on_celebrated_user_id"
+    t.index ["date"], name: "index_occasions_on_date"
+    t.index ["group_id", "celebrated_user_id", "date"], name: "index_occasions_auto_birthdays_unique", unique: true, where: "auto_generated"
+    t.index ["group_id"], name: "index_occasions_on_group_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -262,6 +290,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "gift_ideas", "occasions"
   add_foreign_key "gift_ideas", "users", column: "buyer_id"
   add_foreign_key "gift_ideas", "users", column: "created_by_id"
   add_foreign_key "gift_recipients", "gift_ideas"
@@ -270,6 +299,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100000) do
   add_foreign_key "invitations", "users", column: "created_by_id"
   add_foreign_key "memberships", "groups"
   add_foreign_key "memberships", "users"
+  add_foreign_key "occasion_participants", "occasions"
+  add_foreign_key "occasion_participants", "users"
+  add_foreign_key "occasions", "groups"
+  add_foreign_key "occasions", "users", column: "celebrated_user_id"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

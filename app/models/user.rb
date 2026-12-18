@@ -18,6 +18,11 @@ class User < ApplicationRecord
   has_many :gift_recipients, dependent: :destroy
   has_many :received_gift_ideas, through: :gift_recipients, source: :gift_idea
 
+  # Occasions
+  has_many :celebrated_occasions, class_name: 'Occasion', foreign_key: 'celebrated_user_id',
+                                  dependent: :destroy, inverse_of: :celebrated_user
+  has_many :occasion_participants, dependent: :destroy
+
   # Validations
   validates :name, presence: true
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :standard?
@@ -29,6 +34,7 @@ class User < ApplicationRecord
 
   # Callbacks
   before_validation :set_default_account_type
+  after_update :reschedule_birthdays, if: :saved_change_to_birthday?
 
   # Methods
   def managed?
@@ -148,6 +154,10 @@ class User < ApplicationRecord
     return false if managed?
     return false if persisted? && password.blank? && password_confirmation.blank?
     true
+  end
+
+  def reschedule_birthdays
+    Occasion.reschedule_birthdays_for!(self)
   end
 
   def set_default_account_type

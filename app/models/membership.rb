@@ -11,6 +11,8 @@ class Membership < ApplicationRecord
 
   # Callbacks
   before_validation :set_default_role
+  after_create :create_upcoming_birthday
+  after_destroy :remove_upcoming_birthday
 
   # Methods
   def admin?
@@ -26,6 +28,14 @@ class Membership < ApplicationRecord
   end
 
   private
+
+  def create_upcoming_birthday
+    Occasion.ensure_birthday!(user, group_id) if user&.birthday
+  end
+
+  def remove_upcoming_birthday
+    Occasion.remove_upcoming_birthdays!(user, group_id) if user
+  end
 
   def set_default_role
     self.role ||= 'member'
