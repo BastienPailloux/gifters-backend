@@ -79,4 +79,8 @@ RSpec.describe Ruban::CountdownComponent, type: :component, locale: :fr do
   it 'requires days or a date' do
     expect { described_class.new }.to raise_error(ArgumentError)
   end
+
+  it 'refuses both days and a date, which could contradict each other' do
+    expect { described_class.new(days: 3, on: Date.new(2026, 12, 25)) }.to raise_error(ArgumentError)
+  end
 end

@@ -55,6 +55,15 @@ RSpec.describe 'Countdown', type: :system do
     expect(countdown).to have_css('[data-countdown-target="today"]', exact_text: 'Jour J')
   end
 
+  it 'shows next year\'s Christmas Eve in the styleguide once this one is over' do
+    at = Time.utc(2026, 12, 27, 9)
+    browse_from('Europe/Paris', at: at)
+
+    travel_to(at) { visit '/styleguide' }
+
+    expect(countdown['aria-label']).to eq('Dans 362 jours')
+  end
+
   it 'hides the countdown once the local date has passed' do
     at = Time.utc(2026, 12, 25, 9) # 10h le 25/12 à Paris
     browse_from('Europe/Paris', at: at)

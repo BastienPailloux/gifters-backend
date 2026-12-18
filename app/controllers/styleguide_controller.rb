@@ -18,9 +18,17 @@ class StyleguideController < ApplicationController
     @colors = Ruban::Palette::COLORS
     @pairs = contrast_rows(Ruban::Palette::TEXT_PAIRS, allowed: true) +
              contrast_rows(Ruban::Palette::FORBIDDEN_PAIRS, allowed: false)
+    @christmas_eve = christmas_eve
   end
 
   private
+
+  # Next Christmas Eve for the countdown demo, kept the day after: it may
+  # still be the day itself in the browser's time zone.
+  def christmas_eve
+    eve = Date.new(Date.current.year, 12, 24)
+    eve < Date.yesterday ? eve.next_year : eve
+  end
 
   def color_name(key)
     COLOR_NAMES.fetch(key)

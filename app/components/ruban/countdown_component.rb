@@ -12,7 +12,7 @@ module Ruban
   class CountdownComponent < ApplicationComponent
     def initialize(days: nil, on: nil)
       super()
-      raise ArgumentError, 'pass days: or on:' if days.nil? && on.nil?
+      raise ArgumentError, 'pass days: or on:, not both' if days.nil? == on.nil?
 
       @on = on&.to_date
       @days = days || (@on - Date.current).to_i
