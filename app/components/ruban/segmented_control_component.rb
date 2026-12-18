@@ -11,13 +11,14 @@ module Ruban
             'peer-checked:border-encre peer-checked:bg-encre peer-checked:font-semibold peer-checked:text-papier ' \
             'peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-encre'
 
-    def initialize(name:, legend:, options:, selected: nil)
+    def initialize(name:, legend:, options:, selected: nil, id: nil)
       super()
       @name = name
       @legend = legend
       @options = options.map { |option| Array(option).values_at(0, -1) }
       @selected = selected&.to_s
-      @prefix = "#{name.to_s.parameterize(separator: '_')}_#{SecureRandom.hex(3)}"
+      # Deterministic ids: pass id: when the same name appears twice on a page.
+      @prefix = id || name.to_s.parameterize(separator: '_')
     end
 
     def call

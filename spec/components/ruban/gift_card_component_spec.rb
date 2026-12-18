@@ -12,8 +12,8 @@ RSpec.describe Ruban::GiftCardComponent, type: :component, locale: :fr do
     render_inline(card)
 
     expect(page).to have_css('article h3', text: 'Tasse en grès émaillé')
-    expect(page).to have_css('.tabular-nums', text: '32 €')
-    expect(page).to have_text('32 € · Atelier Terre')
+    expect(page).to have_css('.tabular-nums', text: "32\u00A0€")
+    expect(page).to have_text("32\u00A0€ · Atelier Terre")
     expect(page).to have_css('span', text: 'Disponible')
   end
 
@@ -40,7 +40,7 @@ RSpec.describe Ruban::GiftCardComponent, type: :component, locale: :fr do
       component.with_status(status: :shared, collected: 90, goal: 120)
     end
 
-    expect(page).to have_text('À plusieurs · 90 / 120 €')
+    expect(page).to have_text("À plusieurs · 90\u00A0/\u00A0120\u00A0€")
   end
 
   it 'renders without price, merchant nor status' do
@@ -56,5 +56,11 @@ RSpec.describe Ruban::GiftCardComponent, type: :component, locale: :fr do
     classes = page.find('article')[:class]
     expect(classes).to include('rounded-ruban')
     expect(classes).not_to include('shadow')
+  end
+
+  it 'never breaks the line between the price and the euro sign' do
+    render_inline(described_class.new(title: 'Tasse', price: 32))
+
+    expect(rendered_content).to include("32\u00A0€")
   end
 end

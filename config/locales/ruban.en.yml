@@ -1,11 +1,12 @@
 en:
   ruban:
+    amount: "€%{amount}"
     status_pill:
       available: "Available"
       reserved_by_me: "Reserved by you"
       shared: "Shared gift"
       bought: "Bought"
-      amounts: "€%{collected} / €%{goal}"
+      amounts: "€%{collected}\u00A0/\u00A0€%{goal}"
     secret_band:
       hidden_from: "%{names} can’t see this section"
     countdown:

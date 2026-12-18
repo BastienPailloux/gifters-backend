@@ -3,13 +3,14 @@
 module Ruban
   # "Coller le lien d'un produit" field with its submit button.
   class ProductLinkFieldComponent < ApplicationComponent
-    def initialize(url:, name: 'url', value: nil, method: :post)
+    def initialize(url:, name: 'url', value: nil, method: :post, id: nil)
       super()
       @url = url
       @name = name
       @value = value
       @method = method
-      @field_id = "product_link_#{SecureRandom.hex(3)}"
+      # Deterministic id: pass id: when the field appears twice on a page.
+      @field_id = id || "product_link_#{name.to_s.parameterize(separator: '_')}"
     end
 
     def call

@@ -37,4 +37,16 @@ RSpec.describe Ruban::SegmentedControlComponent, type: :component do
     expect(page).to have_field('Moi', type: 'radio')
     expect(page).to have_css('input[value="Léa"]')
   end
+
+  it 'renders the same HTML every time (stable ids, cache and Turbo friendly)' do
+    render = -> { render_inline(described_class.new(name: 'profile', legend: 'Pour qui', options: options)).to_html }
+
+    expect(render.call).to eq(render.call)
+  end
+
+  it 'accepts an explicit id prefix' do
+    render_inline(described_class.new(name: 'profile', legend: 'Pour qui', options: options, id: 'wish_for'))
+
+    expect(page).to have_css('input#wish_for_0 + label[for="wish_for_0"]')
+  end
 end

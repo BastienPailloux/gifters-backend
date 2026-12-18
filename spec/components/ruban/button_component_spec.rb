@@ -57,4 +57,11 @@ RSpec.describe Ruban::ButtonComponent, type: :component do
   it 'rejects an unknown variant' do
     expect { described_class.new(variant: :danger) }.to raise_error(ArgumentError, /variant/)
   end
+
+  it 'renders a disabled button, not a clickable link, when disabled with an href' do
+    render_inline(described_class.new(href: '/gifts/new', disabled: true).with_content('Ajouter'))
+
+    expect(page).to have_button('Ajouter', disabled: true)
+    expect(page).to have_no_link
+  end
 end

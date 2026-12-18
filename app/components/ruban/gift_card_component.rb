@@ -41,7 +41,8 @@ module Ruban
     end
 
     def subtitle
-      parts = [(tag.span("#{amount(@price)} €", class: 'tabular-nums') if @price), @merchant].compact
+      parts = [(tag.span(t('ruban.amount', amount: amount(@price)), class: 'tabular-nums') if @price),
+               @merchant].compact
       return if parts.empty?
 
       tag.p(safe_join(parts, ' · '), class: 'text-sm text-encre-pale')

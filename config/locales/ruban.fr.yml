@@ -1,11 +1,13 @@
 fr:
   ruban:
+    amount: "%{amount}\u00A0€"
     status_pill:
       available: "Disponible"
       reserved_by_me: "Réservé par toi"
       shared: "À plusieurs"
       bought: "Acheté"
-      amounts: "%{collected} / %{goal} €"
+      # Non-breaking spaces (U+00A0): an amount never wraps on two lines.
+      amounts: "%{collected}\u00A0/\u00A0%{goal}\u00A0€"
     secret_band:
       hidden_from: "%{names} ne voit pas cette section"
     countdown:

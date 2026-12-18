@@ -5,6 +5,8 @@ module Ruban
   class AvatarStackComponent < ApplicationComponent
     def initialize(names:, max: 3)
       super()
+      raise ArgumentError, 'max must be at least 1' if max < 1
+
       @names = Array(names).map(&:to_s)
       @max = max
     end
@@ -14,7 +16,8 @@ module Ruban
     end
 
     def call
-      tag.div(role: 'group', 'aria-label': @names.join(', '), class: 'flex') do
+      # One image labelled by every name: the avatars themselves are decorative.
+      tag.div(role: 'img', 'aria-label': @names.join(', '), class: 'flex') do
         safe_join(avatars + [overflow].compact)
       end
     end

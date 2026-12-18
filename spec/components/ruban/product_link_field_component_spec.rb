@@ -23,4 +23,12 @@ RSpec.describe Ruban::ProductLinkFieldComponent, type: :component, locale: :fr d
     expect(page.find('input[type="url"]')[:class]).to match(/\bh-12\b/)
     expect(page.find('button')[:class]).to match(/\bmin-h-11\b/)
   end
+
+  it 'renders the same HTML every time and accepts an explicit id' do
+    first = render_inline(described_class.new(url: '/wishes')).to_html
+    expect(render_inline(described_class.new(url: '/wishes')).to_html).to eq(first)
+
+    render_inline(described_class.new(url: '/wishes', id: 'new_wish_url'))
+    expect(page).to have_css('label[for="new_wish_url"] + input#new_wish_url')
+  end
 end

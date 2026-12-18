@@ -25,7 +25,8 @@ module Ruban
       body = safe_join([(render(IconComponent.new(@icon, size: 18)) if @icon), content].compact)
       options = @html_options.merge(class: class_names(BASE, @classes, @html_options[:class]))
 
-      if @href
+      # A link cannot be disabled: a disabled action renders as a disabled button.
+      if @href && !options[:disabled]
         link_to(body, @href, **options)
       else
         tag.button(body, type: @type, **options)
