@@ -1,0 +1,26 @@
+en:
+  ruban:
+    amount: "€%{amount}"
+    status_pill:
+      available: "Available"
+      reserved_by_me: "Reserved by you"
+      shared: "Shared gift"
+      bought: "Bought"
+      amounts: "€%{collected}\u00A0/\u00A0€%{goal}"
+    secret_band:
+      hidden_from: "%{names} can’t see this section"
+    countdown:
+      today_short: "Today"
+      today: "Today"
+      unit:
+        one: "day"
+        other: "days"
+      label:
+        one: "In %{count} day"
+        other: "In %{count} days"
+    avatar_stack:
+      more: "+%{count}"
+    product_link_field:
+      label: "Product link"
+      placeholder: "Paste a product link"
+      submit: "Add"

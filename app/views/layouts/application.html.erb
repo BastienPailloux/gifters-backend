@@ -10,12 +10,14 @@
 
     <%= yield :head %>
 
+    <%= preload_link_tag "inter-latin-variable.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+    <%= preload_link_tag "bricolage-grotesque-latin-variable.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-white text-gray-900 antialiased">
+  <body class="min-h-screen bg-papier font-sans text-encre antialiased">
     <%= render FlashComponent.new(flash: flash) %>
 
     <main class="mx-auto max-w-5xl px-5 py-10">

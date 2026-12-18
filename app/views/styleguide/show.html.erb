@@ -1,0 +1,146 @@
+<% content_for :title, "Charte Ruban · Gifters" %>
+
+<div class="space-y-12">
+  <header class="space-y-2 border-b-2 border-encre pb-6">
+    <h1 class="font-display text-5xl font-extrabold tracking-tight">Charte Ruban</h1>
+    <p class="text-lg text-encre-douce">Organiser les cadeaux du cercle, sans jamais gâcher la surprise.</p>
+    <p class="text-sm text-encre-pale">Page de développement : tokens Tailwind et composants <code>Ruban::*</code>.</p>
+  </header>
+
+  <section class="space-y-4" aria-labelledby="sg-colors">
+    <h2 id="sg-colors" class="font-display text-2xl font-extrabold">Couleurs</h2>
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <% @colors.each do |key, hex| %>
+        <li class="flex h-24 flex-col justify-end rounded-ruban border border-trait p-3" style="background: <%= hex %>">
+          <span class="w-fit rounded-full bg-white px-2 py-0.5 text-xs">
+            <strong><%= color_name(key) %></strong> · <code>bg-<%= key.to_s.dasherize %></code> · <%= hex %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-type">
+    <h2 id="sg-type" class="font-display text-2xl font-extrabold">Typographie</h2>
+    <div class="space-y-4 rounded-ruban border border-trait bg-white p-5">
+      <div><p class="text-xs text-encre-pale">Titres · Bricolage Grotesque 800 · <code>font-display font-extrabold</code></p>
+        <p class="font-display text-4xl font-extrabold tracking-tight">Noël chez Mamie</p></div>
+      <div><p class="text-xs text-encre-pale">Sous-titres · Bricolage Grotesque 600 · <code>font-display font-semibold</code></p>
+        <p class="font-display text-[22px] font-semibold">Encore 7 jours</p></div>
+      <div><p class="text-xs text-encre-pale">Texte · Inter 400 / 500 / 600</p>
+        <p class="text-[15px]">Léa a ajouté 3 souhaits. <span class="font-medium">Paul ne voit pas</span> <span class="font-semibold">qui réserve quoi.</span></p></div>
+      <div><p class="text-xs text-encre-pale">Montants · Inter 600, chiffres tabulaires · <code>tabular-nums</code></p>
+        <p class="text-[22px] font-semibold tabular-nums">60&nbsp;/&nbsp;120&nbsp;€</p></div>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-buttons">
+    <h2 id="sg-buttons" class="font-display text-2xl font-extrabold">Boutons</h2>
+    <p class="text-sm text-encre-douce">Un seul bouton principal (rouge) par écran.</p>
+    <div class="flex flex-wrap items-center gap-4">
+      <%= render Ruban::ButtonComponent.new.with_content("Je m'en occupe") %>
+      <%= render Ruban::ButtonComponent.new(variant: :secondary).with_content("J'y participe") %>
+      <%= render Ruban::ButtonComponent.new(variant: :text, icon: :link).with_content("Ajouter par lien") %>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-status">
+    <h2 id="sg-status" class="font-display text-2xl font-extrabold">Statuts</h2>
+    <div class="flex flex-wrap gap-2">
+      <%= render Ruban::StatusPillComponent.new(status: :available) %>
+      <%= render Ruban::StatusPillComponent.new(status: :reserved_by_me) %>
+      <%= render Ruban::StatusPillComponent.new(status: :shared, collected: 60, goal: 120) %>
+      <%= render Ruban::StatusPillComponent.new(status: :bought) %>
+    </div>
+    <h3 class="font-display text-lg font-extrabold">Pastilles</h3>
+    <div class="flex flex-wrap gap-2">
+      <%= render Ruban::PillComponent.new.with_content("Pour Léa · Noël") %>
+      <%= render Ruban::PillComponent.new(tone: :beurre, size: :sm).with_content("Très envie") %>
+      <%= render Ruban::PillComponent.new(tone: :ruban, size: :sm).with_content("À acheter") %>
+      <%= render Ruban::PillComponent.new(tone: :kraft, size: :sm).with_content("À plusieurs ok") %>
+    </div>
+    <h3 class="font-display text-lg font-extrabold">Bande « secret »</h3>
+    <div class="max-w-md"><%= render Ruban::SecretBandComponent.new(hidden_from: "Paul") %></div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-card">
+    <h2 id="sg-card" class="font-display text-2xl font-extrabold">Carte cadeau</h2>
+    <div class="grid max-w-3xl gap-3 sm:grid-cols-2">
+      <%= render Ruban::GiftCardComponent.new(title: "Tasse en grès émaillé", price: 32, merchant: "Atelier Terre", href: "#") do |card| %>
+        <% card.with_status(status: :available) %>
+      <% end %>
+      <%= render Ruban::GiftCardComponent.new(title: "Maison de poupée en bois", price: 120, merchant: "Oxybul") do |card| %>
+        <% card.with_status(status: :shared, collected: 90, goal: 120) %>
+      <% end %>
+      <%= render Ruban::GiftCardComponent.new(title: "Un bon roman policier", merchant: "N'importe lequel") %>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-avatars">
+    <h2 id="sg-avatars" class="font-display text-2xl font-extrabold">Avatars</h2>
+    <div class="flex flex-wrap items-center gap-6">
+      <div class="flex gap-2">
+        <% %w[Claire Marc Bastien Léa].each do |name| %>
+          <%= render Ruban::AvatarComponent.new(name: name, size: :md) %>
+        <% end %>
+      </div>
+      <%= render Ruban::AvatarStackComponent.new(names: %w[Claire Marc Bastien Léa Tom]) %>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-countdown">
+    <h2 id="sg-countdown" class="font-display text-2xl font-extrabold">Compte à rebours</h2>
+    <div class="flex gap-3">
+      <%= render Ruban::CountdownComponent.new(days: 7) %>
+      <%= render Ruban::CountdownComponent.new(days: 1) %>
+      <%= render Ruban::CountdownComponent.new(days: 0) %>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-progress">
+    <h2 id="sg-progress" class="font-display text-2xl font-extrabold">Barre de progression</h2>
+    <div class="max-w-md space-y-4">
+      <%= render Ruban::ProgressBarComponent.new(value: 90, max: 120, label: "Cagnotte : 90 sur 120 €") %>
+      <div class="rounded-ruban bg-beurre p-5">
+        <%= render Ruban::ProgressBarComponent.new(value: 4, max: 9, label: "4 personnes sur 9 ont un cadeau", tone: :encre) %>
+        <p class="mt-2 text-sm font-medium">4 personnes sur 9 ont déjà un cadeau</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-link">
+    <h2 id="sg-link" class="font-display text-2xl font-extrabold">Lien produit</h2>
+    <div class="max-w-md"><%= render Ruban::ProductLinkFieldComponent.new(url: "#") %></div>
+    <h3 class="font-display text-lg font-extrabold">Champ et vignettes</h3>
+    <div class="flex max-w-md flex-col gap-1.5">
+      <label for="sg-note" class="text-[13px] font-semibold">Précision</label>
+      <%= render Ruban::InputComponent.new(name: "note", id: "sg-note", value: "Coloris vert d'eau si possible") %>
+    </div>
+    <div class="flex gap-3">
+      <%= render Ruban::ThumbnailComponent.new %>
+      <%= render Ruban::ThumbnailComponent.new(icon: :link, size: :sm) %>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-segmented">
+    <h2 id="sg-segmented" class="font-display text-2xl font-extrabold">Choix segmenté</h2>
+    <%= render Ruban::SegmentedControlComponent.new(name: "profile", legend: "Pour qui", options: [%w[me Moi], %w[lea Léa], %w[tom Tom]], selected: "me") %>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="sg-contrast">
+    <h2 id="sg-contrast" class="font-display text-2xl font-extrabold">Contrastes</h2>
+    <p class="text-sm text-encre-douce">Texte ≥ 4.5:1 (WCAG AA), vérifié par <code>spec/lib/ruban/palette_spec.rb</code>.</p>
+    <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <% @pairs.each do |pair| %>
+        <li class="flex items-center justify-between gap-3 rounded-ruban border border-trait bg-white p-2 pr-3">
+          <span class="rounded-ruban px-3 py-2 text-sm font-medium" style="color: <%= @colors[pair[:text]] %>; background: <%= @colors[pair[:background]] %>">
+            <%= color_name(pair[:text]) %> sur <%= color_name(pair[:background]) %>
+          </span>
+          <span class="text-sm font-semibold tabular-nums <%= pair[:allowed] ? "text-sapin" : "text-ruban-encre" %>">
+            <%= format("%.2f", pair[:ratio]) %> <%= pair[:allowed] ? "✓" : "✗ interdit" %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>
