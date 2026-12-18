@@ -1,1 +1,75 @@
 @import "tailwindcss";
+
+/*
+ * Charte « Ruban » (design system, see /styleguide in development).
+ * Colors are mirrored in lib/ruban/palette.rb, which lists the text/background
+ * pairs allowed by WCAG AA (spec/lib/ruban/palette_spec.rb keeps both in sync).
+ */
+
+/* Self-hosted fonts (SIL Open Font License, see app/assets/fonts/OFL-*.txt). */
+@font-face {
+  font-family: "Inter";
+  src: url("/inter-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/bricolage-grotesque-latin-variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-ruban: #D23A22;
+  --color-ruban-fonce: #A82B17;
+  --color-ruban-encre: #8F2614;
+  --color-ruban-pale: #FBE3DE;
+  --color-beurre: #FFD45C;
+  --color-beurre-pale: #FFE28F;
+  --color-encre: #1B1722;
+  --color-encre-douce: #4A4452;
+  --color-encre-pale: #6B6573;
+  --color-sapin: #1E5A47;
+  --color-sapin-pale: #DCEBE5;
+  --color-papier: #FFFCF7;
+  --color-kraft: #F3EDE4;
+  --color-trait: #E6DFD5;
+  --color-blanc: #FFFFFF;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  /* Round and generous: 16 px corners. */
+  --radius-ruban: 16px;
+
+  /* No drop shadows in the charte. */
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+}
+
+/* "Le secret se voit" : hatched band over what the recipient cannot see. */
+@utility bg-hachures-secret {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-beurre) 0 10px,
+    var(--color-beurre-pale) 10px 20px
+  );
+}
+
+@layer base {
+  /* Tailwind v4 preflight resets buttons to cursor: default. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-encre);
+    outline-offset: 2px;
+  }
+}

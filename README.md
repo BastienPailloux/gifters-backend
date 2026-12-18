@@ -74,6 +74,24 @@ The new Rails + Hotwire UI (redesign "Ruban") is hidden behind the `NEW_UI`
 switch, disabled by default. Set `NEW_UI=true` to serve the HTML pages
 (`GET /` then renders `pages#home` instead of the JSON welcome message).
 
+### Design system "Ruban"
+
+- **Tokens** (Tailwind `@theme`, `app/assets/tailwind/application.css`): colors
+  `ruban`, `beurre`, `encre`, `sapin`, `papier`, `kraft` (+ shades), fonts
+  `font-display` (Bricolage Grotesque) and `font-sans` (Inter), radius
+  `rounded-ruban` (16 px). Shadow utilities are disabled (no drop shadows).
+- **Fonts** are self-hosted in `app/assets/fonts/` (SIL OFL), no Google Fonts call.
+- **Contrast**: `lib/ruban/palette.rb` mirrors the colors and lists the allowed
+  text/background pairs (≥ 4.5:1, WCAG AA); `spec/lib/ruban/palette_spec.rb`
+  checks the ratios and that the Ruby palette matches the CSS tokens.
+  Never put Ruban text on Kraft (use `ruban-fonce`) nor muted text on Beurre.
+- **Components** (`app/components/ruban/`, ViewComponent), from atoms to molecules:
+  `Icon`, `Pill`, `Thumbnail`, `Input`, `ProgressBar`, `Avatar`, `Button`
+  (one `:primary` per screen) → `StatusPill`, `SecretBand`, `AvatarStack`,
+  `Countdown`, `SegmentedControl`, `ProductLinkField`, `GiftCard`
+  (status via the `with_status` slot).
+- **Styleguide**: http://localhost:3000/styleguide (development and test only).
+
 ### Testing
 
 Run the test suite (system specs in `spec/system` use headless Chrome via Cuprite,

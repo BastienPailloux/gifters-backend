@@ -1,0 +1,25 @@
+fr:
+  ruban:
+    status_pill:
+      available: "Disponible"
+      reserved_by_me: "Réservé par toi"
+      shared: "À plusieurs"
+      bought: "Acheté"
+      amounts: "%{collected} / %{goal} €"
+    secret_band:
+      hidden_from: "%{names} ne voit pas cette section"
+    countdown:
+      today_short: "Jour J"
+      today: "Aujourd’hui"
+      unit:
+        one: "jour"
+        other: "jours"
+      label:
+        one: "Dans %{count} jour"
+        other: "Dans %{count} jours"
+    avatar_stack:
+      more: "+%{count}"
+    product_link_field:
+      label: "Lien d’un produit"
+      placeholder: "Coller le lien d’un produit"
+      submit: "Ajouter"

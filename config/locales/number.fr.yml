@@ -1,0 +1,6 @@
+fr:
+  number:
+    format:
+      separator: ","
+      delimiter: " "
+      precision: 2

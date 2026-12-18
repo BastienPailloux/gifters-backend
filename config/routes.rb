@@ -83,5 +83,10 @@ Rails.application.routes.draw do
     root "pages#home", as: :new_ui_root
   end
 
+  # Ruban design system: tokens and components, development and test only.
+  constraints(StyleguideConstraint) do
+    get "styleguide" => "styleguide#show"
+  end
+
   root "home#index"
 end
