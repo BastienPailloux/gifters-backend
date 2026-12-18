@@ -88,7 +88,7 @@ class User < ApplicationRecord
       email: email,
       name: name,
       jti: SecureRandom.uuid,
-      exp: (Time.now + 24.hours).to_i
+      exp: 24.hours.from_now.to_i
     }
 
     Rails.logger.info("User#jwt_payload - Payload généré: #{payload.inspect}")
