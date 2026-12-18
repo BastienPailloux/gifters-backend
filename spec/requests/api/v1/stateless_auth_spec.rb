@@ -39,6 +39,26 @@ RSpec.describe 'API stateless authentication', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
+  it 'does not fall back to the browser session when the Authorization header is invalid' do
+    login_as(user, scope: :user)
+
+    get '/api/v1/users/shared_users',
+        headers: { 'Accept' => 'application/json', 'Authorization' => 'Bearer invalid.token.value' }
+
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it 'rejects a revoked JWT even with a browser session' do
+    token = login
+    delete '/api/v1/logout', headers: { 'Authorization' => "Bearer #{token}" }
+    login_as(user, scope: :user)
+
+    get '/api/v1/users/shared_users',
+        headers: { 'Accept' => 'application/json', 'Authorization' => "Bearer #{token}" }
+
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it 'authenticates API requests with the JWT returned on login' do
     token = login
 

@@ -27,7 +27,7 @@ Le serveur MCP, le chat IA (conversations, proxy SSE vers agent-gifters), pgvect
 
 ## UI HTML (Hotwire) — refonte « Ruban »
 
-- `ApplicationController` (ActionController::Base, CSRF, session, flash) pour les vues HTML ; l'API garde `Api::V1::BaseController` (ActionController::API, JWT). L'API est **stateless** : seul le header `Authorization: Bearer` authentifie, un cookie de session (UI HTML) est ignoré (pas de CSRF côté API) ; le login API n'écrit pas la session (`store: false`).
+- `ApplicationController` (ActionController::Base, CSRF, session, flash) pour les vues HTML ; l'API garde `Api::V1::BaseController` (ActionController::API, JWT). L'API est **stateless** : seul le header `Authorization: Bearer` authentifie, décodé par devise-jwt (`Warden::JWTAuth::UserDecoder`, scope `api_v1_user` : signature, expiration et révocation `JwtDenylist` au logout). La session n'est jamais lue (pas de CSRF côté API) ; le login API ne l'écrit pas (`store: false`). En spec, `auth_headers(user)` émet un vrai token devise-jwt.
 - Interrupteur `NEW_UI` (`lib/new_ui.rb`, désactivé par défaut) : contrainte de route, `GET /` sert `pages#home` quand actif, sinon le JSON historique.
 - Assets : Propshaft + importmap (Turbo, Stimulus) + tailwindcss-rails (Tailwind v4, source `app/assets/tailwind/application.css`, build dans `app/assets/builds/`). Dev : `bin/dev` (serveur + watch Tailwind).
 - Composants : ViewComponent dans `app/components/` (base `ApplicationComponent`), specs `type: :component`.

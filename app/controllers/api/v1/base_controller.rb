@@ -4,6 +4,9 @@ module Api
       include ActionController::MimeResponds
       respond_to :json
 
+      # Devise scope of `devise_for :users` inside the api/v1 namespace.
+      JWT_SCOPE = :api_v1_user
+
       include Devise::Controllers::Helpers
       include Pundit::Authorization
 
@@ -27,28 +30,24 @@ module Api
       end
 
       def current_user
-        @current_user ||= warden_user || jwt_user
+        @current_user ||= jwt_user
       end
 
-      # Stateless API: only the JWT of the Authorization header authenticates.
-      # A session cookie alone (e.g. from the HTML UI) must never authenticate
-      # an API request, since API controllers have no CSRF protection.
-      def warden_user
-        return nil unless auth_header.present? && warden.present?
-
-        warden.authenticate(scope: :user, store: false)
-      end
-
+      # Stateless API: only the JWT of the Authorization header authenticates,
+      # decoded by devise-jwt (signature, expiration, scope and JwtDenylist
+      # revocation). The session is never read: a browser session (HTML UI)
+      # must not authenticate an API request, which has no CSRF protection.
       def jwt_user
-        return nil unless auth_header.present?
+        token = bearer_token
+        return nil if token.blank?
 
-        token = auth_header.split(' ').last
-        begin
-          decoded = JWT.decode(token, Rails.application.credentials.secret_key_base)[0]
-          User.find_by(id: decoded['user_id'])
-        rescue JWT::DecodeError
-          nil
-        end
+        Warden::JWTAuth::UserDecoder.new.call(token, JWT_SCOPE, nil)
+      rescue JWT::DecodeError # also covers revoked token, unknown user, wrong scope / aud
+        nil
+      end
+
+      def bearer_token
+        auth_header.to_s[/\ABearer\s+(.+)\z/i, 1]
       end
 
       def auth_header
