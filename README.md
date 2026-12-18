@@ -74,6 +74,12 @@ The new Rails + Hotwire UI (redesign "Ruban") is hidden behind the `NEW_UI`
 switch, disabled by default. Set `NEW_UI=true` to serve the HTML pages
 (`GET /` then renders `pages#home` instead of the JSON welcome message).
 
+With `NEW_UI`, the web screens sign in with a Devise **session cookie**
+(scope `:user`): `/connexion`, `/inscription`, `/mot-de-passe/nouveau`,
+`DELETE /deconnexion`. The "remember me" cookie is always set (1 year,
+sliding) so the Hotwire Native apps stay signed in. The JSON API keeps its
+stateless JWT and never reads the session.
+
 ### Design system "Ruban"
 
 - **Tokens** (Tailwind `@theme`, `app/assets/tailwind/application.css`): colors
@@ -204,6 +210,7 @@ users                # User accounts
 
 ### Authentication & Security
 - **JWT (JSON Web Tokens)**: Stateless authentication
+- **Session cookie** (Devise, `NEW_UI` only): web sign in for the Rails + Hotwire screens
 - **Devise**: User authentication framework
 - **Devise-JWT**: JWT integration for Devise
 - **Pundit**: Authorization framework for fine-grained access control

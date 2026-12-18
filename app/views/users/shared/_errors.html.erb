@@ -1,0 +1,10 @@
+<% if resource.errors.any? %>
+  <div role="alert" class="rounded-ruban border border-ruban bg-ruban-pale px-4 py-3 text-sm text-ruban-encre">
+    <p class="font-semibold"><%= t("errors.messages.not_saved", count: resource.errors.count) %></p>
+    <ul class="mt-1 list-disc pl-5">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

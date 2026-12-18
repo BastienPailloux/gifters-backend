@@ -7,9 +7,11 @@ class FlashComponent < ApplicationComponent
     'alert' => { role: 'alert', classes: 'border-red-200 bg-red-50 text-red-800' }
   }.freeze
 
-  def initialize(flash:)
+  # embedded: inside a column of its own (auth screens) instead of the page container.
+  def initialize(flash:, embedded: false)
     super()
     @messages = flash.to_h.slice(*STYLES.keys).compact_blank
+    @embedded = embedded
   end
 
   def render?
@@ -17,7 +19,7 @@ class FlashComponent < ApplicationComponent
   end
 
   def call
-    tag.div(class: 'mx-auto max-w-5xl space-y-2 px-5 pt-4') do
+    tag.div(class: @embedded ? 'space-y-2' : 'mx-auto max-w-5xl space-y-2 px-5 pt-4') do
       safe_join(@messages.map { |type, message| message_tag(type, message) })
     end
   end

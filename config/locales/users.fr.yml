@@ -1,0 +1,56 @@
+fr:
+  activerecord:
+    attributes:
+      user:
+        name: "Prénom"
+        email: "Adresse e-mail"
+        password: "Mot de passe"
+        password_confirmation: "Confirmation du mot de passe"
+        reset_password_token: "Le lien de réinitialisation"
+  users:
+    auth:
+      tagline: "Personne ne voit ce qu’on prépare pour lui."
+    sessions:
+      new:
+        title: "Connexion · Gifters"
+        heading: "Content de te revoir"
+        no_account: "Pas encore de compte\u00A0?"
+        sign_up: "Crée ton cercle"
+        email: "Adresse e-mail"
+        email_placeholder: "prenom@exemple.fr"
+        password: "Mot de passe"
+        forgot_password: "Oublié\u00A0?"
+        submit: "Se connecter"
+    registrations:
+      new:
+        title: "Inscription · Gifters"
+        heading: "Crée ton compte"
+        already_member: "Déjà un compte\u00A0?"
+        sign_in: "Connecte-toi"
+        name: "Prénom"
+        email: "Adresse e-mail"
+        email_placeholder: "prenom@exemple.fr"
+        password: "Mot de passe"
+        password_hint:
+          one: "Au moins %{count} caractère."
+          other: "Au moins %{count} caractères."
+        submit: "Créer mon compte"
+    passwords:
+      new:
+        title: "Mot de passe oublié · Gifters"
+        heading: "Mot de passe oublié"
+        intro: "Indique ton adresse e-mail, on t’envoie un lien pour en choisir un nouveau."
+        email: "Adresse e-mail"
+        email_placeholder: "prenom@exemple.fr"
+        submit: "Recevoir le lien"
+        back: "Retour à la connexion"
+      edit:
+        title: "Nouveau mot de passe · Gifters"
+        heading: "Choisis un nouveau mot de passe"
+        password: "Nouveau mot de passe"
+        submit: "Changer mon mot de passe"
+  dashboards:
+    show:
+      title: "Tableau de bord · Gifters"
+      greeting: "Bonjour %{name}"
+      sign_out: "Se déconnecter"

@@ -21,4 +21,17 @@ RSpec.describe FlashComponent, type: :component do
 
     expect(page).to have_css("[role='alert']", text: 'Oops')
   end
+
+  it 'renders inside the page container by default' do
+    render_inline(described_class.new(flash: { 'notice' => 'Saved' }))
+
+    expect(page).to have_css('div.max-w-5xl.px-5 [role="status"]')
+  end
+
+  it 'fits the surrounding column when embedded (auth screens)' do
+    render_inline(described_class.new(flash: { 'notice' => 'Saved' }, embedded: true))
+
+    expect(page).to have_css('[role="status"]', text: 'Saved')
+    expect(page).to have_no_css('.max-w-5xl')
+  end
 end
