@@ -14,7 +14,11 @@ module Ruban
       back: 'M15 5l-7 7 7 7',
       arrow_right: 'M5 12h14M13 6l6 6-6 6',
       lock: 'M4 11h16v10H4zM8 11V7a4 4 0 018 0v4',
-      share: 'M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14'
+      share: 'M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14',
+      check: 'M5 12.5l4.5 4.5L19 7.5',
+      alert: 'M12 7v6M12 17h.01',
+      clock: 'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l2 2M9 2h6',
+      info: 'M12 11v6M12 7h.01'
     }.freeze
 
     def initialize(name, size: 20, stroke_width: 2, classes: nil)

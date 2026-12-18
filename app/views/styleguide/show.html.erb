@@ -127,6 +127,23 @@
     <%= render Ruban::SegmentedControlComponent.new(name: "profile", legend: "Pour qui", options: [%w[me Moi], %w[lea Léa], %w[tom Tom]], selected: "me") %>
   </section>
 
+  <section class="space-y-4" aria-labelledby="sg-flash">
+    <h2 id="sg-flash" class="font-display text-2xl font-extrabold">Messages flash</h2>
+    <p class="text-sm text-encre-douce">
+      <code>flash[:notice]</code> (succès), <code>flash[:alert]</code> (erreur), <code>flash[:reminder]</code> et <code>flash[:info]</code> (rares).
+      En haut à droite sur le web, en bandeau en haut sur mobile. Un titre court au passé, puis une phrase utile.
+    </p>
+    <div id="sg-flash-examples" class="flex max-w-[400px] flex-col gap-3">
+      <div id="sg-flash-timed">
+        <%= render Ruban::FlashComponent.new(tone: :success, title: "C'est réservé", body: "Tasse en grès émaillé pour Mamie. Elle ne le saura pas.", action_label: "Annuler", action_href: "#") %>
+      </div>
+      <p class="text-xs text-encre-pale">Ci-dessus : disparaît après 5 s (pause au survol et au focus). Recharger pour le revoir.</p>
+      <%= render Ruban::FlashComponent.new(tone: :error, title: "Déjà réservé par quelqu’un", body: "Quelqu’un a été plus rapide. Tu peux proposer de participer.") %>
+      <%= render Ruban::FlashComponent.new(tone: :reminder, title: "Plus que 7 jours", body: "Marc n’a encore rien. Tu lui offres un cadeau (tirage au sort).", action_label: "Voir", action_href: "#") %>
+      <%= render Ruban::FlashComponent.new(tone: :info, title: "Lien copié.", body: "Valable 7 jours.", duration: nil) %>
+    </div>
+  </section>
+
   <section class="space-y-4" aria-labelledby="sg-contrast">
     <h2 id="sg-contrast" class="font-display text-2xl font-extrabold">Contrastes</h2>
     <p class="text-sm text-encre-douce">Texte ≥ 4.5:1 (WCAG AA), vérifié par <code>spec/lib/ruban/palette_spec.rb</code>.</p>

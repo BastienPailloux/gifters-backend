@@ -25,3 +25,5 @@ fr:
       label: "Lien d’un produit"
       placeholder: "Coller le lien d’un produit"
       submit: "Ajouter"
+    flash:
+      close: "Fermer"
