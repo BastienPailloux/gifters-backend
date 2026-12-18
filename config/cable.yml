@@ -4,7 +4,12 @@ development:
 test:
   adapter: test
 
+# Solid Cable stores messages in the primary Postgres database (single Scalingo DB).
 production:
-  adapter: redis
-  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
-  channel_prefix: gifters_production
+  adapter: solid_cable
+  # Each web process polls Postgres at this interval: keep it low-cost for the
+  # single Scalingo database (Turbo Streams latency up to ~1s is acceptable).
+  polling_interval: 1.second
+  message_retention: 1.day
+  writer_batch_size: 4
+  writer_batch_delay: 0.001.seconds

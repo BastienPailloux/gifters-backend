@@ -1,7 +1,7 @@
 module AuthHelpers
   def generate_jwt_token(user)
-    payload = { user_id: user.id, exp: 24.hours.from_now.to_i }
-    JWT.encode(payload, Rails.application.credentials.secret_key_base)
+    # Real devise-jwt token, as issued by POST /api/v1/login.
+    Warden::JWTAuth::UserEncoder.new.call(user, Api::V1::BaseController::JWT_SCOPE, nil).first
   end
 
   def auth_headers(user)

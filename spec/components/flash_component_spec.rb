@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe FlashComponent, type: :component do
+  it 'renders nothing when the flash is empty' do
+    render_inline(described_class.new(flash: {}))
+
+    expect(page).to have_no_css("[role='status']")
+    expect(page).to have_no_css("[role='alert']")
+  end
+
+  it 'renders a notice as a status message' do
+    render_inline(described_class.new(flash: { 'notice' => 'Saved' }))
+
+    expect(page).to have_css("[role='status']", text: 'Saved')
+  end
+
+  it 'renders an alert as an alert message' do
+    render_inline(described_class.new(flash: { 'alert' => 'Oops' }))
+
+    expect(page).to have_css("[role='alert']", text: 'Oops')
+  end
+end
