@@ -7,9 +7,20 @@
   <body class="min-h-screen bg-papier font-sans text-encre antialiased">
     <div class="flex min-h-screen flex-col md:flex-row">
       <aside class="relative flex min-h-56 flex-col justify-between overflow-hidden bg-beurre p-6 md:min-h-screen md:flex-1 md:p-10">
-        <%# The ribbon of the gift: one horizontal and one vertical band. %>
-        <div class="absolute inset-x-0 top-[48%] h-10 bg-ruban" aria-hidden="true"></div>
-        <div class="absolute inset-y-0 left-[70%] w-10 bg-ruban" aria-hidden="true"></div>
+        <%# The ribbon of the gift: one horizontal and one vertical band, tied with a bow where they cross. %>
+        <div data-ribbon="horizontal" class="absolute inset-x-0 top-[48%] h-10 bg-ruban" aria-hidden="true"></div>
+        <div data-ribbon="vertical" class="absolute inset-y-0 left-[70%] w-10 bg-ruban" aria-hidden="true"></div>
+        <%# The knot sits at the center of the viewBox, itself centered on the crossing. %>
+        <svg data-ribbon="bow" viewBox="0 0 120 80" aria-hidden="true"
+             class="absolute left-[calc(70%+20px)] top-[calc(48%+20px)] w-28 -translate-x-1/2 -translate-y-1/2 md:w-36">
+          <g fill="#D23A22" stroke="#1B1722" stroke-width="4" stroke-linejoin="round">
+            <path d="M56 44L42 76l11-5 5 7 4-32z"></path>
+            <path d="M64 44l14 32-11-5-5 7-4-32z"></path>
+            <path d="M60 40C42 12 8 6 8 28c0 18 30 20 52 12z"></path>
+            <path d="M60 40C78 12 112 6 112 28c0 18-30 20-52 12z"></path>
+            <rect data-ribbon="knot" x="50" y="30" width="20" height="20" rx="6" fill="#A82B17"></rect>
+          </g>
+        </svg>
 
         <%= link_to new_ui_root_path, class: "relative flex items-center gap-2 self-start text-encre" do %>
           <svg width="32" height="32" viewBox="0 0 56 56" aria-hidden="true">
