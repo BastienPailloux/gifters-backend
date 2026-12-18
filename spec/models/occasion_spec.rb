@@ -36,6 +36,20 @@ RSpec.describe Occasion, type: :model do
       expect(occasion.errors[:celebrated_user]).to be_present
     end
 
+    it 'refuses a celebrated user for a christmas' do
+      lea = create(:user)
+      create(:membership, user: lea, group: group)
+      occasion = build(:occasion, group: group, kind: 'christmas', celebrated_user: lea)
+      expect(occasion).not_to be_valid
+      expect(occasion.errors[:celebrated_user]).to be_present
+    end
+
+    it 'accepts a celebrated user for a wedding' do
+      lea = create(:user)
+      create(:membership, user: lea, group: group)
+      expect(build(:occasion, :wedding, group: group, celebrated_user: lea)).to be_valid
+    end
+
     it 'is valid for a birthday of a member without title' do
       expect(build(:occasion, :birthday, group: group)).to be_valid
     end
@@ -130,6 +144,13 @@ RSpec.describe Occasion, type: :model do
         expect(Occasion.upcoming_for(user)).not_to include(past)
         expect(Occasion.next_for(user)).to eq(today)
       end
+    end
+
+    it 'includes the circles of the managed children of the user' do
+      child = create(:managed_user, parent: user)
+      create(:membership, user: child, group: foreign_group)
+      childs = create(:occasion, group: foreign_group, date: Date.current + 3)
+      expect(Occasion.upcoming_for(user)).to include(childs)
     end
 
     it 'returns nil when nothing is coming' do

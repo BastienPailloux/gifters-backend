@@ -50,6 +50,13 @@ RSpec.describe OccasionPolicy, type: :policy do
     end
   end
 
+  permissions :create? do
+    it 'denies an occasion without circle instead of raising' do
+      expect(subject).not_to permit(admin, Occasion)
+      expect(subject).not_to permit(admin, Occasion.new)
+    end
+  end
+
   permissions :destroy? do
     it 'forbids deleting an automatic birthday, which would come back' do
       birthday = create(:occasion, :birthday, group: group, auto_generated: true)

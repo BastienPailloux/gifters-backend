@@ -5,8 +5,7 @@
 class OccasionPolicy < ApplicationPolicy
   class Scope < Scope
     def resolve
-      member_ids = User.where(parent_id: user.id).pluck(:id) + [user.id]
-      scope.where(group_id: Membership.where(user_id: member_ids).select(:group_id))
+      scope.for_user(user)
     end
   end
 
@@ -14,18 +13,26 @@ class OccasionPolicy < ApplicationPolicy
     member_or_child_member_of?(record.group)
   end
 
+  # À autoriser sur `group.occasions.build(...)` : sans cercle, refus.
   def create?
-    admin_or_child_admin_of?(record.group)
+    admin_of_group?
   end
 
   def update?
-    admin_or_child_admin_of?(record.group)
+    admin_of_group?
   end
 
   # Un anniversaire automatique reviendrait à la prochaine synchronisation.
   def destroy?
     return false if record.auto_generated?
 
-    admin_or_child_admin_of?(record.group)
+    admin_of_group?
+  end
+
+  private
+
+  def admin_of_group?
+    group = record.is_a?(Occasion) ? record.group : nil
+    group.present? && admin_or_child_admin_of?(group)
   end
 end

@@ -12,6 +12,7 @@ fr:
           attributes:
             celebrated_user:
               not_a_member: "doit être membre du cercle"
+              present: "seulement pour un anniversaire ou un mariage"
         gift_idea:
           attributes:
             occasion:
