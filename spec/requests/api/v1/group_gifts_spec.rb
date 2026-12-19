@@ -133,6 +133,16 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
         end
       end
 
+      it 'also refuses it once the group gift is bought' do
+        wish.complete!(bob)
+        wish.mark_bought!
+        make_creator(bob)
+        put "/api/v1/gift_ideas/#{wish.id}", params: { gift_idea: { recipient_ids: [lea.id, marc.id] } },
+                                             headers: auth_headers(bob)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
       def make_creator(user)
         wish.update_columns(created_by_id: user.id) # rubocop:disable Rails/SkipsModelValidations
       end

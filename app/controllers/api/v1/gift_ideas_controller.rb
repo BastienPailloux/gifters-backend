@@ -258,7 +258,7 @@ module Api
       end
 
       def group_gift_member_as_recipient?
-        return false unless @gift_idea.status == 'shared'
+        return false unless @gift_idea.group_gift?
         return false unless params[:gift_idea].respond_to?(:key?) && params[:gift_idea].key?(:recipient_ids)
 
         requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i)
