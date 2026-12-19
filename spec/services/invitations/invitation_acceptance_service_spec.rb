@@ -229,5 +229,27 @@ RSpec.describe Invitations::InvitationAcceptanceService do
         expect(response[:errors].size).to eq(1) # child1 déjà membre
       end
     end
+    # GIF-13 : lien valable 7 jours, révocable
+    context 'when the invitation is no longer active' do
+      let(:params) { { invitation: invitation, current_user: current_user, user_ids: [current_user.id] } }
+
+      it 'refuses an expired invitation and adds nobody' do
+        invitation.update!(expires_at: 1.minute.ago)
+
+        result = nil
+        expect { result = service.call(params) }.not_to change(Membership, :count)
+        expect(result).to be_failure
+        expect(result.failure).to include(success: false, code: :expired)
+      end
+
+      it 'refuses a revoked invitation' do
+        invitation.revoke!
+
+        result = service.call(params)
+
+        expect(result).to be_failure
+        expect(result.failure).to include(code: :expired)
+      end
+    end
   end
 end

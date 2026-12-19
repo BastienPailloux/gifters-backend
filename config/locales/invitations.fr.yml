@@ -1,0 +1,104 @@
+fr:
+  magic_link_mailer:
+    sign_up_link:
+      subject: "%{inviter} t’invite dans «\u00A0%{group}\u00A0» sur Gifters"
+      intro: "%{inviter} t’invite dans le cercle «\u00A0%{group}\u00A0». Clique sur le bouton pour créer ton compte et le rejoindre, sans mot de passe."
+      validity: "Ce lien marche une seule fois, pendant 15 minutes."
+      action: "Créer mon compte"
+      ignore: "Tu ne connais pas %{inviter}\u00A0? Ignore cet e-mail, aucun compte ne sera créé sans ce lien."
+  invitation_mailer:
+    invitation_created:
+      subject: "%{sender} t’invite dans «\u00A0%{group}\u00A0» sur Gifters"
+      badge: "Invitation · valable 7 jours"
+      heading: "%{sender} t’invite dans «\u00A0%{group}\u00A0»"
+      pitch: "Partage ta liste de Noël et réserve des cadeaux pour les autres. Personne ne voit ce qu’on prépare pour lui."
+      action: "Rejoindre le cercle"
+      validity: "Ce lien marche jusqu’au %{date}. Passé ce délai, demande un nouveau lien."
+    renewal_requested:
+      subject: "Un nouveau lien d’invitation pour «\u00A0%{group}\u00A0»\u00A0?"
+      greeting: "Bonjour %{name},"
+      intro: "Quelqu’un a ouvert un lien d’invitation expiré du cercle «\u00A0%{group}\u00A0» et demande un nouveau lien. Tu peux en créer un depuis le cercle, puis le lui envoyer."
+      action: "Ouvrir le cercle"
+      ignore: "Tu ne sais pas de qui il s’agit\u00A0? Ignore cet e-mail, personne ne rejoint le cercle sans lien valable."
+  ruban:
+    invitation_link:
+      title: "Inviter dans le cercle"
+      validity: "Valable jusqu’au %{date}. Les invités arrivent comme membres."
+      copy: "Copier"
+      copied: "Copié"
+      qr_code: "QR code du lien d’invitation"
+      regenerate: "Régénérer le lien"
+      regenerate_confirm: "Le lien actuel ne marchera plus. Régénérer\u00A0?"
+      revoke: "Désactiver le lien"
+      revoke_confirm: "Plus personne ne pourra rejoindre le cercle avec ce lien. Désactiver\u00A0?"
+      email_label: "E-mail de la personne à inviter"
+      email_placeholder: "prenom@exemple.fr"
+      send: "Envoyer"
+      none: "Aucun lien actif\u00A0: personne ne peut rejoindre le cercle par lien."
+      create: "Créer un lien"
+  invitations:
+    show:
+      title: "Rejoindre «\u00A0%{group}\u00A0» · Gifters"
+      validity: "Invitation · valable 7 jours"
+      heading: "%{inviter} t’invite dans «\u00A0%{group}\u00A0»"
+      pitch: "Partage ta liste de Noël et réserve des cadeaux pour les autres. Personne ne voit ce qu’on prépare pour lui."
+      join: "Rejoindre le cercle"
+      signed_in_as: "Connecté·e en tant que %{name}"
+      join_with_apple: "Rejoindre avec Apple"
+      join_with_google: "Rejoindre avec Google"
+      magic_link: "Recevoir un lien par e-mail"
+      email: "Adresse e-mail"
+      send_link: "Recevoir le lien"
+      has_account: "Déjà un compte\u00A0?"
+      sign_in: "Se connecter"
+      sign_up: "Créer un compte avec un mot de passe"
+    expired:
+      title: "Lien expiré · Gifters"
+      heading: "Ce lien a expiré"
+      explanation: "Les liens d’invitation marchent 7 jours, et celui-ci n’est plus valable. Demande à %{name} un nouveau lien pour rejoindre «\u00A0%{group}\u00A0»."
+      request: "Demander un nouveau lien à %{name}"
+      has_account: "Déjà dans le cercle\u00A0?"
+    accept:
+      already_member: "Tu fais déjà partie de «\u00A0%{group}\u00A0»."
+      joined: "Bienvenue dans «\u00A0%{group}\u00A0»\u00A0!"
+      failed: "Impossible de rejoindre le cercle. Réessaie."
+    request_renewal:
+      requested: "C’est demandé\u00A0: %{name} va recevoir un e-mail pour t’envoyer un nouveau lien."
+    members:
+      none: "Sois le premier à rejoindre le cercle."
+      others:
+        one: "%{count} autre"
+        other: "%{count} autres"
+      sentence:
+        one: "%{names} est déjà dans le cercle."
+        other: "%{names} sont déjà dans le cercle."
+  groups:
+    show:
+      title: "%{group} · Gifters"
+      members_count:
+        one: "%{count} membre"
+        other: "%{count} membres"
+      you_are_admin: "tu es administrateur"
+      members: "Membres · %{count}"
+      you: "(toi)"
+      managed_by: "Géré par %{name}"
+      admin: "Admin"
+  group_invitation_links:
+    create:
+      regenerated: "Nouveau lien créé, valable 7 jours. L’ancien ne marche plus."
+    destroy:
+      revoked: "Lien désactivé\u00A0: plus personne ne peut rejoindre le cercle avec."
+    email:
+      invalid: "Cette adresse e-mail n’est pas valide."
+      sent: "Invitation envoyée à %{email}."
+      too_many: "Trop d’invitations envoyées d’affilée. Réessaie dans un moment."
+  users:
+    magic_links:
+      create:
+        sent_from_invitation: "Regarde ta boîte mail\u00A0: tu vas recevoir un lien pour rejoindre le cercle dans quelques instants."
+      show:
+        sign_up_heading: "Bienvenue\u00A0!"
+        sign_up_intro: "On crée ton compte pour %{email}. Comment tu t’appelles\u00A0?"
+        name: "Ton prénom"
+        name_missing: "Indique ton prénom."
+        sign_up_submit: "Créer mon compte"

@@ -31,9 +31,14 @@
           <span class="font-display text-[26px] font-extrabold tracking-tight">gifters</span>
         <% end %>
 
-        <p class="relative hidden max-w-md bg-beurre py-2 font-display text-[40px] font-extrabold leading-[1.05] tracking-tight md:block">
-          <%= t("users.auth.tagline") %>
-        </p>
+        <%# A page may replace the tagline (the welcome page of an invitation shows the circle). %>
+        <% if content_for?(:auth_aside) %>
+          <div class="relative"><%= yield :auth_aside %></div>
+        <% else %>
+          <p class="relative hidden max-w-md bg-beurre py-2 font-display text-[40px] font-extrabold leading-[1.05] tracking-tight md:block">
+            <%= t("users.auth.tagline") %>
+          </p>
+        <% end %>
       </aside>
 
       <main class="flex flex-1 items-center justify-center px-4 py-12 md:px-6">

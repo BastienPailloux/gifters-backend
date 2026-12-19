@@ -1,0 +1,50 @@
+<% content_for :title, t(".title", group: @group.name) %>
+<% content_for :auth_aside do %>
+  <%= render "invitations/circle", members: @members %>
+<% end %>
+
+<header class="flex flex-col gap-[18px]">
+  <span class="self-start"><%= render Ruban::PillComponent.new(tone: :beurre) do %><%= t(".validity") %><% end %></span>
+  <h1 class="font-display text-[42px] font-extrabold leading-[1.05] tracking-tight">
+    <%= t(".heading", inviter: @invitation.created_by.name, group: @group.name) %>
+  </h1>
+  <p class="text-[17px] leading-normal text-encre-douce"><%= t(".pitch") %></p>
+</header>
+
+<% if user_signed_in? %>
+  <%= button_to t(".join"), accept_short_invitation_path(@invitation.code), method: :post,
+                form: { class: "flex flex-col" },
+                class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:primary], "w-full") %>
+  <p class="text-center text-sm text-encre-pale"><%= t(".signed_in_as", name: current_user.name) %></p>
+<% else %>
+  <div class="flex flex-col gap-2.5">
+    <%= button_to t(".join_with_apple"), omniauth_authorize_path(:user, :apple), method: :post,
+                  data: { turbo: false },
+                  class: class_names(Ruban::ButtonComponent::BASE,
+                                     "h-[52px] w-full rounded-full bg-encre text-base text-papier hover:bg-encre-douce") %>
+    <%= button_to t(".join_with_google"), omniauth_authorize_path(:user, :google_oauth2), method: :post,
+                  data: { turbo: false },
+                  class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:secondary],
+                                     "h-[52px] w-full") %>
+
+    <details class="group">
+      <summary class="flex min-h-12 cursor-pointer list-none items-center justify-center text-[15px] font-semibold text-ruban hover:text-ruban-fonce">
+        <%= t(".magic_link") %>
+      </summary>
+      <%= form_with url: magic_links_path, method: :post, class: "mt-2 flex flex-col gap-3" do %>
+        <%= hidden_field_tag :invitation, @invitation.code %>
+        <%= label_tag :email, t(".email"), class: "text-sm font-semibold" %>
+        <%= render Ruban::InputComponent.new(name: "email", type: :email, id: "email", class: "w-full",
+                                             autocomplete: "email", required: true,
+                                             placeholder: t("users.magic_links.new.email_placeholder")) %>
+        <%= render Ruban::ButtonComponent.new(variant: :ink, type: :submit, class: "w-full") do %><%= t(".send_link") %><% end %>
+      <% end %>
+    </details>
+  </div>
+
+  <p class="text-center text-sm text-encre-pale">
+    <%= t(".has_account") %>
+    <%= link_to t(".sign_in"), new_user_session_path, class: "font-semibold text-ruban hover:text-ruban-fonce" %>
+    · <%= link_to t(".sign_up"), new_user_registration_path, class: "font-semibold text-ruban hover:text-ruban-fonce" %>
+  </p>
+<% end %>

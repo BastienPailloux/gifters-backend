@@ -4,6 +4,7 @@ module Invitations
     include Dry::Transaction
 
     step :validate_input
+    step :check_active
     step :resolve_users
     step :process_memberships
     step :send_notifications
@@ -24,6 +25,13 @@ module Invitations
           errors: result.errors.to_h
         )
       end
+    end
+
+    # Lien expiré ou révoqué (GIF-13) : personne n'entre.
+    def check_active(input)
+      return Success(input) if input[:invitation].active?
+
+      Failure(success: false, code: :expired, message: 'This invitation has expired', errors: {})
     end
 
     def resolve_users(input)

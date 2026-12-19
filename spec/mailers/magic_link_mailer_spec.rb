@@ -27,4 +27,26 @@ RSpec.describe MagicLinkMailer, type: :mailer do
 
     expect(mail.subject).to eq('Your Gifters sign in link')
   end
+
+  # Inscription depuis une invitation (GIF-13)
+  describe '.sign_up_link' do
+    let(:admin) { create(:user, name: 'Claire', locale: 'fr') }
+    let(:group) { create(:group, name: 'Famille Pailloux').tap { |g| g.add_user(admin, 'admin') } }
+    let(:invitation) { create(:invitation, group: group, created_by: admin) }
+    let(:mail) { described_class.sign_up_link('paul@example.com', 'raw-token', invitation) }
+
+    it 'sends the link to the address, in the language of the inviter' do
+      expect(mail.to).to eq(['paul@example.com'])
+      expect(mail.subject).to match(/\AClaire t’invite dans «.Famille Pailloux.» sur Gifters\z/)
+      expect(mail.html_part.body.decoded).to include('http://test.example.com/lien-magique/raw-token')
+      expect(mail.text_part.body.decoded).to include('http://test.example.com/lien-magique/raw-token')
+      expect(mail.text_part.body.decoded).to include('15 minutes')
+    end
+
+    it 'is written in English when the inviter speaks English' do
+      admin.update!(locale: 'en')
+
+      expect(mail.subject).to eq('Claire invites you to “Famille Pailloux” on Gifters')
+    end
+  end
 end

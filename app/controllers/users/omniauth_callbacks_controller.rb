@@ -46,6 +46,7 @@ module Users
       else
         sign_in(user, event: :authentication)
         remember_signed_in(user)
+        account_created! if value[:outcome] == :created
         redirect_to after_sign_in_path_for(user),
                     notice: t("users.omniauth_callbacks.sign_in.#{value[:outcome]}", kind: kind, name: user.name)
       end

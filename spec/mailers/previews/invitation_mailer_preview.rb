@@ -1,9 +1,12 @@
-# Preview all emails at http://localhost:3000/rails/mailers/invitation_mailer_mailer
-class InvitationMailerPreview < ActionMailer::Preview
+# frozen_string_literal: true
 
-  # Preview this email at http://localhost:3000/rails/mailers/invitation_mailer_mailer/invitation_created
+# Preview at http://localhost:3000/rails/mailers/invitation_mailer
+class InvitationMailerPreview < ActionMailer::Preview
   def invitation_created
-    InvitationMailer.invitation_created
+    InvitationMailer.invitation_created(Invitation.last, 'paul@example.com')
   end
 
+  def renewal_requested
+    InvitationMailer.renewal_requested(Invitation.last)
+  end
 end

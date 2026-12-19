@@ -47,6 +47,21 @@ Rails.application.routes.draw do
 
     get 'tableau-de-bord' => 'dashboards#show', as: :dashboard
 
+    # Invitations v2 (GIF-13) : lien court gifters.fr/i/<code> (page Bienvenue, rejoindre en
+    # un clic, demander un nouveau lien s'il a expiré). Universal Links / App Links : GIF-26.
+    scope 'i/:code', constraints: { code: /[A-Za-z0-9-]+/ } do
+      get '' => 'invitations#show', as: :short_invitation
+      post '' => 'invitations#accept', as: :accept_short_invitation
+      post 'nouveau-lien' => 'invitations#request_renewal', as: :short_invitation_renewal
+    end
+
+    # Cercle : page provisoire (l'écran complet arrive avec GIF-23) et son lien d'invitation.
+    resources :groups, path: 'cercles', only: :show do
+      resource :invitation_link, path: 'invitation', only: %i[create destroy], controller: 'group_invitation_links' do
+        post :email, path: 'e-mail'
+      end
+    end
+
     # Discussion sur un cadeau (GIF-11) : page provisoire, la fiche cadeau (GIF-22) l'intègrera.
     scope 'cadeaux/:gift_idea_id', as: :gift_idea do
       resources :comments, path: 'discussion', only: %i[index create destroy]

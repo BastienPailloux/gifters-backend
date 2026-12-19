@@ -32,6 +32,20 @@ RSpec.describe "Api::V1::Invitations", type: :request do
       end
     end
 
+    context "with expired or revoked invitations (GIF-13)" do
+      it "lists only the active ones, the newest first (the React UI shares the first one)" do
+        old = create(:invitation, group: group, created_by: user, created_at: 2.days.ago)
+        recent = create(:invitation, group: group, created_by: user)
+        create(:invitation, group: group, created_by: user).update!(expires_at: 1.minute.ago)
+        create(:invitation, group: group, created_by: user).revoke!
+
+        get "/api/v1/groups/#{group.id}/invitations", headers: headers
+
+        tokens = JSON.parse(response.body)['invitations'].pluck('token')
+        expect(tokens).to eq([recent.token, old.token])
+      end
+    end
+
     context "when user is not admin of the group" do
       let(:user) { another_user }  # Utiliser another_user qui est déjà un membre standard
 
@@ -195,6 +209,21 @@ RSpec.describe "Api::V1::Invitations", type: :request do
     end
   end
 
+  describe "POST /api/v1/groups/:group_id/invitations/send_email" do
+    it "sends a still active invitation, not an expired one (GIF-13)" do
+      expired = create(:invitation, group: group, created_by: user)
+      expired.update!(expires_at: 1.minute.ago)
+
+      post "/api/v1/groups/#{group.id}/invitations/send_email",
+           params: { invitation: { role: 'member' }, email: 'paul@example.com' }, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      sent = Invitation.find_by!(token: JSON.parse(response.body)['token'])
+      expect(sent).not_to eq(expired)
+      expect(sent).to be_active
+    end
+  end
+
   describe "POST /api/v1/invitations/accept" do
     let(:invitation) { create(:invitation, group: group, created_by: user) }
     let(:new_user) { create(:user) }
@@ -210,6 +239,19 @@ RSpec.describe "Api::V1::Invitations", type: :request do
       expect(email.to).to include(user.email)
       # Vérifier que le sujet contient la bonne information
       expect(email.subject).to include("has joined your group on Gifters")
+    end
+
+    context "when the invitation expired (GIF-13)" do
+      it "refuses it with code expired and adds nobody" do
+        invitation.update!(expires_at: 1.minute.ago)
+
+        expect {
+          post "/api/v1/invitations/accept", params: { token: invitation.token }, headers: new_user_headers
+        }.not_to change(Membership, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(JSON.parse(response.body)['code']).to eq('expired')
+      end
     end
 
     context "when the invitation is valid" do

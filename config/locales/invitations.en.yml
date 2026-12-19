@@ -1,0 +1,104 @@
+en:
+  magic_link_mailer:
+    sign_up_link:
+      subject: "%{inviter} invites you to “%{group}” on Gifters"
+      intro: "%{inviter} invites you to the circle “%{group}”. Click the button to create your account and join it, no password needed."
+      validity: "This link works once, for 15 minutes."
+      action: "Create my account"
+      ignore: "You don’t know %{inviter}? Ignore this e-mail, no account will be created without this link."
+  invitation_mailer:
+    invitation_created:
+      subject: "%{sender} invites you to “%{group}” on Gifters"
+      badge: "Invitation · valid 7 days"
+      heading: "%{sender} invites you to “%{group}”"
+      pitch: "Share your Christmas list and reserve gifts for the others. Nobody sees what is being prepared for them."
+      action: "Join the circle"
+      validity: "This link works until %{date}. After that, ask for a new link."
+    renewal_requested:
+      subject: "A new invitation link for “%{group}”?"
+      greeting: "Hello %{name},"
+      intro: "Someone opened an expired invitation link of the circle “%{group}” and asks for a new one. You can create one from the circle, then send it to them."
+      action: "Open the circle"
+      ignore: "You don’t know who it is? Ignore this e-mail, nobody joins the circle without a valid link."
+  ruban:
+    invitation_link:
+      title: "Invite to the circle"
+      validity: "Valid until %{date}. Guests join as members."
+      copy: "Copy"
+      copied: "Copied"
+      qr_code: "QR code of the invitation link"
+      regenerate: "Regenerate the link"
+      regenerate_confirm: "The current link will stop working. Regenerate?"
+      revoke: "Disable the link"
+      revoke_confirm: "Nobody will be able to join the circle with this link. Disable?"
+      email_label: "E-mail of the person to invite"
+      email_placeholder: "name@example.com"
+      send: "Send"
+      none: "No active link: nobody can join the circle by link."
+      create: "Create a link"
+  invitations:
+    show:
+      title: "Join “%{group}” · Gifters"
+      validity: "Invitation · valid 7 days"
+      heading: "%{inviter} invites you to “%{group}”"
+      pitch: "Share your Christmas list and reserve gifts for the others. Nobody sees what is being prepared for them."
+      join: "Join the circle"
+      signed_in_as: "Signed in as %{name}"
+      join_with_apple: "Join with Apple"
+      join_with_google: "Join with Google"
+      magic_link: "Get a link by e-mail"
+      email: "E-mail address"
+      send_link: "Get the link"
+      has_account: "Already have an account?"
+      sign_in: "Sign in"
+      sign_up: "Create an account with a password"
+    expired:
+      title: "Link expired · Gifters"
+      heading: "This link has expired"
+      explanation: "Invitation links work for 7 days, and this one is no longer valid. Ask %{name} for a new link to join “%{group}”."
+      request: "Ask %{name} for a new link"
+      has_account: "Already in the circle?"
+    accept:
+      already_member: "You are already in “%{group}”."
+      joined: "Welcome to “%{group}”!"
+      failed: "Could not join the circle. Try again."
+    request_renewal:
+      requested: "Done: %{name} will get an e-mail to send you a new link."
+    members:
+      none: "Be the first to join the circle."
+      others:
+        one: "%{count} other"
+        other: "%{count} others"
+      sentence:
+        one: "%{names} is already in the circle."
+        other: "%{names} are already in the circle."
+  groups:
+    show:
+      title: "%{group} · Gifters"
+      members_count:
+        one: "%{count} member"
+        other: "%{count} members"
+      you_are_admin: "you are an admin"
+      members: "Members · %{count}"
+      you: "(you)"
+      managed_by: "Managed by %{name}"
+      admin: "Admin"
+  group_invitation_links:
+    create:
+      regenerated: "New link created, valid 7 days. The previous one no longer works."
+    destroy:
+      revoked: "Link disabled: nobody can join the circle with it anymore."
+    email:
+      invalid: "This e-mail address is not valid."
+      sent: "Invitation sent to %{email}."
+      too_many: "Too many invitations in a row. Try again in a moment."
+  users:
+    magic_links:
+      create:
+        sent_from_invitation: "Check your inbox: you will get a link to join the circle in a few moments."
+      show:
+        sign_up_heading: "Welcome!"
+        sign_up_intro: "We are creating your account for %{email}. What is your name?"
+        name: "Your first name"
+        name_missing: "Enter your first name."
+        sign_up_submit: "Create my account"

@@ -5,15 +5,18 @@
 # Api::V1::BaseController (ActionController::API, stateless JWT) instead.
 class ApplicationController < ActionController::Base
   include Localization
+  include PendingInvitation
 
   protect_from_forgery with: :exception
 
   protected
 
-  # Back to the page that required a session (e.g. an invitation link),
-  # stored by Devise when authenticate_user! redirected to the sign in page.
+  # The circle of a pending invitation (PendingInvitation), else back to the page
+  # that required a session, stored by Devise when authenticate_user! redirected
+  # to the sign in page (read in any case: it is forgotten once read).
   def after_sign_in_path_for(resource_or_scope)
-    stored_location_for(resource_or_scope) || dashboard_path
+    stored_location = stored_location_for(resource_or_scope)
+    join_pending_invitation(resource_or_scope) || stored_location || dashboard_path
   end
 
   def after_sign_out_path_for(_resource_or_scope)

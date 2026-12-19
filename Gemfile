@@ -133,3 +133,6 @@ gem "rails-i18n", "~> 8.1"
 gem 'omniauth-google-oauth2'
 gem 'omniauth-apple'
 gem 'omniauth-rails_csrf_protection'
+
+# QR code (SVG) of the invitation link of a circle (GIF-13)
+gem 'rqrcode', '~> 3.1'

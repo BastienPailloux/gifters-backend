@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,6 +94,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_150000) do
     t.string "role", default: "member", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "code", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "renewal_requested_at"
+    t.index ["code"], name: "index_invitations_on_code", unique: true
     t.index ["created_by_id"], name: "index_invitations_on_created_by_id"
     t.index ["group_id"], name: "index_invitations_on_group_id"
     t.index ["token"], name: "index_invitations_on_token", unique: true
@@ -108,14 +113,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_150000) do
   end
 
   create_table "magic_link_tokens", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.string "token_digest", null: false
     t.datetime "expires_at", null: false
     t.datetime "used_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "email"
+    t.bigint "invitation_id"
+    t.index ["invitation_id"], name: "index_magic_link_tokens_on_invitation_id"
     t.index ["token_digest"], name: "index_magic_link_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_magic_link_tokens_on_user_id"
+    t.check_constraint "user_id IS NOT NULL OR email IS NOT NULL", name: "magic_link_tokens_user_or_email"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -384,6 +393,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_150000) do
   add_foreign_key "identities", "users", on_delete: :cascade
   add_foreign_key "invitations", "groups"
   add_foreign_key "invitations", "users", column: "created_by_id"
+  add_foreign_key "magic_link_tokens", "invitations", on_delete: :nullify
   add_foreign_key "magic_link_tokens", "users", on_delete: :cascade
   add_foreign_key "memberships", "groups"
   add_foreign_key "memberships", "users"
