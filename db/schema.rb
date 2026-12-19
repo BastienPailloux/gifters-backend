@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -148,10 +148,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_140000) do
     t.boolean "auto_generated", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "secret_santa", default: false, null: false
+    t.datetime "drawn_at"
     t.index ["celebrated_user_id"], name: "index_occasions_on_celebrated_user_id"
     t.index ["date"], name: "index_occasions_on_date"
     t.index ["group_id", "celebrated_user_id", "date"], name: "index_occasions_auto_birthdays_unique", unique: true, where: "auto_generated"
     t.index ["group_id"], name: "index_occasions_on_group_id"
+  end
+
+  create_table "secret_santa_assignments", force: :cascade do |t|
+    t.bigint "occasion_id", null: false
+    t.bigint "giver_id", null: false
+    t.bigint "receiver_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["giver_id"], name: "index_secret_santa_assignments_on_giver_id"
+    t.index ["occasion_id", "giver_id"], name: "index_secret_santa_assignments_on_occasion_id_and_giver_id", unique: true
+    t.index ["occasion_id", "receiver_id"], name: "index_secret_santa_assignments_on_occasion_id_and_receiver_id", unique: true
+    t.index ["receiver_id"], name: "index_secret_santa_assignments_on_receiver_id"
+    t.check_constraint "giver_id <> receiver_id", name: "secret_santa_no_self_draw"
+  end
+
+  create_table "secret_santa_exclusions", force: :cascade do |t|
+    t.bigint "occasion_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "excluded_user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["excluded_user_id"], name: "index_secret_santa_exclusions_on_excluded_user_id"
+    t.index ["occasion_id", "user_id", "excluded_user_id"], name: "index_secret_santa_exclusions_unique", unique: true
+    t.index ["user_id"], name: "index_secret_santa_exclusions_on_user_id"
+    t.check_constraint "user_id < excluded_user_id", name: "secret_santa_exclusions_ordered"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -364,6 +391,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_140000) do
   add_foreign_key "occasion_participants", "users"
   add_foreign_key "occasions", "groups"
   add_foreign_key "occasions", "users", column: "celebrated_user_id"
+  add_foreign_key "secret_santa_assignments", "occasions", on_delete: :cascade
+  add_foreign_key "secret_santa_assignments", "users", column: "giver_id", on_delete: :cascade
+  add_foreign_key "secret_santa_assignments", "users", column: "receiver_id", on_delete: :cascade
+  add_foreign_key "secret_santa_exclusions", "occasions", on_delete: :cascade
+  add_foreign_key "secret_santa_exclusions", "users", column: "excluded_user_id", on_delete: :cascade
+  add_foreign_key "secret_santa_exclusions", "users", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

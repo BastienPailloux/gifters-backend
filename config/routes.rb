@@ -110,6 +110,13 @@ Rails.application.routes.draw do
         end
       end
 
+      # Tirage au sort (GIF-12) : état et cible, réglages (admin), (re)tirage (admin)
+      resources :occasions, only: [] do
+        resource :secret_santa, only: %i[show update], controller: 'secret_santas' do
+          post :draw
+        end
+      end
+
       resources :invitations, only: [:show, :destroy], param: :token do
         collection do
           post 'accept'

@@ -50,6 +50,26 @@ RSpec.describe OccasionPolicy, type: :policy do
     end
   end
 
+  # Tirage au sort (GIF-12) : chacun voit l'état du tirage et sa cible, l'admin le règle et le lance.
+  permissions :show_secret_santa? do
+    it 'lets members and parents of members see the draw' do
+      create(:membership, user: child, group: group)
+      expect(subject).to permit(member, occasion)
+      expect(subject).to permit(parent, occasion)
+      expect(subject).not_to permit(outsider, occasion)
+    end
+  end
+
+  permissions :configure_secret_santa?, :draw? do
+    it 'allows the circle admins (and the parent of a managed admin) only' do
+      create(:membership, :admin, user: child, group: group)
+      expect(subject).to permit(admin, occasion)
+      expect(subject).to permit(parent, occasion)
+      expect(subject).not_to permit(member, occasion)
+      expect(subject).not_to permit(outsider, occasion)
+    end
+  end
+
   permissions :create? do
     it 'denies an occasion without circle instead of raising' do
       expect(subject).not_to permit(admin, Occasion)

@@ -16,6 +16,17 @@ en:
       funded: "goal reached"
       my_share: "Your share: %{amount}"
       reminder: "No more forgotten paybacks: everyone sees what they owe %{name}."
+    secret_santa:
+      title: "Secret Santa"
+      drawn: "Done"
+      pending: "To do"
+      not_drawn: "The Secret Santa draw is not done yet."
+      done: "Secret Santa draw done. Everyone got their person, only they can see it."
+      you_offer_to: "You give to %{name}"
+      child_offers_to: "%{giver} gives to %{name}"
+      budget: "budget %{amount}"
+      see: "See"
+      secret: "Shh: nobody else sees who you drew."
     discussion:
       title: "Discussion"
       empty: "No messages yet. Start the discussion!"
