@@ -4,7 +4,6 @@ module Users
   # E-mail confirmation (Devise :confirmable) of the web UI. A confirmed
   # address lets Google / Apple be linked automatically to the account.
   class ConfirmationsController < Devise::ConfirmationsController
-
     layout 'auth'
 
     # Same answer whether the account exists or not (no e-mail enumeration).
