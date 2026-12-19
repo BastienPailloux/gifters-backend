@@ -11,7 +11,8 @@ module SecretSanta
   # auto-tirages et des exclusions. On tire d'abord des permutations au hasard (rejet : chaque
   # tirage valide est alors équiprobable) ; si les contraintes sont trop serrées pour tomber
   # dessus, on cherche un couplage par chemins augmentants (Kuhn) sur des listes mélangées :
-  # toujours aléatoire, et la réponse « impossible » est exacte.
+  # toujours aléatoire, et la réponse « impossible » est exacte. Enfin un tirage dont une cible se
+  # déduirait des réglages est refusé (Predictable).
   class Derangement
     MIN_PARTICIPANTS = 3
     RANDOM_ATTEMPTS = 200
@@ -21,6 +22,9 @@ module SecretSanta
     class NotEnoughParticipants < Error; end
     # Les exclusions ne laissent aucun tirage possible.
     class Impossible < Error; end
+    # Une cible au moins se déduirait des réglages (un seul receveur possible pour un donneur,
+    # dans tous les tirages valides) : l'admin qui les a faits connaîtrait des paires.
+    class Predictable < Error; end
 
     def self.call(participant_ids, exclusions: [], random: Random.new)
       new(participant_ids, exclusions, random).call
@@ -38,7 +42,10 @@ module SecretSanta
     def call
       raise NotEnoughParticipants if @ids.size < MIN_PARTICIPANTS
 
-      by_rejection || by_matching || raise(Impossible)
+      pairs = by_rejection || by_matching || raise(Impossible)
+      raise Predictable if predictable?(pairs)
+
+      pairs
     end
 
     private
@@ -62,6 +69,21 @@ module SecretSanta
         return nil unless assigned?(giver, candidates, giver_of, Set.new)
       end
       giver_of.invert
+    end
+
+    # Chaque donneur a déjà une cible possible (celle de `pairs`) ; il lui en faut une seconde,
+    # c'est-à-dire un autre receveur avec lequel un tirage complet reste possible.
+    def predictable?(pairs)
+      @ids.any? do |giver|
+        others = @ids.select { |receiver| receiver != pairs[giver] && allowed?(giver, receiver) }
+        others.none? { |receiver| feasible_with?(giver, receiver) }
+      end
+    end
+
+    def feasible_with?(giver, receiver)
+      candidates = @ids.index_with { |g| g == giver ? [receiver] : @ids.select { |r| allowed?(g, r) } }
+      giver_of = {}
+      @ids.all? { |g| assigned?(g, candidates, giver_of, Set.new) }
     end
 
     # Trouve un receveur libre pour `giver` (chemin augmentant), quitte à réattribuer un receveur

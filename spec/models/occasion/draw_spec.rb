@@ -87,6 +87,16 @@ RSpec.describe Occasion::Draw do
       expect(occasion.reload).not_to be_drawn
     end
 
+    it 'refuses a draw whose result could be deduced from the settings' do
+      # Alice, ses deux enfants gérés et Bob : un seul tirage possible, l'admin saurait tout.
+      kids = %w[Léa Tom].map { |name| create(:managed_user, name: name, parent: alice) }
+      kids.each { |kid| create(:membership, user: kid, group: circle) }
+      occasion.configure_secret_santa!(participant_ids: [alice.id, bob.id, *kids.map(&:id)])
+
+      expect { occasion.draw! }.to raise_error(Occasion::Draw::Error) { |e| expect(e.key).to eq :predictable }
+      expect(occasion.reload).not_to be_drawn
+    end
+
     it 'refuses with fewer than 3 participants' do
       [alice, bob].each { |u| occasion.occasion_participants.create!(user: u) }
       expect { occasion.draw! }.to raise_error(Occasion::Draw::Error) { |e| expect(e.key).to eq :not_enough_participants }

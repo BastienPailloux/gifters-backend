@@ -14,7 +14,7 @@ class Occasion
   module Draw
     extend ActiveSupport::Concern
 
-    # Tirage refusé ; `key` : disabled, past, not_enough_participants ou impossible.
+    # Tirage refusé ; `key` : disabled, past, not_enough_participants, impossible ou predictable.
     class Error < StandardError
       attr_reader :key
 
@@ -103,6 +103,8 @@ class Occasion
       raise Error, :not_enough_participants
     rescue SecretSanta::Derangement::Impossible
       raise Error, :impossible
+    rescue SecretSanta::Derangement::Predictable
+      raise Error, :predictable
     end
 
     def store_pairs(pairs)

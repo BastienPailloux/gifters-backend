@@ -46,12 +46,23 @@ RSpec.describe SecretSanta::Derangement do
     expect(results.uniq.size).to be > 1
   end
 
-  it 'finds the only possible draw when the constraints leave just one' do
-    # 1 et 2 ne peuvent offrir qu'à 3 ou 4 ; 3 et 4 qu'à 1 ou 2, et 1 ↛ 4, 2 ↛ 3.
-    exclusions = [[1, 2], [3, 4], [1, 4], [2, 3]]
-    pairs = draw([1, 2, 3, 4], exclusions: exclusions)
+  # Sinon les réglages trahiraient le résultat, à l'admin qui les a faits par exemple.
+  describe 'predictable draws' do
+    it 'refuses a draw left with a single possibility' do
+      # 1 et 2 ne peuvent offrir qu'à 3 ou 4 ; 3 et 4 qu'à 1 ou 2, et 1 ↛ 4, 2 ↛ 3.
+      expect { draw([1, 2, 3, 4], exclusions: [[1, 2], [3, 4], [1, 4], [2, 3]]) }
+        .to raise_error(SecretSanta::Derangement::Predictable)
+    end
 
-    expect(pairs).to eq(1 => 3, 3 => 1, 2 => 4, 4 => 2)
+    it 'refuses a draw where one target can be deduced (a parent, two children and one other person)' do
+      expect { draw([1, 2, 3, 4], exclusions: [[1, 2], [1, 3]]) }.to raise_error(SecretSanta::Derangement::Predictable)
+    end
+
+    it 'accepts draws where every participant has at least two possible targets' do
+      expect { draw([1, 2, 3]) }.not_to raise_error
+      expect { draw([1, 2, 3, 4], exclusions: [[1, 2], [3, 4]]) }.not_to raise_error
+      expect { draw([1, 2, 3, 4, 5], exclusions: [[1, 2], [1, 3], [4, 5]]) }.not_to raise_error
+    end
   end
 
   context 'when random permutations never satisfy the constraints (matching fallback)' do
