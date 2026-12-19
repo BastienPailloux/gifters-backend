@@ -133,9 +133,9 @@ class GiftIdeaPolicy < ApplicationPolicy
   end
 
   # Anciens noms utilisés par l'API et le sérialiseur
-  alias_method :mark_as_buying?, :reserve?
-  alias_method :mark_as_bought?, :mark_bought?
-  alias_method :cancel_buying?, :cancel_reservation?
+  alias mark_as_buying? reserve?
+  alias mark_as_bought? mark_bought?
+  alias cancel_buying? cancel_reservation?
 
   # Annuler l'achat, y compris déjà marqué acheté
   def cancel_purchase?
