@@ -1,0 +1,15 @@
+en:
+  activerecord:
+    attributes:
+      comment:
+        body: "Message"
+  comments:
+    hidden_from:
+      one: "%{names} can’t see what follows."
+      other: "%{names} can’t see what follows."
+    hidden_from_with_parents:
+      one: "%{names} and their parents can’t see what follows."
+      other: "%{names} and their parents can’t see what follows."
+    index:
+      title: "Discussion · %{gift}"
+    too_many: "Too many messages in a row. Try again in a minute."

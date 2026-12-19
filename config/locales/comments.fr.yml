@@ -1,0 +1,15 @@
+fr:
+  activerecord:
+    attributes:
+      comment:
+        body: "Message"
+  comments:
+    hidden_from:
+      one: "%{names} ne voit pas ce qui suit."
+      other: "%{names} ne voient pas ce qui suit."
+    hidden_from_with_parents:
+      one: "%{names} et ses parents ne voient pas ce qui suit."
+      other: "%{names} et leurs parents ne voient pas ce qui suit."
+    index:
+      title: "Discussion · %{gift}"
+    too_many: "Trop de messages d’affilée. Réessaie dans une minute."

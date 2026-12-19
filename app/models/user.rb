@@ -30,6 +30,9 @@ class User < ApplicationRecord
   # Cadeaux à plusieurs : engagements de la personne (GIF-10)
   has_many :contributions, dependent: :delete_all
 
+  # Discussion sur les cadeaux (GIF-11)
+  has_many :comments, dependent: :delete_all
+
   # Validations
   validates :name, presence: true
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :standard?

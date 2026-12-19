@@ -92,10 +92,12 @@ stateless JWT and never reads the session.
   checks the ratios and that the Ruby palette matches the CSS tokens.
   Never put Ruban text on Kraft (use `ruban-fonce`) nor muted text on Beurre.
 - **Components** (`app/components/ruban/`, ViewComponent), from atoms to molecules:
-  `Icon`, `Pill`, `Thumbnail`, `Input`, `ProgressBar`, `Avatar`, `Button`
-  (one `:primary` per screen) → `StatusPill`, `SecretBand`, `AvatarStack`,
-  `Countdown`, `SegmentedControl`, `ProductLinkField`, `GiftCard`
-  (status via the `with_status` slot), `GroupGift` (pot of a shared gift).
+  `Icon`, `Pill`, `Thumbnail`, `Input` (`shape: :pill` for a message field),
+  `ProgressBar`, `Avatar`, `Button` (one `:primary` per screen, `:ink` next to a
+  field) → `StatusPill`, `SecretBand`, `AvatarStack`, `Countdown`,
+  `SegmentedControl`, `ProductLinkField`, `GiftCard` (status via the
+  `with_status` slot), `GroupGift` (pot of a shared gift), `Discussion`
+  (live messages of a gift, with `Comment` and `CommentForm`).
 - **Styleguide**: http://localhost:3000/styleguide (development and test only).
 
 ### Languages (FR / EN)

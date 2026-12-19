@@ -47,6 +47,11 @@ Rails.application.routes.draw do
 
     get 'tableau-de-bord' => 'dashboards#show', as: :dashboard
 
+    # Discussion sur un cadeau (GIF-11) : page provisoire, la fiche cadeau (GIF-22) l'intègrera.
+    scope 'cadeaux/:gift_idea_id', as: :gift_idea do
+      resources :comments, path: 'discussion', only: %i[index create destroy]
+    end
+
     # Language of the interface (cookie, and users.locale when signed in).
     patch 'langue' => 'locales#update', as: :locale
   end
