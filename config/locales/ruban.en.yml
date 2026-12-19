@@ -16,6 +16,14 @@ en:
       funded: "goal reached"
       my_share: "Your share: %{amount}"
       reminder: "No more forgotten paybacks: everyone sees what they owe %{name}."
+    discussion:
+      title: "Discussion"
+      empty: "No messages yet. Start the discussion!"
+      label: "Message"
+      placeholder: "Write to the group…"
+      submit: "Send"
+      delete: "Delete"
+      confirm_delete: "Delete this message?"
     secret_band:
       hidden_from: "%{names} can’t see this section"
     countdown:

@@ -57,4 +57,53 @@ RSpec.describe Comment do
     described_class.create!(gift_idea: idea, user: bob, body: 'Ok')
     expect { bob.destroy }.to change(described_class, :count).by(-1)
   end
+
+  describe 'live updates' do
+    let(:stream) { "#{idea.to_gid_param}:comments" } # Turbo stream name of [idea, :comments]
+
+    it 'appends the message and updates the counter for everyone who listens' do
+      expect { described_class.create!(gift_idea: idea, user: bob, body: 'Ok pour moi') }
+        .to have_broadcasted_to(stream).with(a_string_including('action="append"', 'Ok pour moi'))
+        .and have_broadcasted_to(stream).with(a_string_including('action="update"', ' · 1'))
+    end
+
+    it 'removes the message and updates the counter once deleted' do
+      comment = described_class.create!(gift_idea: idea, user: bob, body: 'Oups')
+      expect { comment.destroy! }
+        .to have_broadcasted_to(stream).with(a_string_including('action="remove"', "comment_#{comment.id}"))
+        .and have_broadcasted_to(stream).with(a_string_including('action="update"'))
+    end
+  end
+
+  describe 'notification (GIF-16)' do
+    let(:claire) { create(:user) }
+
+    before { create(:membership, user: claire, group: circle) }
+
+    it 'publishes comment.created' do
+      events = []
+      callback = ->(*, payload) { events << payload[:comment] }
+      ActiveSupport::Notifications.subscribed(callback, 'comment.created') do
+        described_class.create!(gift_idea: idea, user: bob, body: 'Ok')
+      end
+      expect(events.map(&:body)).to eq(['Ok'])
+    end
+
+    it 'is for those who follow the gift: creator, buyer, participants, earlier writers, not the author' do
+      idea.update_columns(buyer_id: claire.id, status: 'reserved') # rubocop:disable Rails/SkipsModelValidations
+      marc = create(:user).tap { |user| create(:membership, user: user, group: circle) }
+      described_class.create!(gift_idea: idea, user: marc, body: 'Un')
+      comment = described_class.create!(gift_idea: idea, user: bob, body: 'Deux')
+
+      expect(comment.followers).to contain_exactly(alice, claire, marc)
+    end
+
+    it 'never notifies someone who no longer sees the discussion' do
+      described_class.create!(gift_idea: idea, user: claire, body: 'Un')
+      idea.recipients << claire
+      comment = described_class.create!(gift_idea: idea, user: bob, body: 'Deux')
+
+      expect(comment.followers).to contain_exactly(alice)
+    end
+  end
 end

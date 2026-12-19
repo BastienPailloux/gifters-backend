@@ -9,7 +9,9 @@ module Ruban
     VARIANTS = {
       primary: 'h-12 rounded-full bg-ruban px-6 text-base text-white hover:bg-ruban-fonce',
       secondary: 'h-12 rounded-full border-2 border-encre bg-white px-6 text-base text-encre hover:bg-kraft',
-      text: 'h-11 text-[15px] text-ruban hover:text-ruban-fonce'
+      text: 'h-11 text-[15px] text-ruban hover:text-ruban-fonce',
+      # Compact action next to a field (Envoyer), never the main action of the screen
+      ink: 'h-11 rounded-full bg-encre px-[18px] text-sm text-papier hover:bg-encre-douce'
     }.freeze
 
     def initialize(variant: :primary, href: nil, type: :button, icon: nil, **html_options)

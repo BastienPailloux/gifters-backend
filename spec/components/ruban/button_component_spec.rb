@@ -24,6 +24,13 @@ RSpec.describe Ruban::ButtonComponent, type: :component do
     expect(page).to have_css('button svg[aria-hidden="true"]')
   end
 
+  it 'renders a compact ink button, for an action next to a field (Envoyer)' do
+    render_inline(described_class.new(variant: :ink, type: :submit).with_content('Envoyer'))
+
+    expect(page).to have_css('button.bg-encre.text-papier.rounded-full', text: 'Envoyer')
+    expect(page).to have_no_css('button.bg-ruban')
+  end
+
   it 'renders a link when given an href' do
     render_inline(described_class.new(href: '/gifts/new').with_content('Ajouter'))
 

@@ -15,4 +15,12 @@ RSpec.describe Ruban::InputComponent, type: :component do
 
     expect(page).to have_css('input[type="url"][placeholder="Lien"][required]')
   end
+
+  it 'renders a 44 px pill, for a message field next to its button' do
+    render_inline(described_class.new(name: 'body', id: 'body', shape: :pill))
+
+    classes = page.find('input#body')[:class].split
+    expect(classes).to include('h-11', 'rounded-full', 'bg-papier')
+    expect(classes).not_to include('h-12', 'rounded-ruban', 'bg-white')
+  end
 end

@@ -17,6 +17,14 @@ fr:
       funded: "objectif atteint"
       my_share: "Ta part\u00A0: %{amount}"
       reminder: "Fini les remboursements oubliés\u00A0: chacun voit ce qu’il doit à %{name}."
+    discussion:
+      title: "Discussion"
+      empty: "Pas encore de message. Lance la discussion\u00A0!"
+      label: "Message"
+      placeholder: "Écrire au groupe…"
+      submit: "Envoyer"
+      delete: "Supprimer"
+      confirm_delete: "Supprimer ce message\u00A0?"
     secret_band:
       hidden_from: "%{names} ne voit pas cette section"
     countdown:
