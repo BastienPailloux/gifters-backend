@@ -1,0 +1,5 @@
+<%# Left pane of the welcome page: who is already in the circle. %>
+<div class="flex max-w-md flex-col gap-2.5">
+  <%= render Ruban::AvatarStackComponent.new(names: members.map(&:name), max: 3) %>
+  <p class="bg-beurre py-1 text-base font-medium"><%= members_sentence(members) %></p>
+</div>

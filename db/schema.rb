@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -113,14 +113,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
   end
 
   create_table "magic_link_tokens", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.string "token_digest", null: false
     t.datetime "expires_at", null: false
     t.datetime "used_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "email"
+    t.bigint "invitation_id"
+    t.index ["invitation_id"], name: "index_magic_link_tokens_on_invitation_id"
     t.index ["token_digest"], name: "index_magic_link_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_magic_link_tokens_on_user_id"
+    t.check_constraint "user_id IS NOT NULL OR email IS NOT NULL", name: "magic_link_tokens_user_or_email"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -389,6 +393,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_100000) do
   add_foreign_key "identities", "users", on_delete: :cascade
   add_foreign_key "invitations", "groups"
   add_foreign_key "invitations", "users", column: "created_by_id"
+  add_foreign_key "magic_link_tokens", "invitations", on_delete: :nullify
   add_foreign_key "magic_link_tokens", "users", on_delete: :cascade
   add_foreign_key "memberships", "groups"
   add_foreign_key "memberships", "users"

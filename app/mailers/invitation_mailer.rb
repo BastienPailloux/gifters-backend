@@ -1,36 +1,35 @@
+# frozen_string_literal: true
+
+# E-mails of the invitations to a circle. Design « Ruban » (GIF-13).
 class InvitationMailer < ApplicationMailer
-  default from: 'norepy@gifters.fr'
+  default from: 'noreply@gifters.fr'
+  helper DatesHelper
 
-  # Subject can be set in your I18n file at config/locales/en.yml
-  # with the following lookup:
-  #
-  #   en.invitation_mailer.invitation_created.subject
-  #
-  def invitation_created(invitation, recipient_email)
+  # The link of an invitation, sent by a member to an address. In the language of the
+  # sender (the only one we know). With NEW_UI, the short link of the Rails UI;
+  # otherwise the link of the React UI, until the switch (GIF-30). Sent in the name of
+  # `sender` (the member who sends it), by default the author of the link.
+  def invitation_created(invitation, recipient_email, sender: invitation.created_by)
     @invitation = invitation
-    @sender = invitation.created_by
+    @sender = sender
     @group = invitation.group
-    @token = invitation.token
+    @invitation_url = NewUi.enabled? ? short_invitation_url(invitation.code, **WebOrigin.url_options) : invitation.invitation_url
 
-    # Determine preferred locale based on sender's locale
-    locale = @sender.locale
-
-    # Validate locale
-    unless I18n.available_locales.map(&:to_s).include?(locale.to_s)
-      locale = I18n.default_locale
+    I18n.with_locale(locale_for(@sender)) do
+      mail(to: recipient_email, subject: t('.subject', sender: @sender.name, group: @group.name))
     end
+  end
 
-    # Utiliser la méthode invitation_url du modèle
-    @invitation_url = invitation.invitation_url
+  # Someone opened an expired or revoked link and asks for a new one (GIF-13).
+  def renewal_requested(invitation)
+    @invitation = invitation
+    @group = invitation.group
+    recipient = invitation.renewal_contact.responsible_user
+    @recipient = recipient
+    @group_url = group_url(@group, **WebOrigin.url_options)
 
-    # Pour le test, on utilise un sujet fixe
-    subject_text = "Vous avez été invité à rejoindre un groupe sur Gifters"
-
-    I18n.with_locale(locale) do
-      mail(
-        to: recipient_email,
-        subject: subject_text
-      )
+    I18n.with_locale(locale_for(recipient)) do
+      mail(to: recipient.email, subject: t('.subject', group: @group.name))
     end
   end
 
@@ -46,18 +45,9 @@ class InvitationMailer < ApplicationMailer
 
     # Obtenir l'utilisateur responsable (parent si compte managé, sinon l'admin)
     recipient = @admin.responsible_user
+    locale = locale_for(recipient)
 
-    # Determine preferred locale based on recipient's locale
-    locale = recipient.locale
-    Rails.logger.info("Sending invitation accepted email with locale: #{locale}")
-
-    # Validate locale
-    unless I18n.available_locales.map(&:to_s).include?(locale.to_s)
-      Rails.logger.info("Invalid locale #{locale}, defaulting to #{I18n.default_locale}")
-      locale = I18n.default_locale
-    end
-
-    @group_url = group_url(@group)
+    @group_url = legacy_group_url(@group)
 
     # Pour le test spécifiquement
     subject_text = locale.to_s == 'fr' ? "Un utilisateur a rejoint votre groupe sur Gifters" : "#{@user.name} has joined your group on Gifters"
@@ -72,7 +62,12 @@ class InvitationMailer < ApplicationMailer
 
   private
 
-  def group_url(group)
+  def locale_for(user)
+    locale = user.locale.to_s
+    I18n.available_locales.map(&:to_s).include?(locale) ? locale : I18n.default_locale
+  end
+
+  def legacy_group_url(group)
     "#{ENV['FRONTEND_URL'] || 'http://localhost:3000'}/groups/#{group.id}"
   end
 end

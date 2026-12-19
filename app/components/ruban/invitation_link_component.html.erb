@@ -1,0 +1,45 @@
+<section class="flex flex-col gap-3 rounded-[28px] bg-sapin p-6 text-white">
+  <h2 class="font-display text-xl font-extrabold"><%= t("ruban.invitation_link.title") %></h2>
+
+  <% if @invitation %>
+    <p class="text-sm leading-snug text-[#DCEBE5]">
+      <%= t("ruban.invitation_link.validity", date: expires_on) %>
+    </p>
+
+    <div class="flex gap-2" data-controller="clipboard" data-clipboard-text-value="<%= url %>">
+      <span class="flex h-10 min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap rounded-xl bg-white/15 px-3 text-[13px]"
+            data-testid="invitation-url"><%= displayed_url %></span>
+      <button type="button" data-action="clipboard#copy" data-clipboard-target="button"
+              data-copied-label="<%= t("ruban.invitation_link.copied") %>"
+              class="h-10 cursor-pointer rounded-xl bg-white px-3.5 text-sm font-semibold text-sapin">
+        <%= t("ruban.invitation_link.copy") %>
+      </button>
+    </div>
+
+    <div class="self-center"><%= qr_code %></div>
+
+    <div class="flex flex-wrap gap-x-4 gap-y-1">
+      <%= button_to t("ruban.invitation_link.regenerate"), helpers.group_invitation_link_path(@group), method: :post,
+                    data: { turbo_confirm: t("ruban.invitation_link.regenerate_confirm") },
+                    class: "min-h-11 cursor-pointer text-sm font-semibold text-white underline" %>
+      <%= button_to t("ruban.invitation_link.revoke"), helpers.group_invitation_link_path(@group), method: :delete,
+                    data: { turbo_confirm: t("ruban.invitation_link.revoke_confirm") },
+                    class: "min-h-11 cursor-pointer text-sm font-semibold text-white underline" %>
+    </div>
+
+    <%= form_with url: helpers.email_group_invitation_link_path(@group), method: :post, class: "flex flex-col gap-1.5" do %>
+      <%= label_tag :invitation_email, t("ruban.invitation_link.email_label"), class: "text-sm font-semibold" %>
+      <div class="flex gap-2">
+        <%= render Ruban::InputComponent.new(name: "email", type: :email, id: "invitation_email", shape: :pill,
+                                             class: "flex-1", required: true, autocomplete: "off",
+                                             placeholder: t("ruban.invitation_link.email_placeholder")) %>
+        <%= render Ruban::ButtonComponent.new(variant: :ink, type: :submit) do %><%= t("ruban.invitation_link.send") %><% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="text-sm leading-snug text-[#DCEBE5]"><%= t("ruban.invitation_link.none") %></p>
+    <%= button_to t("ruban.invitation_link.create"), helpers.group_invitation_link_path(@group), method: :post,
+                  class: class_names(Ruban::ButtonComponent::BASE,
+                                     "h-11 rounded-full bg-white px-5 text-sm text-sapin hover:bg-kraft") %>
+  <% end %>
+</section>

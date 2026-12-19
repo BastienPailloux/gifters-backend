@@ -1,0 +1,19 @@
+<% content_for :title, t(".title") %>
+
+<header class="flex flex-col gap-[18px]">
+  <h1 class="font-display text-[42px] font-extrabold leading-[1.05] tracking-tight"><%= t(".heading") %></h1>
+  <p class="text-[17px] leading-normal text-encre-douce">
+    <%= t(".explanation", name: @invitation.renewal_contact.name, group: @group.name) %>
+  </p>
+</header>
+
+<%= button_to t(".request", name: @invitation.renewal_contact.name), short_invitation_renewal_path(@invitation.code),
+              method: :post, form: { class: "flex flex-col" },
+              class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:primary], "w-full") %>
+
+<% unless user_signed_in? %>
+  <p class="text-center text-sm text-encre-pale">
+    <%= t(".has_account") %>
+    <%= link_to t("invitations.show.sign_in"), new_user_session_path, class: "font-semibold text-ruban hover:text-ruban-fonce" %>
+  </p>
+<% end %>

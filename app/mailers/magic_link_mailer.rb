@@ -13,6 +13,19 @@ class MagicLinkMailer < ApplicationMailer
     end
   end
 
+  # Sign up link of an invited address without account (GIF-13), in the language of
+  # the inviter (the only one we know).
+  def sign_up_link(email, raw_token, invitation)
+    @invitation = invitation
+    @inviter = invitation.created_by
+    @group = invitation.group
+    @url = magic_link_url(raw_token, **WebOrigin.url_options)
+
+    I18n.with_locale(locale_for(@inviter)) do
+      mail(to: email, subject: t('.subject', inviter: @inviter.name, group: @group.name))
+    end
+  end
+
   private
 
   def locale_for(user)

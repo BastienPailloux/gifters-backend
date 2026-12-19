@@ -57,6 +57,12 @@ class Invitation < ApplicationRecord
     update!(revoked_at: Time.current) unless revoked?
   end
 
+  # Who is asked for a new link once this one expired: its author while still in the
+  # circle, else an admin of the circle.
+  def renewal_contact
+    group.users.include?(created_by) ? created_by : (group.admin_users.first || created_by)
+  end
+
   # Link of the React UI (API), until the switch (GIF-30).
   def invitation_url
     frontend_host = ENV['FRONTEND_URL'] || case Rails.env
