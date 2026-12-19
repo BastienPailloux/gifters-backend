@@ -27,6 +27,15 @@ fr:
         linked_elsewhere: "Ce compte %{kind} est déjà lié à un autre compte Gifters."
         provider_already_linked: "Un autre compte %{kind} est déjà lié. Délie-le d’abord."
         inactive: "Ce compte ne peut pas se connecter."
+    confirmations:
+      new:
+        title: "Confirmer mon adresse · Gifters"
+        heading: "Confirme ton adresse"
+        intro: "On t’envoie un nouveau lien pour confirmer ton adresse e-mail."
+        email: "Adresse e-mail"
+        email_placeholder: "prenom@exemple.fr"
+        submit: "Recevoir le lien"
+        back: "Retour à la connexion"
     magic_links:
       new:
         title: "Lien magique · Gifters"
@@ -77,3 +86,11 @@ fr:
       intro: "Voici ton lien pour te connecter à Gifters. Il marche une seule fois, pendant 15 minutes."
       action: "Me connecter"
       ignore: "Tu n’as rien demandé\u00A0? Ignore cet e-mail, personne ne pourra se connecter sans ce lien."
+  devise:
+    mailer:
+      confirmation_instructions:
+        subject: "Confirme ton adresse e-mail · Gifters"
+        greeting: "Bonjour %{name},"
+        intro: "Confirme ton adresse e-mail pour sécuriser ton compte Gifters et pouvoir te connecter avec Google ou Apple."
+        action: "Confirmer mon adresse"
+        ignore: "Tu n’as pas créé de compte ? Ignore cet e-mail."

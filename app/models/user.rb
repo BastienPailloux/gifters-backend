@@ -6,7 +6,7 @@ class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable, :omniauthable,
+         :recoverable, :rememberable, :validatable, :omniauthable, :confirmable,
          :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist,
                                omniauth_providers: %i[google_oauth2 apple]
 
@@ -40,6 +40,7 @@ class User < ApplicationRecord
   # Callbacks
   before_validation :set_default_account_type
   before_update :mark_password_set, if: :will_save_change_to_encrypted_password?
+  before_update :unconfirm_on_email_change, if: :will_save_change_to_email?
   after_update :reschedule_birthdays, if: :saved_change_to_birthday?
 
   # Methods
@@ -149,6 +150,18 @@ class User < ApplicationRecord
     password? || identities.where.not(id: identity.id).exists?
   end
 
+  # A managed profile has no address of its own to confirm.
+  def confirmation_required?
+    standard? && super
+  end
+
+  # The reset link was received at this address: it proves it (saved with
+  # the new password, nothing is saved if the password is invalid).
+  def reset_password(new_password, new_password_confirmation)
+    skip_confirmation! if new_password.present? && !confirmed?
+    super
+  end
+
   # Override de la méthode Devise pour désactiver l'authentification des comptes managed
   def active_for_authentication?
     super && standard?
@@ -181,6 +194,16 @@ class User < ApplicationRecord
 
   def reschedule_birthdays
     Occasion.reschedule_birthdays_for!(self)
+  end
+
+  # The confirmation link only exists in the Rails UI (NEW_UI).
+  def send_confirmation_notification?
+    super && NewUi.enabled?
+  end
+
+  # The new address is not verified (reconfirmable is off, see devise.rb).
+  def unconfirm_on_email_change
+    self.confirmed_at = nil
   end
 
   def mark_password_set

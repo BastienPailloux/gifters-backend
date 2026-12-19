@@ -19,10 +19,12 @@ Rails.application.routes.draw do
     scope path_names: { new: 'nouveau', edit: 'modifier' } do
       devise_for :users,
                  path: '',
-                 only: %i[sessions passwords omniauth_callbacks],
+                 only: %i[sessions passwords omniauth_callbacks confirmations],
                  controllers: { sessions: 'users/sessions', passwords: 'users/passwords',
-                                omniauth_callbacks: 'users/omniauth_callbacks' },
-                 path_names: { sign_in: 'connexion', sign_out: 'deconnexion', password: 'mot-de-passe' }
+                                omniauth_callbacks: 'users/omniauth_callbacks',
+                                confirmations: 'users/confirmations' },
+                 path_names: { sign_in: 'connexion', sign_out: 'deconnexion', password: 'mot-de-passe',
+                               confirmation: 'confirmation' }
     end
 
     devise_scope :user do
@@ -49,7 +51,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1, defaults: { format: :json } do
       devise_for :users,
-                 skip: :omniauth_callbacks,
+                 skip: %i[omniauth_callbacks confirmations],
                  controllers: {
                    sessions: 'api/v1/sessions',
                    registrations: 'api/v1/registrations',

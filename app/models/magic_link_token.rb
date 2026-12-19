@@ -38,6 +38,9 @@ class MagicLinkToken < ApplicationRecord
 
     # Atomic on purpose (no read-then-write): skipping validations is fine here.
     consumed = usable.where(id: token.id).update_all(used_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-    token.user if consumed == 1
+    return unless consumed == 1
+
+    # The link was received at this address: it proves it.
+    token.user.tap { |user| user.confirm unless user.confirmed? }
   end
 end

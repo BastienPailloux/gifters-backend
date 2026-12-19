@@ -1,0 +1,7 @@
+<%= t("devise.mailer.confirmation_instructions.greeting", name: @resource.name) %>
+
+<%= t("devise.mailer.confirmation_instructions.intro") %>
+
+<%= user_confirmation_url(confirmation_token: @token) %>
+
+<%= t("devise.mailer.confirmation_instructions.ignore") %>

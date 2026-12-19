@@ -154,12 +154,20 @@ Devise.setup do |config|
   # Default is nil, meaning there is no restriction on how long a user can take
   # before confirming their account.
   # config.confirm_within = 3.days
+  config.confirm_within = 7.days
+
+  # Unconfirmed accounts keep signing in (web and API, the React signup does
+  # not confirm): confirmation only gates the automatic linking of Google /
+  # Apple to an existing account (Users::OmniauthAuthenticator).
+  config.allow_unconfirmed_access_for = nil
 
   # If true, requires any email changes to be confirmed (exactly the same way as
   # initial account confirmation) to be applied. Requires additional unconfirmed_email
   # db field (see migrations). Until confirmed, new email is stored in
   # unconfirmed_email column, and copied to email column on successful confirmation.
-  config.reconfirmable = true
+  # Off: an e-mail change applies at once and makes the account unconfirmed
+  # again (User#unconfirm_on_email_change), the API keeps its behaviour.
+  config.reconfirmable = false
 
   # Defines which key will be used when confirming an account
   # config.confirmation_keys = [:email]

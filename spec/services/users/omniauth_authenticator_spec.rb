@@ -28,6 +28,19 @@ RSpec.describe Users::OmniauthAuthenticator do
       .to eq(user: other, outcome: :linked)
   end
 
+  it 'fails with :email_taken for an account whose own address was never confirmed (pre-hijack)' do
+    squatter = create(:user, :unconfirmed, email: 'camille@example.com')
+
+    expect(call(auth).failure).to eq(:email_taken)
+    expect(squatter.identities).to be_empty
+  end
+
+  it 'confirms the account it creates (the provider verified the address)' do
+    user = call(auth).success[:user]
+
+    expect(user).to be_confirmed
+  end
+
   it 'fails with :email_taken for an unverified e-mail of an existing account' do
     create(:user, email: 'camille@example.com')
 

@@ -81,6 +81,15 @@ RSpec.describe 'Sign in by magic link', type: :request do
       expect(signed_in?).to be(true)
     end
 
+    it 'confirms the address of the account (the link was received there)' do
+      user.update_columns(confirmed_at: nil) # rubocop:disable Rails/SkipsModelValidations
+      request_link
+
+      post consume_magic_link_path(link_token)
+
+      expect(user.reload).to be_confirmed
+    end
+
     it 'refuses a link already used' do
       request_link
       token = link_token

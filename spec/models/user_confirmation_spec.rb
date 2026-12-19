@@ -1,0 +1,69 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe User, 'e-mail confirmation (Devise :confirmable)', type: :model do
+  def sign_up(email = 'alix@example.com')
+    described_class.create!(name: 'Alix', email: email, password: 'secret123')
+  end
+
+  it 'starts unconfirmed but can still sign in' do
+    user = sign_up
+
+    expect(user).not_to be_confirmed
+    expect(user).to be_active_for_authentication
+  end
+
+  it 'e-mails the confirmation link on sign up when NEW_UI is enabled' do
+    allow(NewUi).to receive(:enabled?).and_return(true)
+
+    sign_up
+
+    mail = ActionMailer::Base.deliveries.last
+    expect(mail.to).to eq(['alix@example.com'])
+    expect(mail.html_part.body.decoded).to match(%r{/confirmation\?confirmation_token=[\w-]+})
+  end
+
+  it 'sends nothing while NEW_UI is disabled (no page to confirm on)' do
+    allow(NewUi).to receive(:enabled?).and_return(false)
+
+    sign_up
+
+    expect(ActionMailer::Base.deliveries).to be_empty
+  end
+
+  it 'never asks a managed profile to confirm' do
+    allow(NewUi).to receive(:enabled?).and_return(true)
+
+    create(:managed_user, email: 'lea@example.com')
+
+    expect(ActionMailer::Base.deliveries).to be_empty
+  end
+
+  it 'becomes unconfirmed again when the e-mail changes (and confirms the new one directly)' do
+    user = create(:user)
+
+    user.update!(email: 'new-address@example.com')
+
+    expect(user.reload).not_to be_confirmed
+    expect(user.email).to eq('new-address@example.com')
+  end
+
+  it 'stays confirmed when other attributes change' do
+    user = create(:user)
+
+    user.update!(name: 'Other')
+
+    expect(user.reload).to be_confirmed
+  end
+
+  it 'is confirmed by a password reset (the reset link proves the address)' do
+    user = create(:user, :unconfirmed)
+    token = user.send_reset_password_instructions
+
+    described_class.reset_password_by_token(reset_password_token: token, password: 'new-secret',
+                                            password_confirmation: 'new-secret')
+
+    expect(user.reload).to be_confirmed
+  end
+end

@@ -33,7 +33,17 @@ class DeviseMailer < Devise::Mailer
     end
   end
 
+  # Confirmation of the address (web UI only, see User#send_confirmation_notification?).
+  def confirmation_instructions(record, token, opts = {})
+    I18n.with_locale(mail_locale_for(record)) { super }
+  end
+
   private
+
+  def mail_locale_for(record)
+    locale = record.locale.to_s
+    I18n.available_locales.map(&:to_s).include?(locale) ? locale : I18n.default_locale
+  end
 
   # Nouvelle UI Rails (NEW_UI) : page de réinitialisation servie par Rails,
   # sinon celle du frontend React. Le même token marche sur les deux.

@@ -5,12 +5,13 @@ module Users
   #
   # Signed out:
   # - identity known: signs its user in (:signed_in);
-  # - e-mail verified by the provider and used by a standard account: links
-  #   the provider to it (:linked);
+  # - e-mail verified by the provider and used by a standard account whose
+  #   address is confirmed: links the provider to it (:linked);
   # - e-mail unknown and verified: creates a standard account without
   #   password (:created); unknown but unverified: refused (:email_unverified),
   #   nobody can squat an address they do not own;
-  # - e-mail used but not verified (or used by a managed profile): refused
+  # - e-mail used but not verified (or by an unconfirmed account, or by a
+  #   managed profile): refused
   #   (:email_taken), the owner has to sign in first and link from the profile.
   #
   # Signed in (profile, "Connexion"): links the provider to current_user
@@ -57,7 +58,14 @@ module Users
       existing = User.find_by(email: email)
       return Failure(existing ? :email_taken : :email_unverified) unless verified_email?(auth)
       return create_account(auth, email, locale) unless existing
-      return Failure(:email_taken) unless existing.standard?
+
+      link_by_email(existing, auth)
+    end
+
+    # Never confirmed: whoever created the account may not own the address
+    # (pre-hijacking). Its owner signs in, then links from the profile.
+    def link_by_email(existing, auth)
+      return Failure(:email_taken) unless existing.standard? && existing.confirmed?
 
       create_identity(existing, auth)
       Success(user: existing, outcome: :linked)
@@ -67,6 +75,7 @@ module Users
       user = User.new_without_password(email: email, name: display_name(auth, email), account_type: 'standard',
                                        locale: locale)
       user.identities.build(identity_attributes(auth))
+      user.skip_confirmation! # verified by the provider
       user.save!
       Success(user: user, outcome: :created)
     end

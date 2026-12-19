@@ -50,6 +50,20 @@ RSpec.describe 'Sign in with Google or Apple (OmniAuth callbacks)', type: :reque
         end
       end
 
+      context 'with a verified e-mail matching an account never confirmed' do
+        let!(:squatter) { create(:user, :unconfirmed, email: 'camille@example.com', password: 'attacker') }
+
+        it 'refuses to link it: whoever created it may not own the address' do
+          mock_omniauth(provider, uid: 'new-uid', email: 'camille@example.com')
+
+          expect { continue_with(provider) }.not_to change(Identity, :count)
+
+          expect(response).to redirect_to(new_user_session_path)
+          expect(flash[:alert]).to include('Un compte existe déjà avec cette adresse e-mail')
+          expect(signed_in?).to be(false)
+        end
+      end
+
       context 'with an unverified e-mail already used by an account' do
         let!(:user) { create(:user, email: 'camille@example.com') }
 

@@ -27,6 +27,15 @@ en:
         linked_elsewhere: "This %{kind} account is already linked to another Gifters account."
         provider_already_linked: "Another %{kind} account is already linked. Unlink it first."
         inactive: "This account cannot sign in."
+    confirmations:
+      new:
+        title: "Confirm my address · Gifters"
+        heading: "Confirm your address"
+        intro: "We will send you a new link to confirm your email address."
+        email: "Email address"
+        email_placeholder: "firstname@example.com"
+        submit: "Get the link"
+        back: "Back to sign in"
     magic_links:
       new:
         title: "Magic link · Gifters"
@@ -77,3 +86,11 @@ en:
       intro: "Here is your link to sign in to Gifters. It works once, for 15 minutes."
       action: "Sign me in"
       ignore: "You did not ask for it? Ignore this email, nobody can sign in without this link."
+  devise:
+    mailer:
+      confirmation_instructions:
+        subject: "Confirm your email address · Gifters"
+        greeting: "Hello %{name},"
+        intro: "Confirm your email address to secure your Gifters account and sign in with Google or Apple."
+        action: "Confirm my address"
+        ignore: "You did not create an account? Ignore this email."
