@@ -33,8 +33,13 @@ class Membership < ApplicationRecord
     Occasion.ensure_birthday!(user, group_id) if user&.birthday
   end
 
+  # Départ du cercle : son anniversaire à venir disparaît, et il sort des sélections de
+  # participants (sinon elles se réactiveraient s'il revenait).
   def remove_upcoming_birthday
-    Occasion.remove_upcoming_birthdays!(user, group_id) if user
+    return unless user
+
+    Occasion.remove_upcoming_birthdays!(user, group_id)
+    OccasionParticipant.where(user_id: user_id, occasion_id: Occasion.where(group_id: group_id).select(:id)).delete_all
   end
 
   def set_default_role

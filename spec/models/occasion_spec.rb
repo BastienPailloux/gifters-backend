@@ -104,6 +104,24 @@ RSpec.describe Occasion, type: :model do
       expect(occasion.participants).to contain_exactly(alice, bob)
     end
 
+    it 'refuses a participant who is not in the circle' do
+      occasion = create(:occasion, group: group)
+      participant = occasion.occasion_participants.build(user: create(:user))
+      expect(participant).not_to be_valid
+      expect(participant.errors[:user]).to be_present
+    end
+
+    it 'forgets the selection of a member who left, even if they come back' do
+      occasion = create(:occasion, group: group)
+      occasion.occasion_participants.create!(user: alice)
+      occasion.occasion_participants.create!(user: bob)
+
+      Membership.find_by(user: bob, group: group).destroy
+      create(:membership, user: bob, group: group)
+
+      expect(occasion.reload.participants).to contain_exactly(alice)
+    end
+
     it 'drops a participant who left the circle' do
       occasion = create(:occasion, group: group)
       occasion.occasion_participants.create!(user: alice)

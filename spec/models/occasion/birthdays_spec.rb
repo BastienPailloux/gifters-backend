@@ -99,6 +99,42 @@ RSpec.describe Occasion, 'automatic birthdays', type: :model do
     end
   end
 
+  describe 'reconciliation (concurrent changes)' do
+    let(:lea) { create(:user, birthday: Date.new(1990, 3, 12)) }
+
+    before { create(:membership, user: lea, group: family) }
+
+    it 'moves a stale upcoming birthday to the current date instead of adding a second one' do
+      birthdays_of(lea).first.update!(date: Date.new(2027, 1, 1))
+      Occasion.sync_birthdays!
+      expect(birthdays_of(lea).pluck(:date)).to eq([Date.new(2027, 3, 12)])
+    end
+
+    it 'merges duplicate upcoming birthdays and keeps their gifts' do
+      stale = Occasion.create!(group: family, kind: 'birthday', celebrated_user: lea,
+                               date: Date.new(2027, 1, 1), auto_generated: true)
+      gift = create(:gift_idea, occasion: stale)
+
+      Occasion.sync_birthdays!
+
+      expect(birthdays_of(lea).pluck(:date)).to eq([Date.new(2027, 3, 12)])
+      expect(gift.reload.occasion).to eq(birthdays_of(lea).first)
+    end
+
+    it 'reads the birthday from the database, not from a stale object' do
+      stale_lea = User.find(lea.id)
+      lea.update!(birthday: Date.new(1990, 5, 1))
+      Occasion.ensure_birthday!(stale_lea, family.id)
+      expect(birthdays_of(lea).pluck(:date)).to eq([Date.new(2027, 5, 1)])
+    end
+
+    it 'creates nothing for a membership removed meanwhile' do
+      Membership.find_by(user: lea, group: family).destroy
+      Occasion.ensure_birthday!(lea, family.id)
+      expect(birthdays_of(lea)).to be_empty
+    end
+  end
+
   describe 'membership lifecycle' do
     let(:lea) { create(:user, birthday: Date.new(1990, 3, 12)) }
 
