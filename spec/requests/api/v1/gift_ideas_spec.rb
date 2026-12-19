@@ -601,4 +601,96 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
       end
     end
   end
+
+  describe "souhaits enrichis et statut masqué pour le destinataire" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:carla) { create(:user, name: 'Carla') }
+    let(:alice_headers) { { 'Authorization' => "Bearer #{generate_jwt_token(alice)}" } }
+    let(:carla_headers) { { 'Authorization' => "Bearer #{generate_jwt_token(carla)}" } }
+    let(:can_keys) { %w[can_mark_as_buying can_mark_as_bought can_cancel_buying can_cancel_purchase] }
+
+    let!(:reserved_wish) do
+      idea = build(:gift_idea, created_by: alice, recipients: [alice], status: 'reserved', buyer: carla)
+      idea.save!(validate: false)
+      idea
+    end
+
+    before do
+      [alice, carla].each { |u| create(:membership, user: u, group: circle) }
+    end
+
+    def returned_ids
+      JSON.parse(response.body)["giftIdeas"].map { |gi| gi['id'] }
+    end
+
+    it "hides status, buyer and permissions from the recipient on show" do
+      get "/api/v1/gift_ideas/#{reserved_wish.id}", headers: alice_headers
+
+      gift = JSON.parse(response.body)["giftIdea"]
+      expect(gift['status']).to eq('proposed')
+      expect(gift['buyer_id']).to be_nil
+      expect(gift['buyer']).to be_nil
+      expect(gift.values_at(*can_keys)).to all(be(false))
+    end
+
+    it "shows the real status and buyer to the reserver" do
+      get "/api/v1/gift_ideas/#{reserved_wish.id}", headers: carla_headers
+
+      gift = JSON.parse(response.body)["giftIdea"]
+      expect(gift['status']).to eq('buying')
+      expect(gift['buyer_id']).to eq(carla.id)
+    end
+
+    it "does not return the recipient's reserved wish when filtering on buying" do
+      get "/api/v1/gift_ideas?status=buying", headers: alice_headers
+
+      expect(returned_ids).not_to include(reserved_wish.id)
+    end
+
+    it "returns the recipient's reserved wish when filtering on proposed" do
+      get "/api/v1/gift_ideas?status=proposed", headers: alice_headers
+
+      expect(returned_ids).to include(reserved_wish.id)
+    end
+
+    it "does not return the recipient's wish when filtering on its buyer" do
+      get "/api/v1/gift_ideas?buyer_id=#{carla.id}", headers: alice_headers
+
+      expect(returned_ids).not_to include(reserved_wish.id)
+    end
+
+    it "still returns the reserved wish to the reserver filtering on buying" do
+      get "/api/v1/gift_ideas?status=buying", headers: carla_headers
+
+      expect(returned_ids).to include(reserved_wish.id)
+    end
+
+    it "exposes the new attributes" do
+      get "/api/v1/gift_ideas/#{reserved_wish.id}", headers: carla_headers
+
+      gift = JSON.parse(response.body)["giftIdea"]
+      expect(gift).to include('desire_level', 'group_gift_allowed', 'note', 'merchant',
+                              'price_is_approximate', 'kind', 'occasion_id')
+      expect(gift['wish']).to be(true)
+    end
+
+    it "saves the new fields on create" do
+      occasion = create(:occasion, group: circle)
+      post "/api/v1/gift_ideas", headers: carla_headers, params: {
+        gift_idea: {
+          title: 'Maison Playmobil', recipient_ids: [alice.id],
+          desire_level: 'want', group_gift_allowed: true, note: 'Celle avec le toit rouge',
+          kind: 'experience', price_is_approximate: true, occasion_id: occasion.id
+        }
+      }
+
+      expect(response).to have_http_status(201)
+      idea = GiftIdea.find(JSON.parse(response.body)["giftIdea"]['id'])
+      expect(idea).to have_attributes(desire_level: 'want', group_gift_allowed: true,
+                                      note: 'Celle avec le toit rouge', kind: 'experience',
+                                      price_is_approximate: true, occasion_id: occasion.id)
+      expect(JSON.parse(response.body)["giftIdea"]['wish']).to be(false)
+    end
+  end
 end

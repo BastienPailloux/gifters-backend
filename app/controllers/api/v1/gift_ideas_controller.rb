@@ -16,7 +16,7 @@ module Api
 
           # Accepte les anciens (proposed/buying/bought) et nouveaux statuts
           mapped = statuses.flat_map { |status| GiftIdea::LegacyStatus.from_param(status) }.uniq
-          @gift_ideas = @gift_ideas.where(status: mapped) if mapped.any?
+          @gift_ideas = filter_by_status(@gift_ideas, mapped) if mapped.any?
         end
 
         # Ajouter des filtres pour limiter par utilisateur destinataire si demandé
@@ -55,6 +55,8 @@ module Api
         # Ajouter un filtre pour limiter par acheteur (buyer_id) si demandé
         if params[:buyer_id].present?
           buyer_id = params[:buyer_id].to_i
+          # Le destinataire ne doit pas pouvoir deviner qui a réservé ses souhaits
+          @gift_ideas = @gift_ideas.where.not(id: received_gift_idea_ids)
           
           # Si le buyer_id est le current_user, inclure aussi les enfants comme acheteurs
           if buyer_id == current_user.id
@@ -219,6 +221,19 @@ module Api
         end
       end
 
+      # Pour son destinataire, un souhait se comporte toujours comme « proposed » (disponible),
+      # quel que soit son statut réel.
+      def filter_by_status(scope, statuses)
+        filtered = scope.where(status: statuses).where.not(id: received_gift_idea_ids)
+        return filtered unless statuses.include?('available')
+
+        filtered.or(scope.where(id: received_gift_idea_ids))
+      end
+
+      def received_gift_idea_ids
+        GiftRecipient.where(user_id: current_user.id).select(:gift_idea_id)
+      end
+
       def set_gift_idea
         @gift_idea = GiftIdea.find_by(id: params[:id])
         unless @gift_idea
@@ -228,7 +243,10 @@ module Api
       end
 
       def gift_idea_params
-        params.require(:gift_idea).permit(:title, :description, :link, :price, :image_url, recipient_ids: [])
+        params.require(:gift_idea).permit(:title, :description, :link, :price, :image_url,
+                                          :desire_level, :group_gift_allowed, :note, :merchant,
+                                          :price_is_approximate, :kind, :occasion_id,
+                                          recipient_ids: [])
       end
 
       def authorize_gift_idea
