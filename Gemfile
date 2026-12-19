@@ -92,6 +92,9 @@ group :development, :test do
   gem 'dotenv-rails'
   gem 'pundit-matchers' # Pour tester les policies Pundit
 
+  # Missing / unused translation keys (spec/i18n_spec.rb and CI)
+  gem 'i18n-tasks', '~> 1.2', require: false
+
   # Gems pour CI/CD
   gem 'rubocop', require: false
   gem 'rubocop-rails', require: false
@@ -125,3 +128,8 @@ group :test do
 end
 
 gem "rails-i18n", "~> 8.1"
+
+# Social sign in (web, Ruban): Google and Sign in with Apple via Devise :omniauthable
+gem 'omniauth-google-oauth2'
+gem 'omniauth-apple'
+gem 'omniauth-rails_csrf_protection'

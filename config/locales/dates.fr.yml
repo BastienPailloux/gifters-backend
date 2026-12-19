@@ -1,0 +1,25 @@
+# Dates of the Ruban UI (DatesHelper). Day and month names come from rails-i18n.
+fr:
+  date:
+    formats:
+      weekday_day_month: "%A %-d %B"      # jeudi 24 décembre
+      day_month_short: "%-d %b"           # 2 déc.
+      day_month_year_short: "%-d %b %Y"   # 2 déc. 2025
+  dates:
+    time_ago:
+      just_now: "à l’instant"
+      minutes:
+        one: "il y a %{count}\u00A0min"
+        other: "il y a %{count}\u00A0min"
+      hours:
+        one: "il y a %{count}\u00A0h"
+        other: "il y a %{count}\u00A0h"
+      yesterday: "hier"
+      days:
+        one: "il y a %{count}\u00A0jour"
+        other: "il y a %{count}\u00A0jours"
+    days_left:
+      today: "Jour J"
+      count:
+        one: "J-%{count}"
+        other: "J-%{count}"

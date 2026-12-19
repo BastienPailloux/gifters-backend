@@ -18,6 +18,18 @@ fr:
       timeout: "Ta session a expiré. Connecte-toi à nouveau pour continuer."
       unauthenticated: "Connecte-toi pour continuer."
       unconfirmed: "Confirme ton adresse e-mail pour continuer."
+    # Subjects of the emails, whose bodies say « vous » (app/views/devise/mailer).
+    mailer:
+      confirmation_instructions:
+        subject: "Confirmez votre adresse e-mail"
+      reset_password_instructions:
+        subject: "Instructions pour réinitialiser votre mot de passe"
+      unlock_instructions:
+        subject: "Déverrouillez votre compte"
+      email_changed:
+        subject: "Votre adresse e-mail a changé"
+      password_change:
+        subject: "Votre mot de passe a changé"
     omniauth_callbacks:
       failure: "Impossible de te connecter avec %{kind}\u00A0: «\u00A0%{reason}\u00A0»."
       success: "Connecté·e avec ton compte %{kind}."

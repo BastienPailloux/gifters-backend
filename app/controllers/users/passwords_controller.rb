@@ -4,7 +4,6 @@ module Users
   # Web "forgot password" flow. The reset email links here when NewUi is
   # enabled (see DeviseMailer), otherwise to the React app.
   class PasswordsController < Devise::PasswordsController
-    include FrenchLocale
     include RememberedByDefault
 
     layout 'auth'

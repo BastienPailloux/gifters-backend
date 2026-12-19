@@ -67,6 +67,9 @@ Style/CommentAnnotation:
 # Conventions de nommage
 Naming/VariableNumber:
   EnforcedStyle: snake_case
+  # OmniAuth provider names (google_oauth2) are imposed by the gems.
+  AllowedIdentifiers:
+    - google_oauth2
 
 # Permettre les blocs do...end pour les méthodes avec des blocs
 Style/BlockDelimiters:

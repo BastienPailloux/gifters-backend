@@ -1,0 +1,5 @@
+# Language names, each written in its own language (LocaleSwitcherComponent).
+en:
+  locales:
+    fr: "Français"
+    en: "English"

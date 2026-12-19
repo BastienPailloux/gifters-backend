@@ -8,6 +8,8 @@
   </p>
 </header>
 
+<%= render "users/shared/social_sign_in" %>
+
 <%= render "users/shared/errors", resource: resource %>
 
 <%= form_with url: user_registration_path, scope: resource_name, class: "flex flex-col gap-[18px]" do %>

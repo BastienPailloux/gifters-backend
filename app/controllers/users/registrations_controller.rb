@@ -3,7 +3,6 @@
 module Users
   # Web sign up: creates a standard account and signs it in (remembered).
   class RegistrationsController < Devise::RegistrationsController
-    include FrenchLocale
     include RememberedByDefault
 
     layout 'auth'

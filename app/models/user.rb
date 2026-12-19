@@ -6,8 +6,12 @@ class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable,
-         :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
+         :recoverable, :rememberable, :validatable, :omniauthable, :confirmable,
+         :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist,
+                               omniauth_providers: %i[google_oauth2 apple]
+
+  # Password, Google / Apple, magic links and e-mail confirmation (after devise: overrides it)
+  include SignInMethods
 
   has_many :memberships, dependent: :destroy
   has_many :groups, through: :memberships

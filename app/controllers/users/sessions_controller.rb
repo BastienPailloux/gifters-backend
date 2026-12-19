@@ -3,7 +3,6 @@
 module Users
   # Web sign in / sign out (session cookie, Devise scope :user).
   class SessionsController < Devise::SessionsController
-    include FrenchLocale
     include RememberedByDefault
 
     layout 'auth'

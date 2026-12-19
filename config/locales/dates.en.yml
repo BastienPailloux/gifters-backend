@@ -1,0 +1,25 @@
+# Dates of the Ruban UI (DatesHelper).
+en:
+  date:
+    formats:
+      weekday_day_month: "%A, %B %-d"     # Thursday, December 24
+      day_month_short: "%b %-d"           # Dec 2
+      day_month_year_short: "%b %-d, %Y"  # Dec 2, 2025
+  dates:
+    time_ago:
+      just_now: "just now"
+      minutes:
+        one: "%{count}\u00A0min ago"
+        other: "%{count}\u00A0min ago"
+      hours:
+        one: "%{count}\u00A0h ago"
+        other: "%{count}\u00A0h ago"
+      yesterday: "yesterday"
+      days:
+        one: "%{count}\u00A0day ago"
+        other: "%{count}\u00A0days ago"
+    days_left:
+      today: "Today"
+      count:
+        one: "%{count}\u00A0day to go"
+        other: "%{count}\u00A0days to go"

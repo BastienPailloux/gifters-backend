@@ -13,7 +13,7 @@ RSpec.describe DeviseMailer, type: :mailer do
     end
 
     it "renders the headers" do
-      expect(mail.subject).to match(/Reset password instructions/i)
+      expect(mail.subject).to eq('Instructions pour réinitialiser votre mot de passe')
       expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['noreply@gifters.fr'])
     end
@@ -48,6 +48,12 @@ RSpec.describe DeviseMailer, type: :mailer do
         expect(body).to include("http://test.example.com/mot-de-passe/modifier?reset_password_token=#{token}")
         expect(body).not_to include("/reset-password?")
       end
+
+      it "links to the web origin (WEB_ORIGIN) rather than the API host" do
+        allow(WebOrigin).to receive(:url_options).and_return(host: 'gifters.fr', protocol: 'https')
+
+        expect(mail.body.encoded).to include("https://gifters.fr/mot-de-passe/modifier?reset_password_token=#{token}")
+      end
     end
 
     it "uses default frontend URL when ENV variable is not set" do
@@ -55,6 +61,22 @@ RSpec.describe DeviseMailer, type: :mailer do
       mail = described_class.reset_password_instructions(user, token)
 
       expect(mail.body.encoded).to include("http://localhost:5173/reset-password?reset_password_token=#{token}")
+    end
+  end
+
+  describe "confirmation_instructions" do
+    let(:user) { create(:user, :unconfirmed, email: "user@example.com", locale: "fr") }
+    let(:mail) { described_class.confirmation_instructions(user, "confirm_token_123") }
+
+    it "links to the Rails confirmation page" do
+      expect(mail.html_part.body.decoded).to include("http://test.example.com/confirmation?confirmation_token=confirm_token_123")
+    end
+
+    it "links to the web origin (WEB_ORIGIN) rather than the API host" do
+      allow(WebOrigin).to receive(:url_options).and_return(host: 'gifters.fr', protocol: 'https')
+
+      expect(mail.html_part.body.decoded).to include("https://gifters.fr/confirmation?confirmation_token=confirm_token_123")
+      expect(mail.text_part.body.decoded).to include("https://gifters.fr/confirmation?confirmation_token=confirm_token_123")
     end
   end
 end

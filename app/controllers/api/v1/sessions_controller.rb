@@ -3,6 +3,8 @@ module Api
     class SessionsController < Devise::SessionsController
       respond_to :json
       skip_before_action :verify_authenticity_token
+      # The API keeps the default locale (see Localization).
+      skip_around_action :switch_locale
       before_action :configure_permitted_parameters, only: [:create]
       def create
         # Récupérer les paramètres d'authentification

@@ -28,3 +28,5 @@ fr:
       submit: "Ajouter"
     flash:
       close: "Fermer"
+    locale_switcher:
+      legend: "Langue"

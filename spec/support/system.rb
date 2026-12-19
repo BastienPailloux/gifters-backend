@@ -11,8 +11,10 @@ Capybara.register_driver(:headless_chrome_cdp) do |app|
     headless: ENV['HEADLESS'] != 'false',
     process_timeout: 20,
     timeout: 10,
+    # Same Accept-Language on every machine: the UI follows it (LocalePreference).
     # CI containers often lack a usable sandbox / large /dev/shm.
-    browser_options: ENV['CI'] ? { 'no-sandbox' => nil, 'disable-dev-shm-usage' => nil } : {}
+    browser_options: { 'accept-lang' => 'fr-FR,fr' }
+                       .merge(ENV['CI'] ? { 'no-sandbox' => nil, 'disable-dev-shm-usage' => nil } : {})
   )
 end
 
