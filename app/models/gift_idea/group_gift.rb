@@ -49,9 +49,12 @@ class GiftIdea
       recipients.any? { |recipient| recipient.managed? && recipient.parent_id == viewer.id }
     end
 
-    # Peut participer ou organiser : voit le cadeau, et le pot ne lui est pas caché.
+    # Peut participer ou organiser : voit le cadeau, le pot ne lui est pas caché, et il partage
+    # un cercle avec chaque destinataire (le créateur d'une idée voit toujours son idée, même
+    # sorti du cercle : il ne doit pas pour autant rester organisateur ni participant).
     def group_gift_member?(user)
-      !group_gift_hidden_for?(user) && GiftIdeaPolicy.new(user, self).show?
+      !group_gift_hidden_for?(user) && GiftIdeaPolicy.new(user, self).show? &&
+        recipients.all? { |recipient| user.has_common_group_with?(recipient) }
     end
 
     # Un souhait n'est à plusieurs que si son destinataire l'a accepté ; une idée secrète

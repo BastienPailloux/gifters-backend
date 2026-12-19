@@ -200,6 +200,26 @@ RSpec.describe GiftIdea, 'cadeau à plusieurs' do
       end
     end
 
+    describe 'buying or cancelling as organizer (by:)' do
+      before { wish.complete!(bob) }
+
+      it 'refuses an organizer who handed over meanwhile (checked under lock)' do
+        stale = GiftIdea.find(wish.id)
+        other_stale = GiftIdea.find(wish.id)
+        wish.change_organizer!(marc)
+
+        expect { stale.mark_bought!(by: claire) }.to raise_error(GiftIdea::GroupGiftError)
+        expect { other_stale.cancel_reservation!(by: claire) }.to raise_error(GiftIdea::GroupGiftError)
+        expect(wish.reload).to have_attributes(status: 'shared', organizer: marc)
+        expect(wish.collected_amount).to eq 120
+      end
+
+      it 'lets the current organizer buy or cancel' do
+        wish.mark_bought!(by: claire)
+        expect(wish.reload.status).to eq 'bought'
+      end
+    end
+
     describe 'acting as organizer (by:)' do
       it 'refuses an organizer who handed over meanwhile (checked under lock)' do
         stale = GiftIdea.find(wish.id)
@@ -222,8 +242,10 @@ RSpec.describe GiftIdea, 'cadeau à plusieurs' do
         expect(wish.reload.remaining_amount).to eq 60
       end
 
-      it 'refuses a goal below what is already promised' do
-        expect { wish.update_goal!(80) }.to raise_error(GiftIdea::GoalExceeded)
+      it 'refuses a goal below what is already promised, never with a negative rest' do
+        expect { wish.update_goal!(80) }.to raise_error(GiftIdea::GroupGiftError) { |e|
+          expect(e).not_to be_a(GiftIdea::GoalExceeded)
+        }
         expect(wish.reload.goal_amount).to eq 120
       end
     end
@@ -310,6 +332,15 @@ RSpec.describe GiftIdea, 'cadeau à plusieurs' do
 
         expect { claire.memberships.find_by(group: circle).destroy }.not_to raise_error
         expect(claire.memberships.where(group: circle)).to be_empty
+      end
+
+      it 'hands over even when the organizer is the creator of the idea (who still sees it)' do
+        secret = idea_for(claire, bob, group_gift_allowed: false)
+        secret.start_group_gift!(claire, amount: 10)
+        secret.contribute!(marc, 20)
+        claire.memberships.find_by(group: circle).destroy
+
+        expect(secret.reload).to have_attributes(status: 'shared', organizer: marc)
       end
 
       it 'also hands over when the organizer account is deleted' do

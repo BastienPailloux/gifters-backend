@@ -13,20 +13,29 @@ module Ruban
   class GroupGiftComponent < ApplicationComponent
     renders_one :actions
 
+    # Rien n'est lu ni rendu pour qui ne doit pas voir le pot.
     def self.for(gift_idea, viewer:)
+      return new(organizer: nil, goal: 0, contributions: [], visible: false) unless
+        GiftIdeaPolicy.new(viewer, gift_idea).show_group_gift?
+
       new(organizer: gift_idea.organizer&.name,
           goal: gift_idea.goal_amount,
           contributions: gift_idea.contributions.map { |c| { name: c.user.name, amount: c.amount } },
           my_share: gift_idea.share_of(viewer))
     end
 
-    def initialize(organizer:, goal:, contributions:, my_share: nil)
+    def initialize(organizer:, goal:, contributions:, my_share: nil, visible: true)
       super()
+      @visible = visible
       @organizer = organizer
       @goal = goal.to_d
       @contributions = contributions
       @collected = contributions.sum { |c| c[:amount].to_d }
       @my_share = my_share.to_d
+    end
+
+    def render?
+      @visible
     end
 
     def call

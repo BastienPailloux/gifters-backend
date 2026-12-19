@@ -73,6 +73,22 @@ RSpec.describe Ruban::GroupGiftComponent, type: :component, locale: :fr do
     expect(page).to have_text("Ta part\u00A0: 40\u00A0€")
   end
 
+  it 'renders nothing for the recipient or the parent of a managed recipient (.for)' do
+    circle = create(:group)
+    parent = create(:user)
+    child = create(:managed_user, parent: parent)
+    claire = create(:user)
+    [parent, child, claire].each { |u| create(:membership, user: u, group: circle) }
+    idea = build(:gift_idea, created_by: parent, recipients: [child], price: 120, group_gift_allowed: true)
+    idea.save!(validate: false)
+    idea.start_group_gift!(claire, amount: 50)
+
+    [parent, child].each do |viewer|
+      render_inline(described_class.for(idea, viewer: viewer))
+      expect(rendered_content).to be_blank
+    end
+  end
+
   it 'is translated in English' do
     I18n.with_locale(:en) { render_pot(my_share: 30) }
 

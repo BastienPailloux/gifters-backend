@@ -246,6 +246,15 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
       end
     end
 
+    describe 'PUT /api/v1/gift_ideas/:id/cancel_purchase' do
+      it 'lets the organizer cancel the group gift' do
+        put "/api/v1/gift_ideas/#{wish.id}/cancel_purchase", headers: auth_headers(claire)
+
+        expect(response).to have_http_status(:ok)
+        expect(wish.reload.status).to eq 'available'
+      end
+    end
+
     describe 'PUT /api/v1/gift_ideas/:id/mark_as_bought' do
       it 'is refused to the organizer until the goal is reached' do
         put "/api/v1/gift_ideas/#{wish.id}/mark_as_bought", headers: auth_headers(claire)

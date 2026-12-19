@@ -175,7 +175,7 @@ module Api
       # PUT /api/v1/gift_ideas/:id/mark_as_bought
       def mark_as_bought
         # Conserver l'acheteur original
-        if @gift_idea.mark_as_bought
+        if @gift_idea.mark_as_bought(by: current_user)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
           render json: { errors: @gift_idea.errors.full_messages }, status: :unprocessable_entity
@@ -184,7 +184,7 @@ module Api
 
       # PUT /api/v1/gift_ideas/:id/cancel_purchase
       def cancel_purchase
-        if @gift_idea.cancel_purchase
+        if @gift_idea.cancel_purchase(by: current_user)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
           render json: { errors: @gift_idea.errors.full_messages }, status: :unprocessable_entity

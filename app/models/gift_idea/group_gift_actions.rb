@@ -66,7 +66,7 @@ class GiftIdea
         ensure_organizer!(by)
         goal = goal.to_d
         raise GroupGiftError, 'a positive goal is required' unless goal.positive?
-        raise GoalExceeded, goal - collected_amount if goal < collected_amount
+        raise GroupGiftError, "goal below the #{collected_amount} already promised" if goal < collected_amount
 
         update_columns(goal_amount: goal) # rubocop:disable Rails/SkipsModelValidations -- cf. Reservation#persist_transition
       end
@@ -74,11 +74,20 @@ class GiftIdea
 
     # Acheté par l'organisateur : objectif atteint, vérifié sous verrou (une part retirée en même
     # temps ne peut pas laisser un cadeau acheté non financé).
-    def mark_group_gift_bought!
+    def mark_group_gift_bought!(by: nil)
       with_pot_locked do
+        ensure_organizer!(by)
         raise GroupGiftError, 'goal not reached' unless funded?
 
         persist_transition({ status: 'bought', buyer: buyer }, from: GiftIdea.shared)
+      end
+    end
+
+    # Annuler le cadeau à plusieurs : participations supprimées (cf. Reservation#persist_transition).
+    def cancel_group_gift!(by: nil)
+      with_pot_locked do
+        ensure_organizer!(by)
+        persist_transition({ status: 'available', buyer: nil }, from: GiftIdea.shared)
       end
     end
 

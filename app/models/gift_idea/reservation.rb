@@ -13,15 +13,17 @@ class GiftIdea
       persist_transition({ status: 'reserved', buyer: user }, from: GiftIdea.where(status: 'available'))
     end
 
-    def cancel_reservation!
+    # by: la personne qui agit ; pour un cadeau à plusieurs, l'organisateur revérifié sous verrou.
+    def cancel_reservation!(by: nil)
       raise InvalidTransition, 'nothing to cancel' if status == 'available'
+      return cancel_group_gift!(by: by) if status == 'shared' && by
 
       persist_transition({ status: 'available', buyer: nil }, from: GiftIdea.where.not(status: 'available'))
     end
 
-    def mark_bought!(user = buyer)
+    def mark_bought!(user = buyer, by: nil)
       raise InvalidTransition, 'already bought' if status == 'bought'
-      return mark_group_gift_bought! if status == 'shared'
+      return mark_group_gift_bought!(by: by) if status == 'shared'
 
       persist_transition({ status: 'bought', buyer: user }, from: GiftIdea.where.not(status: 'bought'))
     end
@@ -49,14 +51,14 @@ class GiftIdea
       false
     end
 
-    def mark_as_bought(user = nil)
-      mark_bought!(user || buyer)
+    def mark_as_bought(user = nil, by: nil)
+      mark_bought!(user || buyer, by: by)
     rescue InvalidTransition
       false
     end
 
-    def cancel_purchase
-      cancel_reservation!
+    def cancel_purchase(by: nil)
+      cancel_reservation!(by: by)
     rescue InvalidTransition
       false
     end
