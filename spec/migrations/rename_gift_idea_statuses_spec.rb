@@ -8,7 +8,10 @@ RSpec.describe RenameGiftIdeaStatuses do
   self.use_transactional_tests = false
 
   let(:connection) { ActiveRecord::Base.connection }
-  let(:previous_version) { 20_261_219_100_000 }
+  # Version juste avant cette migration : on ne redescend que les migrations de ce changement.
+  let(:previous_version) do
+    migration_context.migrations.map(&:version).select { |version| version < 20_261_219_120_000 }.max
+  end
   let(:migration_context) { ActiveRecord::Base.connection_pool.migration_context }
 
   def insert_idea(user_id, status, buyer_id = nil)
