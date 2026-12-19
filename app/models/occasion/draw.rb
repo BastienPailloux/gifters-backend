@@ -7,7 +7,8 @@ class Occasion
   # cercle), le budget commun (`budget`) et les exclusions (SecretSantaExclusion), voir
   # Occasion::DrawSettings. Un parent et
   # son enfant géré ne se tirent jamais : le parent voit le tirage de son enfant. Chacun ne voit
-  # que sa propre cible (et celles de ses enfants gérés) ; l'admin voit seulement `drawn?`.
+  # que sa propre cible (et celles de ses enfants gérés) : l'admin voit `drawn?`, jamais les paires
+  # des autres (s'il participe, il voit la sienne comme chacun).
   # Refaire le tirage est possible tant que l'occasion n'est pas passée ; les participants sont
   # prévenus par e-mail à chaque tirage. Changer les participants ou les exclusions, désactiver le
   # tirage ou le départ d'un participant du cercle annule le tirage : il faut le refaire.
@@ -34,11 +35,13 @@ class Occasion
     class_methods do
       # Départ du cercle : les tirages à venir où le membre donnait ou recevait sont annulés (ceux
       # d'une occasion passée restent, ils ne pourraient pas être refaits), et ses exclusions
-      # disparaissent.
+      # disparaissent. Chaque occasion à venir est verrouillée avant d'en lire le tirage, comme
+      # dans draw! : un tirage en cours finit d'abord, puis il est vu et annulé.
       def cancel_draws_involving!(user, group_id)
         occasion_ids = where(group_id: group_id).select(:id)
-        drawn_with_user = SecretSantaAssignment.involving(user).where(occasion_id: occasion_ids).select(:occasion_id)
-        where(id: drawn_with_user, date: Date.current..).find_each(&:cancel_draw!)
+        where(group_id: group_id, secret_santa: true, date: Date.current..).order(:id).lock.each do |occasion|
+          occasion.cancel_draw! if occasion.secret_santa_assignments.involving(user).exists?
+        end
         SecretSantaExclusion.involving(user).where(occasion_id: occasion_ids).delete_all
       end
     end

@@ -108,6 +108,7 @@ RSpec.describe 'Api::V1 tirage au sort', type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body['errors']).to be_present
+      expect(response.parsed_body['code']).to eq 'invalid'
     end
 
     it 'answers 422 when enabling it on a birthday' do
@@ -133,6 +134,7 @@ RSpec.describe 'Api::V1 tirage au sort', type: :request do
           patch path, params: bad, headers: auth_headers(admin), as: :json
 
           expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body).to include('code' => 'invalid_parameter')
           expect(occasion.secret_santa_exclusions.reload.map(&:pair)).to eq [[alice.id, bob.id].sort]
           expect(occasion.occasion_participants.reload.size).to eq 4
         end

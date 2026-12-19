@@ -279,6 +279,17 @@ RSpec.describe Occasion::Draw do
   end
 
   describe 'leaving the circle' do
+    it 'locks the occasion before checking its draw (no draw in progress can be missed)' do
+      occasion.draw!
+      queries = []
+      callback = ->(*, payload) { queries << payload[:sql] }
+      ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+        Membership.find_by(user: marc, group: circle).destroy!
+      end
+
+      expect(queries).to include(a_string_matching(/FROM "occasions".*FOR UPDATE/m))
+    end
+
     it 'keeps the draw of a past occasion' do
       occasion.draw!
       travel_to(occasion.date + 1)

@@ -19,11 +19,11 @@ module Api
       class InvalidParameter < StandardError; end
 
       rescue_from InvalidParameter do |error|
-        render json: { errors: [error.message] }, status: :unprocessable_content
+        render json: { errors: [error.message], code: 'invalid_parameter' }, status: :unprocessable_content
       end
 
       rescue_from ActiveRecord::RecordInvalid do |error|
-        render json: { errors: error.record.errors.full_messages }, status: :unprocessable_content
+        render json: { errors: error.record.errors.full_messages, code: 'invalid' }, status: :unprocessable_content
       end
 
       # GET /api/v1/occasions/:occasion_id/secret_santa
