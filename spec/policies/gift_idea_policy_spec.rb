@@ -115,7 +115,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
 
   permissions :mark_as_buying? do
     let(:proposed_gift) do
-      idea = GiftIdea.new(title: 'Test Gift', status: 'proposed', created_by: other_user)
+      idea = GiftIdea.new(title: 'Test Gift', status: 'available', created_by: other_user)
       idea.recipients << recipient_user
       idea.save(validate: false)
       idea
@@ -140,7 +140,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
         separate_group.memberships.create(user: user, role: 'member')
         separate_group.memberships.create(user: unrelated_creator, role: 'member')
 
-        idea = create(:gift_idea, created_by: unrelated_creator, status: 'proposed')
+        idea = create(:gift_idea, created_by: unrelated_creator, status: 'available')
         idea.gift_recipients.create(user: user)
         idea
       end
@@ -152,7 +152,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
 
     context 'when user\'s child is a recipient' do
       let(:gift_for_child) do
-        idea = GiftIdea.new(title: 'Test Gift', status: 'proposed', created_by: other_user)
+        idea = GiftIdea.new(title: 'Test Gift', status: 'available', created_by: other_user)
         idea.recipients << child_user
         idea.save(validate: false)
         idea
@@ -178,7 +178,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
 
   permissions :mark_as_bought? do
     let(:buying_gift) do
-      idea = create(:gift_idea, created_by: other_user, status: 'buying', buyer: user)
+      idea = create(:gift_idea, created_by: other_user, status: 'reserved', buyer: user)
       idea.gift_recipients.create(user: recipient_user)
       idea
     end
@@ -191,7 +191,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
 
     context 'when user is the creator' do
       let(:own_gift) do
-        idea = create(:gift_idea, created_by: user, status: 'proposed')
+        idea = create(:gift_idea, created_by: user, status: 'available')
         idea.gift_recipients.create(user: recipient_user)
         idea
       end
@@ -203,7 +203,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
 
     context 'when user\'s child is the creator' do
       let(:child_gift) do
-        idea = create(:gift_idea, created_by: child_user, status: 'proposed')
+        idea = create(:gift_idea, created_by: child_user, status: 'available')
         idea.gift_recipients.create(user: recipient_user)
         idea
       end
@@ -229,7 +229,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
   permissions :cancel_buying? do
     context 'when user is the buyer and status is buying' do
       let(:buying_gift) do
-        idea = create(:gift_idea, created_by: other_user, status: 'buying', buyer: user)
+        idea = create(:gift_idea, created_by: other_user, status: 'reserved', buyer: user)
         idea.gift_recipients.create(user: recipient_user)
         idea
       end
@@ -241,7 +241,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
 
     context 'when user is not the buyer' do
       let(:buying_gift) do
-        idea = create(:gift_idea, created_by: other_user, status: 'buying', buyer: other_user)
+        idea = create(:gift_idea, created_by: other_user, status: 'reserved', buyer: other_user)
         idea.gift_recipients.create(user: recipient_user)
         idea
       end
@@ -253,7 +253,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
 
     context 'when status is not buying' do
       let(:proposed_gift) do
-        idea = create(:gift_idea, created_by: other_user, status: 'proposed')
+        idea = create(:gift_idea, created_by: other_user, status: 'available')
         idea.gift_recipients.create(user: recipient_user)
         idea
       end

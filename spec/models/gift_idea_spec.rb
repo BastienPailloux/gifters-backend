@@ -73,24 +73,24 @@ RSpec.describe GiftIdea, type: :model do
   end
 
   describe 'callbacks' do
-    it 'sets default status to proposed if not specified' do
+    it 'sets default status to available if not specified' do
       gift_idea = build(:gift_idea, status: nil, created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.valid?
-      expect(gift_idea.status).to eq('proposed')
+      expect(gift_idea.status).to eq('available')
     end
 
     it 'does not override status if already set' do
-      gift_idea = build(:gift_idea, status: 'buying', created_by: creator)
+      gift_idea = build(:gift_idea, status: 'reserved', created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.valid?
-      expect(gift_idea.status).to eq('buying')
+      expect(gift_idea.status).to eq('reserved')
     end
   end
 
   describe 'constants' do
     it 'defines valid statuses' do
-      expect(GiftIdea::STATUSES).to eq(%w[proposed buying bought])
+      expect(GiftIdea::STATUSES).to eq(%w[available reserved shared bought])
     end
   end
 
@@ -133,19 +133,19 @@ RSpec.describe GiftIdea, type: :model do
   end
 
   describe '#mark_as_buying' do
-    it 'changes status to buying' do
+    it 'changes status to reserved' do
       gift_idea = build(:gift_idea, created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.save!
 
       gift_idea.mark_as_buying
-      expect(gift_idea.reload.status).to eq('buying')
+      expect(gift_idea.reload.status).to eq('reserved')
     end
   end
 
   describe '#mark_as_bought' do
     it 'changes status to bought' do
-      gift_idea = build(:gift_idea, status: 'buying', created_by: creator)
+      gift_idea = build(:gift_idea, status: 'reserved', created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.save!
 
@@ -166,7 +166,7 @@ RSpec.describe GiftIdea, type: :model do
     context 'when gift idea is proposed' do
       let!(:gift_idea) do
         # Créer un GiftIdea en désactivant les validations pour les tests
-        idea = GiftIdea.new(title: 'Test Gift', status: 'proposed', created_by: creator)
+        idea = GiftIdea.new(title: 'Test Gift', status: 'available', created_by: creator)
         idea.recipients << receiver
         idea.save(validate: false)
         idea
@@ -191,7 +191,7 @@ RSpec.describe GiftIdea, type: :model do
 
     context 'when gift idea is buying' do
       let!(:gift_idea) do
-        idea = GiftIdea.new(title: 'Test Gift', status: 'buying', created_by: creator)
+        idea = GiftIdea.new(title: 'Test Gift', status: 'reserved', created_by: creator)
         idea.recipients << receiver
         idea.save(validate: false)
         idea
@@ -233,7 +233,7 @@ RSpec.describe GiftIdea, type: :model do
 
     context 'when the user is a recipient (even if also creator)' do
       it 'returns false regardless of status' do
-        gift = GiftIdea.new(title: 'Wishlist Gift', status: 'proposed', created_by: creator)
+        gift = GiftIdea.new(title: 'Wishlist Gift', status: 'available', created_by: creator)
         gift.recipients << creator
         gift.save(validate: false)
         expect(gift.visible_to?(creator)).to be false
@@ -260,7 +260,7 @@ RSpec.describe GiftIdea, type: :model do
 
     context 'when user is both creator and recipient' do
       it 'excludes the gift from visible scope' do
-        gift = GiftIdea.new(title: 'My Wishlist', status: 'proposed', created_by: user)
+        gift = GiftIdea.new(title: 'My Wishlist', status: 'available', created_by: user)
         gift.recipients << user
         gift.save(validate: false)
         expect(GiftIdea.visible_to_user(user)).not_to include(gift)

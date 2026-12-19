@@ -131,7 +131,7 @@ livre_cuisine = GiftIdea.new(
   link: "https://example.com/livre-cuisine",
   image_url: "https://example.com/image-livre.jpg",
   created_by: bob,
-  status: "proposed"
+  status: "available"
 )
 livre_cuisine.recipients = [alice]
 livre_cuisine.save!
@@ -143,7 +143,7 @@ coffret_the = GiftIdea.new(
   link: "https://example.com/coffret-thes",
   image_url: "https://example.com/image-the.jpg",
   created_by: charlie,
-  status: "buying"
+  status: "reserved"
 )
 coffret_the.recipients = [alice]
 coffret_the.save!
@@ -156,7 +156,7 @@ bieres = GiftIdea.new(
   link: "https://example.com/bieres-artisanales",
   image_url: "https://example.com/image-bieres.jpg",
   created_by: alice,
-  status: "proposed"
+  status: "available"
 )
 bieres.recipients = [bob]
 bieres.save!
@@ -168,7 +168,7 @@ enceinte = GiftIdea.new(
   link: "https://example.com/enceinte-bluetooth",
   image_url: "https://example.com/image-enceinte.jpg",
   created_by: diane,
-  status: "buying"
+  status: "reserved"
 )
 enceinte.recipients = [bob]
 enceinte.save!
@@ -181,7 +181,7 @@ casque = GiftIdea.new(
   link: "https://example.com/casque-audio",
   image_url: "https://example.com/image-casque.jpg",
   created_by: bob,
-  status: "proposed"
+  status: "available"
 )
 casque.recipients = [charlie]
 casque.save!
@@ -206,7 +206,7 @@ beaute = GiftIdea.new(
   link: "https://example.com/box-beaute",
   image_url: "https://example.com/image-box.jpg",
   created_by: alice,
-  status: "buying"
+  status: "reserved"
 )
 beaute.recipients = [diane]
 beaute.save!
@@ -218,7 +218,7 @@ yoga = GiftIdea.new(
   link: "https://example.com/cours-yoga",
   image_url: "https://example.com/image-yoga.jpg",
   created_by: charlie,
-  status: "proposed"
+  status: "available"
 )
 yoga.recipients = [diane]
 yoga.save!
@@ -231,7 +231,7 @@ jardinage = GiftIdea.new(
   link: "https://example.com/kit-jardinage",
   image_url: "https://example.com/image-jardinage.jpg",
   created_by: diane,
-  status: "proposed"
+  status: "available"
 )
 jardinage.recipients = [admin]
 jardinage.save!
@@ -243,7 +243,7 @@ stylo = GiftIdea.new(
   link: "https://example.com/stylo-luxe",
   image_url: "https://example.com/image-stylo.jpg",
   created_by: alice,
-  status: "buying"
+  status: "reserved"
 )
 stylo.recipients = [admin]
 stylo.save!
@@ -258,7 +258,7 @@ cadeaux_groupe = GiftIdea.new(
   link: "https://example.com/jeu-societe",
   image_url: "https://example.com/image-jeu.jpg",
   created_by: admin,
-  status: "proposed"
+  status: "available"
 )
 cadeaux_groupe.recipients = [bob, charlie, diane]
 cadeaux_groupe.save!
@@ -270,7 +270,7 @@ atelier_cuisine = GiftIdea.new(
   link: "https://example.com/atelier-cuisine",
   image_url: "https://example.com/image-atelier.jpg",
   created_by: bob,
-  status: "buying"
+  status: "reserved"
 )
 atelier_cuisine.recipients = [alice, diane]
 atelier_cuisine.save!
@@ -282,7 +282,7 @@ escape_game = GiftIdea.new(
   link: "https://example.com/escape-game",
   image_url: "https://example.com/image-escape.jpg",
   created_by: alice,
-  status: "proposed"
+  status: "available"
 )
 escape_game.recipients = [admin, bob, charlie, diane]
 escape_game.save!

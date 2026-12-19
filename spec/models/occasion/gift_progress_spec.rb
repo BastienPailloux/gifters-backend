@@ -27,7 +27,7 @@ RSpec.describe Occasion::GiftProgress, type: :model do
 
   describe 'status per person' do
     it 'is "found" when someone reserved a gift for this occasion' do
-      gift_for(lea, status: 'buying', buyer: marc)
+      gift_for(lea, status: 'reserved', buyer: marc)
       expect(status_of(progress_for(me), lea)).to eq(:found)
     end
 
@@ -37,13 +37,13 @@ RSpec.describe Occasion::GiftProgress, type: :model do
     end
 
     it 'is "reserved by you" when the viewer reserved or bought the gift' do
-      gift_for(lea, status: 'buying', buyer: marc)
+      gift_for(lea, status: 'reserved', buyer: marc)
       gift_for(lea, status: 'bought', buyer: me)
       expect(status_of(progress_for(me), lea)).to eq(:reserved_by_you)
     end
 
     it 'is "nothing yet" with only ideas nobody reserved' do
-      gift_for(lea, status: 'proposed')
+      gift_for(lea, status: 'available')
       expect(status_of(progress_for(me), lea)).to eq(:nothing_yet)
     end
 
@@ -61,9 +61,9 @@ RSpec.describe Occasion::GiftProgress, type: :model do
 
   describe '"X sur Y" counter' do
     it 'counts the people who already have a gift, out of the others' do
-      gift_for(lea, status: 'buying', buyer: marc)
+      gift_for(lea, status: 'reserved', buyer: marc)
       gift_for(marc, status: 'bought', buyer: me)
-      gift_for(claire, status: 'proposed')
+      gift_for(claire, status: 'available')
 
       progress = progress_for(me)
       expect(progress.found_count).to eq(2)
@@ -71,11 +71,11 @@ RSpec.describe Occasion::GiftProgress, type: :model do
     end
 
     it 'never tells the viewer whether a gift was found for them' do
-      gift_for(lea, status: 'buying', buyer: marc)
+      gift_for(lea, status: 'reserved', buyer: marc)
       without = progress_for(me)
       expected = [without.found_count, without.total, without.rows.map { |r| [r.user.id, r.status] }]
 
-      gift_for(me, status: 'buying', buyer: lea)
+      gift_for(me, status: 'reserved', buyer: lea)
       gift_for(me, status: 'bought', buyer: claire)
       with = progress_for(me)
 
@@ -83,7 +83,7 @@ RSpec.describe Occasion::GiftProgress, type: :model do
     end
 
     it 'still shows the viewer to the others' do
-      gift_for(me, status: 'buying', buyer: lea)
+      gift_for(me, status: 'reserved', buyer: lea)
       progress = progress_for(marc)
       expect(status_of(progress, me)).to eq(:found)
       expect(progress.found_count).to eq(1)
@@ -92,7 +92,7 @@ RSpec.describe Occasion::GiftProgress, type: :model do
 
     it 'counts only the celebrated member for a birthday' do
       birthday = create(:occasion, group: group, kind: 'birthday', title: nil, celebrated_user: lea)
-      create(:gift_idea, :with_recipient, recipient: lea, status: 'buying', buyer: marc, occasion: birthday)
+      create(:gift_idea, :with_recipient, recipient: lea, status: 'reserved', buyer: marc, occasion: birthday)
 
       progress = described_class.new(birthday, me)
       expect([progress.found_count, progress.total]).to eq([1, 1])

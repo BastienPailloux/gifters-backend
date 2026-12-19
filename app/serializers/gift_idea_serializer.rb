@@ -1,6 +1,9 @@
 class GiftIdeaSerializer < ActiveModel::Serializer
-  attributes :id, :title, :description, :price, :link, :status, :image_url,
+  attributes :id, :title, :description, :price, :link, :image_url,
             :created_at, :updated_at, :created_by_id, :buyer_id
+
+  # Statut exposé avec les valeurs historiques (proposed/buying/bought) pour la SPA
+  attribute :status
 
   # Attributs standardisés et simplifiés
   attribute :recipients
@@ -15,6 +18,10 @@ class GiftIdeaSerializer < ActiveModel::Serializer
   # Associations
   belongs_to :created_by, serializer: UserSerializer
   belongs_to :buyer, serializer: UserSerializer, optional: true
+
+  def status
+    GiftIdea::LegacyStatus.to_legacy(object.status)
+  end
 
   # Définir l'attribut recipients pour retourner une liste simplifiée
   def recipients

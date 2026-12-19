@@ -64,7 +64,7 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
     context "with filter parameters" do
       before do
         # Créer un cadeau avec le statut "buying" et définir l'utilisateur courant comme acheteur
-        @buying_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: user)
+        @buying_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: user)
         @buying_gift.recipients << another_user
       end
 
@@ -81,10 +81,10 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
         GiftIdea.destroy_all
 
         # Créer des cadeaux avec différents statuts
-        proposed_gift = create(:gift_idea, created_by: user, status: 'proposed')
+        proposed_gift = create(:gift_idea, created_by: user, status: 'available')
         proposed_gift.recipients << another_user
 
-        buying_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: user)
+        buying_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: user)
         buying_gift.recipients << another_user
 
         bought_gift = create(:gift_idea, created_by: user, status: 'bought', buyer: user)
@@ -181,13 +181,13 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
         GiftIdea.destroy_all
 
         # Créer différents cadeaux avec différents acheteurs
-        user_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: user)
+        user_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: user)
         user_gift.recipients << another_user
 
-        another_user_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: another_user)
+        another_user_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: another_user)
         another_user_gift.recipients << third_user
 
-        third_user_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: third_user)
+        third_user_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: third_user)
         third_user_gift.recipients << another_user
 
         # Vérifier le filtrage par buyer_id

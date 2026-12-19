@@ -77,7 +77,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     # - Le cadeau est visible pour lui ou pour un de ses enfants
     # - Le cadeau n'est pas déjà en cours d'achat ou acheté
     return false if record.is_recipient?(user)
-    return false if record.status == 'buying'
+    return false if record.status.in?(%w[reserved shared])
     return false if record.status == 'bought'
 
     # Visible pour lui directement
@@ -121,8 +121,8 @@ class GiftIdeaPolicy < ApplicationPolicy
   def cancel_buying?
     # Un utilisateur peut annuler l'achat si :
     # - Il est l'acheteur ou un de ses enfants est l'acheteur
-    # - Le statut est "buying"
-    return false unless record.status == 'buying'
+    # - Le statut est "reserved" ou "shared"
+    return false unless record.status.in?(%w[reserved shared])
     return true if record.buyer_id == user.id
 
     # Si un enfant est l'acheteur, le parent peut aussi annuler
@@ -131,7 +131,7 @@ class GiftIdeaPolicy < ApplicationPolicy
 
   # Annuler l'achat (en cours d'achat ou déjà acheté) : même règle que cancel_buying mais pour buying ou bought
   def cancel_purchase?
-    return false unless record.status.in?(%w[buying bought])
+    return false unless record.status.in?(%w[reserved shared bought])
     return true if record.buyer_id == user.id
 
     User.exists?(id: record.buyer_id, parent_id: user.id)

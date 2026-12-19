@@ -14,31 +14,9 @@ module Api
           # Convertir le paramètre en tableau (s'il ne l'est pas déjà)
           statuses = params[:status].is_a?(Array) ? params[:status] : [params[:status]].flatten
 
-          if statuses.present?
-            # Initialiser une requête vide
-            status_query = nil
-
-            # Construire la requête pour chaque statut demandé
-            statuses.each do |status|
-              sub_query = case status.to_s
-              when 'proposed'
-                @gift_ideas.proposed
-              when 'buying'
-                @gift_ideas.buying
-              when 'bought'
-                @gift_ideas.bought
-              else
-                nil
-              end
-
-              if sub_query
-                status_query = status_query ? status_query.or(sub_query) : sub_query
-              end
-            end
-
-            # Appliquer la requête combinée si elle a été construite
-            @gift_ideas = status_query if status_query
-          end
+          # Accepte les anciens (proposed/buying/bought) et nouveaux statuts
+          mapped = statuses.flat_map { |status| GiftIdea::LegacyStatus.from_param(status) }.uniq
+          @gift_ideas = @gift_ideas.where(status: mapped) if mapped.any?
         end
 
         # Ajouter des filtres pour limiter par utilisateur destinataire si demandé

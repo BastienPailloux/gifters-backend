@@ -8,7 +8,7 @@ class GiftIdea < ApplicationRecord
   has_many :recipients, through: :gift_recipients, source: :user
 
   # Constants
-  STATUSES = %w[proposed buying bought].freeze
+  STATUSES = %w[available reserved shared bought].freeze
 
   # Validations
   validates :title, presence: true
@@ -23,8 +23,9 @@ class GiftIdea < ApplicationRecord
   before_validation :set_default_status
 
   # Scopes
-  scope :proposed, -> { where(status: 'proposed') }
-  scope :buying, -> { where(status: 'buying') }
+  scope :available, -> { where(status: 'available') }
+  scope :reserved, -> { where(status: 'reserved') }
+  scope :shared, -> { where(status: 'shared') }
   scope :bought, -> { where(status: 'bought') }
   scope :for_recipient, ->(user_id) {
     joins(:recipients).where(gift_recipients: { user_id: user_id })
@@ -110,7 +111,7 @@ class GiftIdea < ApplicationRecord
 
   # Methods
   def mark_as_buying(user = nil)
-    cols = { status: 'buying' }
+    cols = { status: 'reserved' }
     cols[:buyer_id] = user.id if user
     update_columns(cols)
   end
@@ -120,9 +121,9 @@ class GiftIdea < ApplicationRecord
     update_columns(status: 'bought', buyer_id: buyer_to_set&.id)
   end
 
-  # Annuler l'achat (en cours ou déjà marqué acheté) : remet le cadeau en "proposé" sans acheteur
+  # Annuler l'achat (en cours ou déjà marqué acheté) : remet le cadeau en "disponible" sans acheteur
   def cancel_purchase
-    update_columns(status: 'proposed', buyer_id: nil)
+    update_columns(status: 'available', buyer_id: nil)
   end
 
   def visible_to?(user)
@@ -194,6 +195,6 @@ class GiftIdea < ApplicationRecord
   end
 
   def set_default_status
-    self.status ||= 'proposed'
+    self.status ||= 'available'
   end
 end
