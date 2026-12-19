@@ -35,12 +35,14 @@ class Membership < ApplicationRecord
   end
 
   # Départ du cercle : son anniversaire à venir disparaît, et il sort des sélections de
-  # participants (sinon elles se réactiveraient s'il revenait).
+  # participants (sinon elles se réactiveraient s'il revenait), et les tirages au sort où il
+  # donnait ou recevait sont annulés (GIF-12).
   def remove_upcoming_birthday
     return unless user
 
     Occasion.remove_upcoming_birthdays!(user, group_id)
     OccasionParticipant.where(user_id: user_id, occasion_id: Occasion.where(group_id: group_id).select(:id)).delete_all
+    Occasion.cancel_draws_involving!(user, group_id)
   end
 
   # Organisateur ou participant d'un cadeau à plusieurs qu'il ne voit plus (GIF-10).

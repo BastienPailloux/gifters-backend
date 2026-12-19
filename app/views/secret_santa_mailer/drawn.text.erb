@@ -1,0 +1,11 @@
+<%= t(".greeting", name: @user.name) %>
+
+<%= @redraw ? t(".intro_redraw", title: @occasion.display_title, group: @group.name) : t(".intro", title: @occasion.display_title, group: @group.name) %>
+<% if @budget %>
+<%= t(".budget", amount: @budget) %>
+<% end %>
+
+<%= t(".action") %>
+<%= @url %>
+
+<%= t(".secret") %>

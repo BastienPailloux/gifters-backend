@@ -17,6 +17,17 @@ fr:
       funded: "objectif atteint"
       my_share: "Ta part\u00A0: %{amount}"
       reminder: "Fini les remboursements oubliés\u00A0: chacun voit ce qu’il doit à %{name}."
+    secret_santa:
+      title: "Tirage au sort"
+      drawn: "Fait"
+      pending: "À faire"
+      not_drawn: "Le tirage au sort n’est pas encore fait."
+      done: "Tirage au sort fait. Chacun a reçu sa cible, que lui seul voit."
+      you_offer_to: "Tu offres à %{name}"
+      child_offers_to: "%{giver} offre à %{name}"
+      budget: "budget %{amount}"
+      see: "Voir"
+      secret: "Chut\u00A0: personne d’autre ne voit ta cible."
     discussion:
       title: "Discussion"
       empty: "Pas encore de message. Lance la discussion\u00A0!"

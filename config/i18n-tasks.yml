@@ -38,6 +38,7 @@ ignore_unused:
   - 'occasions.default_titles.*' # Occasion#default_title: t("occasions.default_titles.#{kind}")
   - 'users.omniauth_callbacks.{errors,link,sign_in}.*' # Users::OmniauthCallbacksController: outcome / failure of OmniauthAuthenticator
   - 'users.providers.*'  # t("users.providers.#{provider}")
+  - 'occasions.secret_santa.errors.*' # Occasion::Draw::Error: t("occasions.secret_santa.errors.#{key}")
 
 # French formats overriding rails-i18n: English keeps the Rails defaults.
 ignore_missing:
