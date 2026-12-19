@@ -131,4 +131,19 @@ RSpec.describe GiftIdea, 'réservation et statut affiché' do
       expect(idea.reload).to have_attributes(status: 'available', buyer_id: nil)
     end
   end
+
+  describe 'timestamps' do
+    it 'leaves updated_at untouched on reserve, mark bought and cancel' do
+      idea = idea_for(alice, alice)
+      idea.update!(updated_at: 3.days.ago)
+      before = idea.reload.updated_at
+
+      idea.reserve!(carla)
+      expect(idea.reload.updated_at).to eq(before)
+      idea.mark_bought!
+      expect(idea.reload.updated_at).to eq(before)
+      idea.cancel_reservation!
+      expect(idea.reload.updated_at).to eq(before)
+    end
+  end
 end

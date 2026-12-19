@@ -118,7 +118,11 @@ class GiftIdea < ApplicationRecord
 
   # Methods
   # Vérifier si un utilisateur est destinataire de ce cadeau
+  # Utilise les destinataires préchargés si possible (évite un N+1 sur l'index)
   def is_recipient?(user)
+    return recipients.any? { |recipient| recipient.id == user.id } if recipients.loaded?
+    return gift_recipients.any? { |gift_recipient| gift_recipient.user_id == user.id } if gift_recipients.loaded?
+
     gift_recipients.exists?(user_id: user.id)
   end
 

@@ -693,4 +693,71 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
       expect(JSON.parse(response.body)["giftIdea"]['wish']).to be(false)
     end
   end
+
+  describe "index query count" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:carla) { create(:user, name: 'Carla') }
+
+    before do
+      [alice, carla].each { |u| create(:membership, user: u, group: circle) }
+    end
+
+    def create_ideas(count)
+      count.times do |i|
+        status, buyer = i.even? ? ['available', nil] : ['reserved', carla]
+        create(:gift_idea, created_by: alice, recipients: [alice], status: status, buyer: buyer)
+      end
+    end
+
+    def index_query_count(viewer)
+      headers = { 'Authorization' => "Bearer #{generate_jwt_token(viewer)}" }
+      count = 0
+      counter = lambda do |*, payload|
+        count += 1 unless payload[:name] == 'SCHEMA' || payload[:sql].match?(/\A\s*(BEGIN|COMMIT|SAVEPOINT|RELEASE)/)
+      end
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') do
+        get "/api/v1/gift_ideas", headers: headers
+      end
+      expect(response).to have_http_status(200)
+      count
+    end
+
+    %i[alice carla].each do |viewer_name|
+      it "does not grow with the number of ideas (viewer #{viewer_name})" do
+        viewer = public_send(viewer_name)
+        create_ideas(2)
+        with_two = index_query_count(viewer)
+        create_ideas(4)
+        with_six = index_query_count(viewer)
+
+        expect(with_six).to eq(with_two)
+      end
+    end
+  end
+
+  describe "updated_at seen by the recipient" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:carla) { create(:user, name: 'Carla') }
+    let(:wish) { create(:gift_idea, created_by: alice, recipients: [alice]) }
+
+    before do
+      [alice, carla].each { |u| create(:membership, user: u, group: circle) }
+      wish.update!(updated_at: 2.days.ago)
+    end
+
+    it "is unchanged after carla reserves the wish" do
+      alice_headers = { 'Authorization' => "Bearer #{generate_jwt_token(alice)}" }
+      get "/api/v1/gift_ideas/#{wish.id}", headers: alice_headers
+      before_reserve = JSON.parse(response.body)["giftIdea"]['updated_at']
+
+      put "/api/v1/gift_ideas/#{wish.id}/mark_as_buying",
+          headers: { 'Authorization' => "Bearer #{generate_jwt_token(carla)}" }
+      expect(response).to have_http_status(200)
+
+      get "/api/v1/gift_ideas/#{wish.id}", headers: alice_headers
+      expect(JSON.parse(response.body)["giftIdea"]['updated_at']).to eq(before_reserve)
+    end
+  end
 end

@@ -61,7 +61,15 @@ module ChildAuthorization
 
     return true if owner_id == user.id
 
-    # Vérifier si c'est un enfant (1 seule requête)
-    User.exists?(id: owner_id, parent_id: user.id)
+    child_of_user?(owner_id)
+  end
+
+  # L'utilisateur id est-il un enfant de l'utilisateur courant ? Utilise les enfants
+  # préchargés si possible, sinon 1 requête.
+  def child_of_user?(id)
+    return false if id.blank?
+    return user.children.any? { |child| child.id == id } if user.children.loaded?
+
+    User.exists?(id: id, parent_id: user.id)
   end
 end

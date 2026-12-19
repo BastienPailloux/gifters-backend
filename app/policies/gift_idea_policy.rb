@@ -58,7 +58,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     
     # L'acheteur ou le parent de l'acheteur peut aussi modifier
     return true if record.buyer_id == user.id
-    return true if record.buyer_id.present? && User.exists?(id: record.buyer_id, parent_id: user.id)
+    return true if child_of_user?(record.buyer_id)
     
     false
   end
@@ -69,7 +69,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     
     # L'acheteur ou le parent de l'acheteur peut aussi supprimer
     return true if record.buyer_id == user.id
-    return true if record.buyer_id.present? && User.exists?(id: record.buyer_id, parent_id: user.id)
+    return true if child_of_user?(record.buyer_id)
     
     false
   end
@@ -120,7 +120,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     return true if record.buyer_id == user.id
 
     # Si un enfant est l'acheteur, le parent peut aussi marquer comme acheté
-    return true if record.buyer_id.present? && User.exists?(id: record.buyer_id, parent_id: user.id)
+    return true if child_of_user?(record.buyer_id)
 
     owned_by_user_or_children?(record)
   end
@@ -135,7 +135,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     return true if record.buyer_id == user.id
 
     # Si un enfant est l'acheteur, le parent peut aussi annuler
-    User.exists?(id: record.buyer_id, parent_id: user.id)
+    child_of_user?(record.buyer_id)
   end
 
   # Anciens noms utilisés par l'API et le sérialiseur
@@ -150,7 +150,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     return false unless record.status.in?(%w[reserved shared bought])
     return true if record.buyer_id == user.id
 
-    User.exists?(id: record.buyer_id, parent_id: user.id)
+    child_of_user?(record.buyer_id)
   end
 
   private

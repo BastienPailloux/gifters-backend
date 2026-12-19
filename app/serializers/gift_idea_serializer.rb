@@ -58,22 +58,17 @@ class GiftIdeaSerializer < ActiveModel::Serializer
     end
   end
 
-  # Trouver le groupe commun (renommé de groupName à group_name pour cohérence)
+  # Premier groupe commun entre le créateur et un destinataire. Calculé en Ruby pour
+  # profiter du préchargement (created_by: :groups, recipients: :groups) de l'index.
   def group_name
-    # Trouver les groupes communs entre le créateur et les destinataires
-    recipient_ids = object.recipients.pluck(:id)
-    return "Aucun groupe commun" if recipient_ids.blank?
+    creator_group_ids = object.created_by&.groups&.map(&:id) || []
 
-    # Trouver le premier groupe commun entre le créateur et au moins un destinataire
-    common_groups = Membership.where(user_id: recipient_ids)
-                               .joins("INNER JOIN memberships AS creator_memberships ON memberships.group_id = creator_memberships.group_id")
-                               .where("creator_memberships.user_id = ?", object.created_by_id)
-                               .select("DISTINCT memberships.group_id")
-                               .limit(1)
+    object.recipients.each do |recipient|
+      group = recipient.groups.find { |candidate| creator_group_ids.include?(candidate.id) }
+      return group.name if group
+    end
 
-    return "Aucun groupe commun" if common_groups.blank?
-
-    Group.find(common_groups.first.group_id)&.name || "Aucun groupe commun"
+    "Aucun groupe commun"
   end
 
   # Permissions calculées basées sur les policies
@@ -113,6 +108,8 @@ class GiftIdeaSerializer < ActiveModel::Serializer
   end
 
   def hidden_status?
-    current_user.present? && object.hidden_status_for?(current_user)
+    return @hidden_status if defined?(@hidden_status)
+
+    @hidden_status = current_user.present? && object.hidden_status_for?(current_user)
   end
 end

@@ -63,10 +63,11 @@ class GiftIdea
     private
 
     # Seuls statut et acheteur changent : un cadeau devenu invalide (ex. créateur sorti du
-    # cercle) doit rester réservable.
+    # cercle) doit rester réservable. updated_at n'est pas touché, sinon le destinataire
+    # verrait son souhait changer sans l'avoir modifié.
     def persist_transition(attrs)
       assign_attributes(attrs)
-      save!(validate: false)
+      save!(validate: false, touch: false)
     end
   end
 end

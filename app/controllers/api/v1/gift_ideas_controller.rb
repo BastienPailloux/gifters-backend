@@ -73,8 +73,9 @@ module Api
           @gift_ideas = @gift_ideas.not_for_user(current_user)
         end
 
-        # Inclure les associations pour le sérialiseur
-        @gift_ideas = @gift_ideas.includes(:recipients, :created_by)
+        # Précharger tout ce que le sérialiseur et les policies lisent (pas de N+1)
+        @gift_ideas = @gift_ideas.includes(:buyer, created_by: :groups, recipients: :groups)
+        ActiveRecord::Associations::Preloader.new(records: [current_user], associations: [:children, :groups]).call
 
         # Sérialiser chaque idée de cadeau individuellement pour s'assurer que tous les attributs sont inclus
         serialized_gift_ideas = @gift_ideas.map do |gift|
