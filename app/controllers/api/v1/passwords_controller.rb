@@ -3,6 +3,8 @@ module Api
     class PasswordsController < Devise::PasswordsController
       respond_to :json
       skip_before_action :verify_authenticity_token
+      # The API keeps the default locale (see Localization).
+      skip_around_action :switch_locale
       before_action :update_user_locale, only: [:create]
 
       # POST /api/v1/password - Création d'une demande de réinitialisation

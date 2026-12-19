@@ -1,0 +1,49 @@
+# i18n-tasks: missing and unused translation keys (spec/i18n_spec.rb, CI).
+# https://github.com/glebm/i18n-tasks
+#
+#   bundle exec i18n-tasks missing   # keys used in code or in fr, absent in a locale
+#   bundle exec i18n-tasks unused    # keys of fr that no code uses
+
+# The Ruban UI is written in French first: English is checked against it.
+base_locale: fr
+locales: [fr, en]
+
+data:
+  read:
+    - config/locales/%{locale}.yml
+    - config/locales/*.%{locale}.yml
+  yaml:
+    write:
+      line_width: -1
+
+search:
+  paths:
+    - app/
+    - lib/
+  exclude:
+    - app/assets/images
+    - app/assets/fonts
+    - app/assets/builds
+
+# Keys read by gems or built at runtime, never written literally in the code.
+ignore_unused:
+  - 'activerecord.*'     # model and attribute names (forms, errors)
+  - 'errors.*'           # Devise / Active Model error messages
+  - 'devise.*'           # Devise flashes and failure messages
+  - 'pundit.*'           # Api::V1::BaseController#user_not_authorized
+  - 'number.*'           # rails-i18n overrides (number_with_precision...)
+  - 'date.*'             # rails-i18n overrides and formats (I18n.l)
+  - 'locales.*'          # language names, looked up by locale (LocaleSwitcherComponent)
+  - 'ruban.status_pill.{available,reserved_by_me,shared,bought}' # t("ruban.status_pill.#{@status}")
+  - 'occasions.default_titles.*' # Occasion#default_title: t("occasions.default_titles.#{kind}")
+
+# French formats overriding rails-i18n: English keeps the Rails defaults.
+ignore_missing:
+  - 'number.*'
+
+# The French Devise messages name the fields themselves ("Adresse e-mail ou
+# mot de passe incorrect.") instead of interpolating them.
+ignore_inconsistent_interpolations:
+  - 'devise.failure.invalid'
+  - 'devise.failure.not_found_in_database'
+  - 'errors.messages.not_saved.*'

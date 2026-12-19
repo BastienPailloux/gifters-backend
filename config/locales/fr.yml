@@ -1,14 +1,4 @@
 fr:
-  mailers:
-    devise:
-      reset_password_instructions:
-        subject: "Instructions pour réinitialiser votre mot de passe"
-    invitation:
-      created:
-        subject: "Invitation à rejoindre %{group} sur Gifters"
-      accepted:
-        subject: "%{user} a rejoint votre groupe sur Gifters"
-
   newsletter:
     subscription_success: "Vous êtes désormais abonné à notre newsletter !"
     unsubscription_success: "Vous avez été désabonné de notre newsletter avec succès."

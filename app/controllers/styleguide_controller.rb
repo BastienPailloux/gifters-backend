@@ -10,9 +10,11 @@ class StyleguideController < ApplicationController
     trait: 'Trait', blanc: 'Blanc'
   }.freeze
 
-  include FrenchLocale
-
   helper_method :color_name
+
+  # The charte and its colour names are written in French, whatever the
+  # language of the interface.
+  around_action :use_french
 
   def show
     @colors = Ruban::Palette::COLORS
@@ -28,6 +30,10 @@ class StyleguideController < ApplicationController
   def christmas_eve
     eve = Date.new(Date.current.year, 12, 24)
     eve < Date.yesterday ? eve.next_year : eve
+  end
+
+  def use_french(&)
+    I18n.with_locale(:fr, &)
   end
 
   def color_name(key)
