@@ -127,14 +127,16 @@ RSpec.describe 'Invitation short link', type: :request do
   end
 
   describe 'joining after signing up or in from the welcome page' do
-    it 'joins after a sign in by password' do
+    it 'brings an existing account back to the welcome page to confirm, without joining by itself' do
       paul = create(:user, name: 'Paul', email: 'paul@example.com')
       get '/i/k7p2-mx'
 
       sign_in_as(paul)
 
-      expect(response).to redirect_to(group_path(group))
-      expect(group.users.reload).to include(paul)
+      expect(response).to redirect_to(short_invitation_path('k7p2-mx'))
+      expect(group.users.reload).not_to include(paul)
+      follow_redirect!
+      expect(response.body).to include('Rejoindre le cercle')
     end
 
     it 'joins after a sign up by e-mail and password' do
@@ -159,20 +161,21 @@ RSpec.describe 'Invitation short link', type: :request do
     end
 
     it 'does not join when the link expired in between' do
-      paul = create(:user, email: 'paul@example.com')
       get '/i/k7p2-mx'
       invitation.update!(expires_at: 1.minute.ago)
 
-      sign_in_as(paul)
+      post user_registration_path, params: { user: { name: 'Paul', email: 'paul@example.com', password: 'secret123',
+                                                     password_confirmation: 'secret123' } }
 
       expect(response).to redirect_to(dashboard_path)
-      expect(group.users.reload).not_to include(paul)
+      expect(group.users.reload.map(&:email)).not_to include('paul@example.com')
     end
 
     it 'joins once only (the pending invitation is forgotten)' do
-      paul = create(:user, email: 'paul@example.com')
       get '/i/k7p2-mx'
-      sign_in_as(paul)
+      post user_registration_path, params: { user: { name: 'Paul', email: 'paul@example.com', password: 'password',
+                                                     password_confirmation: 'password' } }
+      paul = User.find_by!(email: 'paul@example.com')
       group.memberships.find_by(user: paul).destroy
       delete destroy_user_session_path
 
@@ -222,16 +225,29 @@ RSpec.describe 'Invitation short link', type: :request do
       expect(User.where(email: 'paul@example.com')).to be_empty
     end
 
-    it 'joins from another browser: the invitation travels with the link' do
-      paul = create(:user, email: 'paul@example.com')
+    it 'joins from another browser: the invitation travels with the sign up link' do
       request_link('paul@example.com')
       token = link_token
       reset! # another browser, without the session of the welcome page
 
-      post consume_magic_link_path(token)
+      post consume_magic_link_path(token), params: { name: 'Paul' }
 
       expect(response).to redirect_to(group_path(group))
-      expect(group.users.reload).to include(paul)
+      expect(group.users.reload.map(&:email)).to include('paul@example.com')
+    end
+
+    # Anyone can ask a link for someone else's address with their own code: an existing
+    # account must not be pulled into a circle by following its sign in link.
+    it 'never makes an existing account join by itself: it confirms on the welcome page' do
+      paul = create(:user, email: 'paul@example.com')
+      request_link('paul@example.com')
+      token = link_token
+      reset!
+
+      post consume_magic_link_path(token)
+
+      expect(response).to redirect_to(short_invitation_path('k7p2-mx'))
+      expect(group.users.reload).not_to include(paul)
     end
   end
 
@@ -263,6 +279,22 @@ RSpec.describe 'Invitation short link', type: :request do
 
       expect(response).to redirect_to(short_invitation_path('k7p2-mx'))
       expect(ActionMailer::Base.deliveries).to be_empty
+    end
+  end
+
+  describe 'rate limit (codes are short)' do
+    # The test cache (null_store) counts nothing: pretend the limit is passed.
+    before { allow(InvitationsController.cache_store).to receive(:increment).and_return(1000) }
+
+    it 'also counts the unknown codes, on every action' do
+      get '/i/zzzz-zz'
+      expect(response).to have_http_status(:too_many_requests)
+
+      post '/i/zzzz-zz'
+      expect(response).to have_http_status(:too_many_requests)
+
+      post '/i/zzzz-zz/nouveau-lien'
+      expect(response).to have_http_status(:too_many_requests)
     end
   end
 

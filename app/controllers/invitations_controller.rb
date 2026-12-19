@@ -11,11 +11,12 @@
 class InvitationsController < ApplicationController
   RENEWAL_INTERVAL = 1.day
 
-  before_action :set_invitation
+  # Codes are short: slow down whoever would try them one after another. Declared before
+  # set_invitation so that unknown codes (404) are counted too, on every action.
+  rate_limit to: 30, within: 1.minute, name: 'lookups', with: -> { head :too_many_requests }
+  rate_limit to: 10, within: 1.hour, only: :request_renewal, name: 'renewals', with: -> { head :too_many_requests }
   before_action :authenticate_user!, only: :accept
-  # Codes are short: slow down whoever would try them one after another.
-  rate_limit to: 30, within: 1.minute, only: :show, with: -> { head :too_many_requests }
-  rate_limit to: 10, within: 1.hour, only: :request_renewal, with: -> { renewal_requested }
+  before_action :set_invitation
 
   layout 'auth'
 

@@ -43,7 +43,7 @@ module Users
     private
 
     def sign_in_with_link(user)
-      remember_pending_invitation(@magic_link.invitation) if @magic_link.invitation
+      remember_pending_invitation(@magic_link.invitation, since: @magic_link.created_at) if @magic_link.invitation
       sign_in(user, event: :authentication)
       remember_signed_in(user)
       redirect_to after_sign_in_path_for(user), notice: signed_in_notice(user)
