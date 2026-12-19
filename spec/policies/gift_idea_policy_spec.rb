@@ -354,7 +354,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
     end
 
     describe '#update? / #destroy? for the buyer' do
-      it "denies the buyer on a wish they reserved (it would reveal it is held)" do
+      it 'denies the buyer on a wish they reserved (it would reveal it is held)' do
         idea = idea_for(alice, alice, status: 'reserved', buyer: carla)
         expect([policy_for(carla, idea).update?, policy_for(carla, idea).destroy?]).to eq([false, false])
       end

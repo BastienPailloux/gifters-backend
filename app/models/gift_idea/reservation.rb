@@ -71,13 +71,13 @@ class GiftIdea
     # modifiée et la transition échoue, sans écraser le premier acheteur.
     def persist_transition(attrs, from:)
       buyer = attrs.fetch(:buyer)
-      rows = from.where(id: id).update_all(status: attrs.fetch(:status), buyer_id: buyer&.id)
+      rows = from.where(id: id).update_all(status: attrs.fetch(:status), buyer_id: buyer&.id) # rubocop:disable Rails/SkipsModelValidations -- voulu, cf. ci-dessus
       raise InvalidTransition, 'gift changed concurrently' if rows.zero?
 
       self.status = attrs.fetch(:status)
       self.buyer = buyer
       clear_attribute_changes(%w[status buyer_id])
-      true
+      self
     end
   end
 end

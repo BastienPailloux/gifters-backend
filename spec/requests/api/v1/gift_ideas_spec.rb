@@ -736,8 +736,8 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
 
       it "refuses to add someone (422)" do
         idea = wish(status: 'reserved', buyer: carla)
-        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { recipient_ids: [alice.id, bob.id] } },
-                                              headers: auth(alice)
+        params = { gift_idea: { recipient_ids: [alice.id, bob.id] } }
+        put "/api/v1/gift_ideas/#{idea.id}", params: params, headers: auth(alice)
 
         expect(response).to have_http_status(422)
         expect(idea.reload.recipient_ids).to eq([alice.id])
@@ -754,8 +754,8 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
 
       it "allows the unchanged set of recipients with other fields" do
         idea = wish(status: 'reserved', buyer: carla)
-        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { title: 'Nouveau titre', recipient_ids: [alice.id] } },
-                                              headers: auth(alice)
+        params = { gift_idea: { title: 'Nouveau titre', recipient_ids: [alice.id] } }
+        put "/api/v1/gift_ideas/#{idea.id}", params: params, headers: auth(alice)
 
         expect(response).to have_http_status(200)
         expect(idea.reload.title).to eq('Nouveau titre')
@@ -763,7 +763,8 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
 
       it "still allows editing other fields" do
         idea = wish(status: 'reserved', buyer: carla)
-        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { note: 'Celle avec le toit rouge' } }, headers: auth(alice)
+        params = { gift_idea: { note: 'Celle avec le toit rouge' } }
+        put "/api/v1/gift_ideas/#{idea.id}", params: params, headers: auth(alice)
 
         expect(response).to have_http_status(200)
         expect(idea.reload.note).to eq('Celle avec le toit rouge')
