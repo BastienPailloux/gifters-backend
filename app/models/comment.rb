@@ -24,12 +24,15 @@ class Comment < ApplicationRecord
   # cadeau à plusieurs et ceux qui ont déjà écrit, sauf l'auteur et quiconque ne voit plus
   # la discussion.
   def followers
-    ids = [gift_idea.created_by_id, gift_idea.buyer_id, *gift_idea.contributions.pluck(:user_id),
-           *gift_idea.comments.pluck(:user_id)].compact.uniq - [user_id]
-    User.where(id: ids).select { |follower| gift_idea.discussion_visible_to?(follower) }
+    User.where(id: follower_ids - [user_id]).select { |follower| gift_idea.discussion_visible_to?(follower) }
   end
 
   private
+
+  def follower_ids
+    [gift_idea.created_by_id, gift_idea.buyer_id,
+     *gift_idea.contributions.pluck(:user_id), *gift_idea.comments.pluck(:user_id)].compact.uniq
+  end
 
   def author_sees_the_discussion
     return if gift_idea.nil? || user.nil?

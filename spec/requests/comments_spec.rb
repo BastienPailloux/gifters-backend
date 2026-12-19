@@ -63,9 +63,9 @@ RSpec.describe 'Discussion on a gift', type: :request do
     it 'adds the message and gives back an empty field' do
       sign_in bob, scope: :user
 
-      expect do
+      expect {
         post gift_idea_comments_path(wish), params: { comment: { body: 'Ok pour moi' } }, headers: turbo_stream
-      end.to change(wish.comments, :count).by(1)
+      }.to change(wish.comments, :count).by(1)
 
       expect(wish.comments.last).to have_attributes(user: bob, body: 'Ok pour moi')
       expect(response.media_type).to eq('text/vnd.turbo-stream.html')
@@ -84,9 +84,9 @@ RSpec.describe 'Discussion on a gift', type: :request do
     it 'keeps the text and says why when the message is empty' do
       sign_in bob, scope: :user
 
-      expect do
+      expect {
         post gift_idea_comments_path(wish), params: { comment: { body: '  ' } }, headers: turbo_stream
-      end.not_to change(Comment, :count)
+      }.not_to change(Comment, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('aria-invalid')
@@ -95,9 +95,9 @@ RSpec.describe 'Discussion on a gift', type: :request do
     it 'answers 404 to the parents of a managed recipient, and writes nothing' do
       sign_in alice, scope: :user
 
-      expect do
+      expect {
         post gift_idea_comments_path(wish), params: { comment: { body: 'Coucou' } }, headers: turbo_stream
-      end.not_to change(Comment, :count)
+      }.not_to change(Comment, :count)
 
       expect(response).to have_http_status(:not_found)
     end

@@ -49,7 +49,7 @@ module Ruban
     end
 
     def error_message
-      @comment&.errors&.full_messages_for(:body)&.first
+      @comment.errors.full_messages_for(:body).first if @comment
     end
   end
 end

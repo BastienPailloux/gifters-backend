@@ -3,7 +3,8 @@
 # Discussion sur un cadeau (GIF-11), derrière NEW_UI. La page est provisoire : la fiche cadeau
 # (GIF-22) rendra Ruban::DiscussionComponent sous la bande secret. Qui ne doit pas voir la
 # discussion (destinataire, parents d'un destinataire géré, hors du cercle) reçoit une 404,
-# comme pour un cadeau inconnu. Les autres onglets reçoivent les messages par DiscussionChannel.
+# comme pour un cadeau inconnu. Tous les onglets ouverts reçoivent les messages par
+# DiscussionChannel (diffusés par Comment), la réponse ne fait que vider ou corriger le champ.
 class CommentsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_gift_idea
@@ -11,26 +12,23 @@ class CommentsController < ApplicationController
   def index; end
 
   def create
-    @comment = @gift_idea.comments.build(user: current_user, body: params.dig(:comment, :body))
+    @comment = @gift_idea.comments.build(user: current_user, body: params.expect(comment: [:body])[:body])
+    saved = @comment.save
 
-    if @comment.save
-      respond_to do |format|
-        format.turbo_stream { render turbo_stream: replace_form }
-        format.html { redirect_to gift_idea_comments_path(@gift_idea) }
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: replace_form(saved ? nil : @comment), status: saved ? :ok : :unprocessable_content
       end
-    else
-      respond_to do |format|
-        format.turbo_stream { render turbo_stream: replace_form(@comment), status: :unprocessable_content }
-        format.html { render :index, status: :unprocessable_content }
+      format.html do
+        saved ? redirect_to(gift_idea_comments_path(@gift_idea)) : render(:index, status: :unprocessable_content)
       end
     end
   end
 
   def destroy
-    comment = @gift_idea.comments.find(params[:id])
-    raise ActiveRecord::RecordNotFound unless CommentPolicy.new(current_user, comment).destroy?
-
+    comment = own_comment
     comment.destroy!
+
     respond_to do |format|
       format.turbo_stream { render turbo_stream: turbo_stream.remove(comment) }
       format.html { redirect_to gift_idea_comments_path(@gift_idea) }
@@ -40,8 +38,16 @@ class CommentsController < ApplicationController
   private
 
   def set_gift_idea
-    @gift_idea = GiftIdea.find(params[:gift_idea_id])
+    @gift_idea = GiftIdea.find(params.expect(:gift_idea_id))
     raise ActiveRecord::RecordNotFound unless CommentPolicy.new(current_user, Comment.new(gift_idea: @gift_idea)).index?
+  end
+
+  # Le message d'un autre est introuvable, comme un message d'un autre cadeau.
+  def own_comment
+    comment = @gift_idea.comments.find(params.expect(:id))
+    raise ActiveRecord::RecordNotFound unless CommentPolicy.new(current_user, comment).destroy?
+
+    comment
   end
 
   def replace_form(comment = nil)
