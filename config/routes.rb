@@ -30,6 +30,9 @@ Rails.application.routes.draw do
     end
 
     get 'tableau-de-bord' => 'dashboards#show', as: :dashboard
+
+    # Language of the interface (cookie, and users.locale when signed in).
+    patch 'langue' => 'locales#update', as: :locale
   end
 
   namespace :api do

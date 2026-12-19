@@ -26,3 +26,5 @@ en:
       submit: "Add"
     flash:
       close: "Close"
+    locale_switcher:
+      legend: "Language"
