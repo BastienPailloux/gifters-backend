@@ -95,7 +95,7 @@ stateless JWT and never reads the session.
   `Icon`, `Pill`, `Thumbnail`, `Input`, `ProgressBar`, `Avatar`, `Button`
   (one `:primary` per screen) → `StatusPill`, `SecretBand`, `AvatarStack`,
   `Countdown`, `SegmentedControl`, `ProductLinkField`, `GiftCard`
-  (status via the `with_status` slot).
+  (status via the `with_status` slot), `GroupGift` (pot of a shared gift).
 - **Styleguide**: http://localhost:3000/styleguide (development and test only).
 
 ### Languages (FR / EN)

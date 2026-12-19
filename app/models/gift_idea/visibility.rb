@@ -23,13 +23,14 @@ class GiftIdea
       # Scope principal pour les idées visibles par un utilisateur
       # Mirrors #visible_to? in SQL: a recipient sees only wishes FOR them (created by them
       # or by their parent), never secret ideas; bought gifts are only visible to their
-      # creator and buyer; otherwise creator or common groups.
+      # creator, buyer and group gift participants; otherwise creator or common groups.
       scope :visible_to_user, lambda { |user|
         received_ids = GiftRecipient.where(user_id: user.id).select(:gift_idea_id)
 
         where.not(id: received_ids).and(
           created_by_user(user)
             .or(where(status: 'bought', buyer_id: user.id))
+            .or(where(status: 'bought', id: Contribution.where(user_id: user.id).select(:gift_idea_id)))
             .or(for_users_in_common_groups(user).where.not(status: 'bought'))
         ).or(where(id: received_ids, created_by_id: [user.id, user.parent_id].compact))
       }
@@ -55,13 +56,21 @@ class GiftIdea
       # jamais les idées secrètes ni les souhaits d'un co-destinataire
       return wish_for?(user) if is_recipient?(user)
 
-      return created_by_id == user.id || buyer_id == user.id if status == 'bought'
+      # Acheté : le créateur, l'acheteur (organisateur) et les participants d'un cadeau à plusieurs
+      return bought_visible_to?(user) if status == 'bought'
 
       # Le créateur peut toujours voir ses propres cadeaux
       return true if created_by_id == user.id
 
       # Pour les autres utilisateurs, ils doivent avoir un groupe en commun avec tous les destinataires
       recipients.all? { |r| user.has_common_group_with?(r) }
+    end
+
+    private
+
+    # Acheté : le créateur, l'acheteur (organisateur) et les participants d'un cadeau à plusieurs
+    def bought_visible_to?(user)
+      created_by_id == user.id || buyer_id == user.id || contributions.any? { |c| c.user_id == user.id }
     end
   end
 end

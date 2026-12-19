@@ -9,6 +9,14 @@ fr:
       bought: "Acheté"
       # Non-breaking spaces (U+00A0): an amount never wraps on two lines.
       amounts: "%{collected}\u00A0/\u00A0%{goal}\u00A0€"
+    group_gift:
+      title: "Cadeau à plusieurs"
+      gauge: "Montant réuni"
+      organizer: "%{name} organise"
+      missing: "il manque %{amount}"
+      funded: "objectif atteint"
+      my_share: "Ta part\u00A0: %{amount}"
+      reminder: "Fini les remboursements oubliés\u00A0: chacun voit ce qu’il doit à %{name}."
     secret_band:
       hidden_from: "%{names} ne voit pas cette section"
     countdown:

@@ -13,14 +13,17 @@ class GiftIdea
       persist_transition({ status: 'reserved', buyer: user }, from: GiftIdea.where(status: 'available'))
     end
 
-    def cancel_reservation!
+    # by: la personne qui agit ; pour un cadeau à plusieurs, l'organisateur revérifié sous verrou.
+    def cancel_reservation!(by: nil)
       raise InvalidTransition, 'nothing to cancel' if status == 'available'
+      return cancel_group_gift!(by: by) if status == 'shared' && by
 
       persist_transition({ status: 'available', buyer: nil }, from: GiftIdea.where.not(status: 'available'))
     end
 
-    def mark_bought!(user = buyer)
+    def mark_bought!(user = buyer, by: nil)
       raise InvalidTransition, 'already bought' if status == 'bought'
+      return mark_group_gift_bought!(by: by) if status == 'shared'
 
       persist_transition({ status: 'bought', buyer: user }, from: GiftIdea.where.not(status: 'bought'))
     end
@@ -48,14 +51,14 @@ class GiftIdea
       false
     end
 
-    def mark_as_bought(user = nil)
-      mark_bought!(user || buyer)
+    def mark_as_bought(user = nil, by: nil)
+      mark_bought!(user || buyer, by: by)
     rescue InvalidTransition
       false
     end
 
-    def cancel_purchase
-      cancel_reservation!
+    def cancel_purchase(by: nil)
+      cancel_reservation!(by: by)
     rescue InvalidTransition
       false
     end
@@ -71,12 +74,24 @@ class GiftIdea
     # modifiée et la transition échoue, sans écraser le premier acheteur.
     def persist_transition(attrs, from:)
       buyer = attrs.fetch(:buyer)
-      rows = from.where(id: id).update_all(status: attrs.fetch(:status), buyer_id: buyer&.id) # rubocop:disable Rails/SkipsModelValidations -- voulu, cf. ci-dessus
-      raise InvalidTransition, 'gift changed concurrently' if rows.zero?
+      columns = { status: attrs.fetch(:status), buyer_id: buyer&.id }
+      # Redevenu disponible : un éventuel cadeau à plusieurs disparaît avec ses participations.
+      columns[:goal_amount] = nil if columns[:status] == 'available'
 
-      self.status = attrs.fetch(:status)
+      transaction do
+        rows = from.where(id: id).update_all(columns) # rubocop:disable Rails/SkipsModelValidations -- voulu, cf. ci-dessus
+        raise InvalidTransition, 'gift changed concurrently' if rows.zero?
+
+        contributions.delete_all if columns[:status] == 'available'
+      end
+      apply_transition(columns, buyer)
+    end
+
+    def apply_transition(columns, buyer)
+      assign_attributes(columns.except(:buyer_id))
       self.buyer = buyer
-      clear_attribute_changes(%w[status buyer_id])
+      clear_attribute_changes(columns.keys.map(&:to_s))
+      contributions.reset
       self
     end
   end

@@ -57,6 +57,8 @@ module Api
           buyer_id = params[:buyer_id].to_i
           # Le destinataire ne doit pas pouvoir deviner qui a réservé ses souhaits
           @gift_ideas = @gift_ideas.where.not(id: received_gift_idea_ids)
+          # Ni l'organisateur des cadeaux à plusieurs de ses enfants gérés (pot caché)
+          @gift_ideas = @gift_ideas.where.not(id: hidden_group_gift_ids)
           
           # Si le buyer_id est le current_user, inclure aussi les enfants comme acheteurs
           if buyer_id == current_user.id
@@ -74,7 +76,7 @@ module Api
         end
 
         # Précharger tout ce que le sérialiseur et les policies lisent (pas de N+1)
-        @gift_ideas = @gift_ideas.includes(:buyer, created_by: :groups, recipients: :groups)
+        @gift_ideas = @gift_ideas.includes(:buyer, contributions: :user, created_by: :groups, recipients: :groups)
         ActiveRecord::Associations::Preloader.new(records: [current_user], associations: [:children, :groups]).call
 
         # Sérialiser chaque idée de cadeau individuellement pour s'assurer que tous les attributs sont inclus
@@ -129,6 +131,12 @@ module Api
                         status: :unprocessable_entity
         end
 
+        # L'organisateur ou un participant ne peut pas devenir destinataire du cadeau à plusieurs
+        if group_gift_member_as_recipient?
+          return render json: { errors: ["A group gift participant can't become a recipient"] },
+                        status: :unprocessable_entity
+        end
+
         if @gift_idea.update(gift_idea_params)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
@@ -167,7 +175,7 @@ module Api
       # PUT /api/v1/gift_ideas/:id/mark_as_bought
       def mark_as_bought
         # Conserver l'acheteur original
-        if @gift_idea.mark_as_bought
+        if @gift_idea.mark_as_bought(by: current_user)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
           render json: { errors: @gift_idea.errors.full_messages }, status: :unprocessable_entity
@@ -176,7 +184,7 @@ module Api
 
       # PUT /api/v1/gift_ideas/:id/cancel_purchase
       def cancel_purchase
-        if @gift_idea.cancel_purchase
+        if @gift_idea.cancel_purchase(by: current_user)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
           render json: { errors: @gift_idea.errors.full_messages }, status: :unprocessable_entity
@@ -240,11 +248,29 @@ module Api
       end
 
       def recipients_change_forbidden?
-        return false unless @gift_idea.hidden_status_for?(current_user)
+        # Idem pour qui ne voit pas le pot d'un cadeau à plusieurs (parents d'un destinataire géré)
+        hidden_pot = @gift_idea.group_gift? && @gift_idea.group_gift_hidden_for?(current_user)
+        return false unless @gift_idea.hidden_status_for?(current_user) || hidden_pot
         return false unless params[:gift_idea].respond_to?(:key?) && params[:gift_idea].key?(:recipient_ids)
 
         requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i).uniq.sort
         requested != @gift_idea.recipient_ids.sort
+      end
+
+      def group_gift_member_as_recipient?
+        return false unless @gift_idea.group_gift?
+        return false unless params[:gift_idea].respond_to?(:key?) && params[:gift_idea].key?(:recipient_ids)
+
+        requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i)
+        members = [@gift_idea.buyer_id, *@gift_idea.contributions.pluck(:user_id)]
+        requested.intersect?(members)
+      end
+
+      def hidden_group_gift_ids
+        children_received = GiftRecipient.joins(:user)
+                                         .where(users: { parent_id: current_user.id, account_type: 'managed' })
+                                         .select(:gift_idea_id)
+        GiftIdea.where.not(goal_amount: nil).where(id: children_received).select(:id)
       end
 
       def received_gift_idea_ids

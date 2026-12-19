@@ -13,6 +13,7 @@ class Membership < ApplicationRecord
   before_validation :set_default_role
   after_create :create_upcoming_birthday
   after_destroy :remove_upcoming_birthday
+  after_destroy :leave_unseen_group_gifts
 
   # Methods
   def admin?
@@ -40,6 +41,11 @@ class Membership < ApplicationRecord
 
     Occasion.remove_upcoming_birthdays!(user, group_id)
     OccasionParticipant.where(user_id: user_id, occasion_id: Occasion.where(group_id: group_id).select(:id)).delete_all
+  end
+
+  # Organisateur ou participant d'un cadeau à plusieurs qu'il ne voit plus (GIF-10).
+  def leave_unseen_group_gifts
+    GiftIdea.leave_group_gifts!(user) if user
   end
 
   def set_default_role

@@ -19,6 +19,11 @@ class GiftIdeaSerializer < ActiveModel::Serializer
   attribute :can_mark_as_bought
   attribute :can_cancel_buying
   attribute :can_cancel_purchase
+  attribute :can_start_group_gift
+
+  # Cadeau à plusieurs (GIF-10) : nul pour qui ne doit pas le voir (destinataire, parents d'un
+  # destinataire géré) ou si le cadeau n'est pas à plusieurs.
+  attribute :group_gift
 
   # Associations
   belongs_to :created_by, serializer: UserSerializer
@@ -33,13 +38,13 @@ class GiftIdeaSerializer < ActiveModel::Serializer
   end
 
   def buyer_id
-    return nil if hidden_status?
+    return nil if hidden_status? || hidden_organizer?
 
     object.buyer_id
   end
 
   def buyer
-    return nil if hidden_status?
+    return nil if hidden_status? || hidden_organizer?
 
     object.buyer
   end
@@ -92,6 +97,21 @@ class GiftIdeaSerializer < ActiveModel::Serializer
     GiftIdeaPolicy.new(current_user, object).cancel_purchase?
   end
 
+  def can_start_group_gift
+    return false if current_user.nil? || hidden_status?
+
+    policy.start_group_gift?
+  end
+
+  def group_gift
+    return nil unless current_user && policy.show_group_gift?
+
+    { organizer: user_json(object.organizer) }
+      .merge(group_gift_amounts)
+      .merge(contributions: object.contributions.map(&method(:contribution_json)))
+      .merge(group_gift_permissions)
+  end
+
   # Ces méthodes sont gardées pour compatibilité mais ne sont plus utilisées dans le frontend
   def for_user_name
     object.recipients.first&.name || "Aucun destinataire"
@@ -103,8 +123,51 @@ class GiftIdeaSerializer < ActiveModel::Serializer
 
   private
 
+  def policy
+    @policy ||= GiftIdeaPolicy.new(current_user, object)
+  end
+
+  def user_json(user)
+    user && { id: user.id, name: user.name }
+  end
+
+  # Jauge, reste à financer et « Ta part »
+  def group_gift_amounts
+    {
+      goal: object.goal_amount.to_d.to_s,
+      collected: object.collected_amount.to_s,
+      remaining: object.remaining_amount.to_s,
+      funded: object.funded?,
+      my_share: object.share_of(current_user).to_s
+    }
+  end
+
+  def group_gift_permissions
+    {
+      can_contribute: policy.contribute?,
+      can_complete: policy.complete?,
+      can_withdraw: policy.withdraw?,
+      can_manage: policy.manage_group_gift?
+    }
+  end
+
+  # owes_organizer : « Fini les remboursements oubliés », qui doit quoi à l'organisateur
+  def contribution_json(contribution)
+    {
+      user: user_json(contribution.user),
+      amount: contribution.amount.to_s,
+      owes_organizer: contribution.user_id != object.buyer_id
+    }
+  end
+
   def current_user
     scope
+  end
+
+  # L'acheteur d'un cadeau à plusieurs est son organisateur : caché à qui ne voit pas le pot
+  # (parents d'un destinataire géré).
+  def hidden_organizer?
+    current_user.present? && object.group_gift? && object.group_gift_hidden_for?(current_user)
   end
 
   def hidden_status?

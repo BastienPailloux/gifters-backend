@@ -27,6 +27,9 @@ class User < ApplicationRecord
                                   dependent: :destroy, inverse_of: :celebrated_user
   has_many :occasion_participants, dependent: :destroy
 
+  # Cadeaux à plusieurs : engagements de la personne (GIF-10)
+  has_many :contributions, dependent: :delete_all
+
   # Validations
   validates :name, presence: true
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :standard?
@@ -39,6 +42,8 @@ class User < ApplicationRecord
   # Callbacks
   before_validation :set_default_account_type
   after_update :reschedule_birthdays, if: :saved_change_to_birthday?
+  # Avant la suppression des adhésions (prepend) : l'organisation passe à un autre participant
+  before_destroy :leave_group_gifts, prepend: true
 
   # Methods
   def managed?
@@ -158,6 +163,10 @@ class User < ApplicationRecord
     return false if managed?
     return false if persisted? && password.blank? && password_confirmation.blank?
     true
+  end
+
+  def leave_group_gifts
+    GiftIdea.leave_group_gifts!(self, all: true)
   end
 
   def reschedule_birthdays
