@@ -18,7 +18,10 @@ The claude-swarm.yml file defines specialized agents for different aspects of Ra
 ## Key Models
 
 - `User` — `account_type: standard | managed`, lié via `parent_id` pour les comptes enfants
-- `GiftIdea` — statuts `proposed → buying → bought`, avec `created_by`, `buyer`, `recipients` (via `GiftRecipient`)
+- `GiftIdea` — statuts `available → reserved → bought` (+ `shared` « À plusieurs », GIF-10), avec `created_by`, `buyer`, `recipients` (via `GiftRecipient`) ; l'API `/api/v1` garde les anciens noms (`proposed/buying/bought`) via `GiftIdea::LegacyStatus` jusqu'à la bascule React (GIF-30)
+  - Champs : `desire_level` (meh/want/really_want), `group_gift_allowed`, `note`, `merchant` (déduit du lien), `price_is_approximate`, `kind` (object/experience)
+  - `wish?` (créateur ∈ destinataires ou parent d'un destinataire) vs `secret_idea?` ; concerns `GiftIdea::Visibility` et `GiftIdea::Reservation` (`reserve!`, `cancel_reservation!`, `mark_bought!`, sans toucher `updated_at`)
+  - Visibilité : le destinataire voit les souhaits qui le concernent (`wish_for?`), toujours « disponible », sans acheteur ni action d'achat ; les idées secrètes lui restent invisibles ; `bought` visible du créateur et de l'acheteur seulement
 - `Group` / `Membership` / `Invitation`
 - `Occasion` — `kind: christmas | birthday | wedding | other`, `group`, `date`, `title` (nul pour un anniversaire auto), `celebrated_user` (anniversaire ou mariage seulement), `budget`, participants via `OccasionParticipant` (aucun = tout le cercle) ; `GiftIdea#occasion` optionnel (nul = « Toujours »)
   - Anniversaires auto (`Occasion::Birthdays`) : prochain anniversaire par cercle du membre, créé à l'adhésion, au changement de `birthday` et chaque jour (`BirthdayOccasionsJob`) ; 29/02 → 28/02 en année commune ; supprimé si le membre quitte le cercle (il sort aussi des `OccasionParticipant`) ; chaque synchro verrouille la ligne `users` (`FOR NO KEY UPDATE`) et rapproche l'existant (déplace / fusionne les doublons et leurs cadeaux)
