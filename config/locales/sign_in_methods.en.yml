@@ -26,6 +26,7 @@ en:
         email_missing: "%{kind} did not share your email address. Sign in by email."
         linked_elsewhere: "This %{kind} account is already linked to another Gifters account."
         provider_already_linked: "Another %{kind} account is already linked. Unlink it first."
+        unconfirmed: "Confirm your email address first to link %{kind}."
         inactive: "This account cannot sign in."
     confirmations:
       new:
@@ -64,6 +65,8 @@ en:
         unlink: "Unlink"
         unlink_confirm: "Unlink %{kind}?"
         last_method: "Add a password before unlinking your only way to sign in."
+        confirm_to_link: "Confirm your email address to link Google or Apple."
+        resend_confirmation: "Get the confirmation link"
         password: "Password"
         add_password: "Add a password"
         change_password: "Change password"

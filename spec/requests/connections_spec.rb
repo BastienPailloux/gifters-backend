@@ -35,6 +35,22 @@ RSpec.describe 'Profile, "Connexion" section', type: :request do
     end
   end
 
+  context 'when the address of the account is not confirmed' do
+    before do
+      user.update!(confirmed_at: nil)
+      sign_in_with_password
+    end
+
+    it 'offers to confirm it instead of linking a provider' do
+      get connections_path
+
+      page = response.parsed_body
+      expect(page.at_css('[data-provider="google_oauth2"] form')).to be_nil
+      expect(response.body).to include('Confirme ton adresse e-mail pour lier Google ou Apple')
+      expect(page.at_css("form[action='/confirmation']")).to be_present
+    end
+  end
+
   describe 'DELETE /profil/connexion/fournisseurs/:id' do
     it 'unlinks a provider when a password remains' do
       identity = create(:identity, user: user)

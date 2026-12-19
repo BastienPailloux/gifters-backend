@@ -69,6 +69,13 @@ RSpec.describe Users::OmniauthAuthenticator do
     expect(call(auth, current_user: user).failure).to eq(:provider_already_linked)
   end
 
+  it 'fails with :unconfirmed when the signed in account has not confirmed its address' do
+    squatter = create(:user, :unconfirmed)
+
+    expect(call(auth, current_user: squatter).failure).to eq(:unconfirmed)
+    expect(squatter.identities).to be_empty
+  end
+
   it 'returns :already_linked when the identity is already the current user one' do
     user = create(:user)
     create(:identity, user: user, uid: 'uid-1')

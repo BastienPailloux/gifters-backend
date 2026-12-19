@@ -166,6 +166,16 @@ RSpec.describe 'Sign in with Google or Apple (OmniAuth callbacks)', type: :reque
             .to eq([[provider.to_s, 'new-uid', 'camille.pro@example.com']])
         end
 
+        it 'refuses to link while the address of the account is not confirmed' do
+          user.update!(confirmed_at: nil)
+          mock_omniauth(provider, uid: 'new-uid')
+
+          expect { continue_with(provider) }.not_to change(Identity, :count)
+
+          expect(response).to redirect_to(connections_path)
+          expect(flash[:alert]).to include('Confirme d’abord ton adresse e-mail')
+        end
+
         it 'refuses a provider account already linked to someone else' do
           create(:identity, provider: provider.to_s, uid: 'taken')
           mock_omniauth(provider, uid: 'taken')

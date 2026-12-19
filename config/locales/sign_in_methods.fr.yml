@@ -26,6 +26,7 @@ fr:
         email_missing: "%{kind} ne nous a pas transmis ton adresse e-mail. Connecte-toi par e-mail."
         linked_elsewhere: "Ce compte %{kind} est déjà lié à un autre compte Gifters."
         provider_already_linked: "Un autre compte %{kind} est déjà lié. Délie-le d’abord."
+        unconfirmed: "Confirme d’abord ton adresse e-mail pour lier %{kind}."
         inactive: "Ce compte ne peut pas se connecter."
     confirmations:
       new:
@@ -64,6 +65,8 @@ fr:
         unlink: "Délier"
         unlink_confirm: "Délier %{kind}\u00A0?"
         last_method: "Ajoute un mot de passe avant de délier ton seul moyen de connexion."
+        confirm_to_link: "Confirme ton adresse e-mail pour lier Google ou Apple."
+        resend_confirmation: "Recevoir le lien de confirmation"
         password: "Mot de passe"
         add_password: "Ajouter un mot de passe"
         change_password: "Modifier le mot de passe"

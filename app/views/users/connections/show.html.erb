@@ -20,12 +20,19 @@
               <span class="sr-only"><%= t(".last_method") %></span>
             <% end %>
           </span>
-        <% else %>
+        <% elsif current_user.confirmed? %>
           <%= button_to t(".link"), omniauth_authorize_path(:user, provider), method: :post,
                         data: { turbo: false },
                         class: "text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
         <% end %>
       </div>
+    <% end %>
+
+    <% unless current_user.confirmed? %>
+      <p class="text-sm text-encre-douce"><%= t(".confirm_to_link") %></p>
+      <%= button_to t(".resend_confirmation"), user_confirmation_path, method: :post,
+                    params: { "user[email]" => current_user.email },
+                    class: "self-start text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
     <% end %>
   </section>
 

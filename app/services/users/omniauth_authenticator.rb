@@ -15,7 +15,8 @@ module Users
   #   (:email_taken), the owner has to sign in first and link from the profile.
   #
   # Signed in (profile, "Connexion"): links the provider to current_user
-  # whatever its e-mail, unless that provider account belongs to someone else.
+  # whatever its e-mail, once current_user has confirmed its own address,
+  # unless that provider account belongs to someone else.
   class OmniauthAuthenticator
     include Dry::Monads[:result]
 
@@ -36,8 +37,12 @@ module Users
 
     private
 
+    # Only once the address is confirmed: otherwise whoever created an account
+    # with someone else's address could attach their own Google / Apple to it
+    # before its owner confirms it (pre-hijacking).
     def link_to_current_user(user, identity, auth)
       return Success(user: user, outcome: :already_linked) if identity&.user_id == user.id
+      return Failure(:unconfirmed) unless user.confirmed?
       return Failure(:linked_elsewhere) if identity
       return Failure(:provider_already_linked) if user.identities.exists?(provider: auth.provider.to_s)
 
