@@ -95,6 +95,10 @@
       <%= render Ruban::CountdownComponent.new(days: 1) %>
       <%= render Ruban::CountdownComponent.new(days: 0) %>
     </div>
+    <div id="sg-countdown-date" class="flex items-center gap-3">
+      <%= render Ruban::CountdownComponent.new(on: @christmas_eve) %>
+      <p class="text-sm">Veille de Noël, calculé par le navigateur dans son fuseau.</p>
+    </div>
   </section>
 
   <section class="space-y-4" aria-labelledby="sg-progress">

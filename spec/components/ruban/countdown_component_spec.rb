@@ -31,6 +31,45 @@ RSpec.describe Ruban::CountdownComponent, type: :component, locale: :fr do
     expect(page).to have_css('[aria-label="Dans 7 jours"]')
   end
 
+  describe 'with a date' do
+    it 'lets the browser compute the days left in its own time zone' do
+      travel_to Date.new(2026, 12, 18) do
+        render_inline(described_class.new(on: Date.new(2026, 12, 25)))
+      end
+
+      expect(page).to have_css('[data-controller="countdown"][data-countdown-date-value="2026-12-25"]')
+      expect(page).to have_css('[data-countdown-locale-value="fr"]')
+      expect(page).to have_css('[data-countdown-target="number"]', exact_text: '7')
+      expect(page).to have_css('[data-countdown-target="today"][hidden]', visible: :all)
+    end
+
+    it 'passes the translations to the browser' do
+      render_inline(described_class.new(on: Date.new(2026, 12, 25)))
+
+      labels = JSON.parse(page.find('[data-controller="countdown"]')['data-countdown-labels-value'])
+      expect(labels).to eq(I18n.t('ruban.countdown.label', locale: :fr).stringify_keys
+                                  .merge('today' => 'Aujourd’hui'))
+      units = JSON.parse(page.find('[data-controller="countdown"]')['data-countdown-units-value'])
+      expect(units).to eq('one' => 'jour', 'other' => 'jours')
+    end
+
+    it 'still renders, hidden, the day after in UTC: it may be the day itself in the browser' do
+      travel_to Time.utc(2026, 12, 25, 3) do
+        render_inline(described_class.new(on: Date.new(2026, 12, 24)))
+      end
+
+      expect(page).to have_css('[data-controller="countdown"][hidden]', visible: :all)
+    end
+
+    it 'renders nothing two days after, whatever the time zone' do
+      travel_to Date.new(2026, 12, 26) do
+        render_inline(described_class.new(on: Date.new(2026, 12, 24)))
+      end
+
+      expect(rendered_content).to be_empty
+    end
+  end
+
   it 'renders nothing once the date has passed' do
     render_inline(described_class.new(days: -1))
 
@@ -39,5 +78,9 @@ RSpec.describe Ruban::CountdownComponent, type: :component, locale: :fr do
 
   it 'requires days or a date' do
     expect { described_class.new }.to raise_error(ArgumentError)
+  end
+
+  it 'refuses both days and a date, which could contradict each other' do
+    expect { described_class.new(days: 3, on: Date.new(2026, 12, 25)) }.to raise_error(ArgumentError)
   end
 end

@@ -157,16 +157,9 @@ RSpec.describe User, type: :model do
     end
 
     it 'includes expiration timestamp in payload' do
-      # Obtenir le temps courant
-      current_time = Time.now
-
-      # Simuler le temps courant pour le calcul du payload
-      allow(Time).to receive(:now).and_return(current_time)
-
-      payload = user.jwt_payload
-      expected_exp = (current_time + 24.hours).to_i
-
-      expect(payload[:exp]).to eq(expected_exp)
+      freeze_time do
+        expect(user.jwt_payload[:exp]).to eq(24.hours.from_now.to_i)
+      end
     end
   end
 
