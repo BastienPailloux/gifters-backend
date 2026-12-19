@@ -26,7 +26,10 @@ class DiscussionChannel < ApplicationCable::Channel
     transmit(message) if still_visible?
   end
 
+  # Fresh records each time: the connection keeps current_user (and its cached groups) for as
+  # long as the socket is open.
   def still_visible?
-    GiftIdea.find_by(id: @gift_idea_id)&.discussion_visible_to?(current_user)
+    listener = User.find_by(id: current_user.id)
+    listener.present? && GiftIdea.find_by(id: @gift_idea_id)&.discussion_visible_to?(listener)
   end
 end

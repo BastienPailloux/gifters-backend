@@ -61,8 +61,22 @@ RSpec.describe DiscussionChannel, type: :channel do
       expect(transmissions).to eq(['<turbo-stream>Un</turbo-stream>'])
     end
 
-    it 'stops transmitting as soon as the listener no longer sees the discussion' do
+    it 'stops transmitting as soon as the listener becomes a recipient' do
       idea.recipients << bob
+      broadcast('<turbo-stream>Secret</turbo-stream>')
+
+      expect(transmissions).to be_empty
+    end
+
+    it 'stops transmitting as soon as the listener leaves the circle' do
+      Membership.find_by!(user: bob, group: circle).destroy!
+      broadcast('<turbo-stream>Secret</turbo-stream>')
+
+      expect(transmissions).to be_empty
+    end
+
+    it 'stops transmitting once the account of the listener is deleted' do
+      bob.destroy!
       broadcast('<turbo-stream>Secret</turbo-stream>')
 
       expect(transmissions).to be_empty
