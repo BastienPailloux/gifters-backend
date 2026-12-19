@@ -13,7 +13,7 @@ class MagicLinkRequestJob < ApplicationJob
     email = MagicLinkToken.normalize_email(email)
     return unless email&.match?(URI::MailTo::EMAIL_REGEXP)
 
-    invitation = Invitation.active.from_code(invitation_code) if invitation_code
+    invitation = Invitation.short_links.active.from_code(invitation_code) if invitation_code
     user = User.find_by(email: email)
 
     if user

@@ -58,6 +58,14 @@ RSpec.describe MagicLinkRequestJob, type: :job do
       expect(MagicLinkToken.count).to eq(0)
     end
 
+    it 'ignores the code of an admin invitation' do
+      admin_invitation = create(:invitation, :admin, group: group, created_by: admin)
+
+      described_class.perform_now('paul@example.com', admin_invitation.code)
+
+      expect(MagicLinkToken.count).to eq(0)
+    end
+
     it 'sends nothing to a managed profile' do
       create(:managed_user, email: 'lea@example.com')
 

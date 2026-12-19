@@ -43,6 +43,13 @@ RSpec.describe Invitation, type: :model do
       expect(described_class.from_code(' k7p2 mx ')).to eq(invitation)
     end
 
+    it 'only finds member invitations through .short_links' do
+      admin_invitation = create(:invitation, :admin, group: group, created_by: admin)
+
+      expect(described_class.short_links.from_code(admin_invitation.code)).to be_nil
+      expect(described_class.short_links.from_code('k7p2-mx')).to eq(invitation)
+    end
+
     it 'finds nothing for a blank or unknown code' do
       expect(described_class.from_code(nil)).to be_nil
       expect(described_class.from_code('')).to be_nil

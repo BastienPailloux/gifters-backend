@@ -51,6 +51,21 @@ RSpec.describe 'Invitation short link', type: :request do
       expect(response.body).to include('Famille Pailloux')
     end
 
+    # Short codes are far easier to guess than the 22 characters of the historical token:
+    # an admin invitation of the API must never be reachable by them.
+    it 'answers 404 for the code of an admin invitation, and never makes anyone admin' do
+      admin_invitation = create(:invitation, :admin, group: group, created_by: claire)
+      paul = create(:user, name: 'Paul')
+
+      get "/i/#{admin_invitation.code}"
+      expect(response).to have_http_status(:not_found)
+
+      sign_in_as(paul)
+      post "/i/#{admin_invitation.code}"
+      expect(response).to have_http_status(:not_found)
+      expect(group.memberships.find_by(user: paul)).to be_nil
+    end
+
     it 'answers 404 for an unknown code' do
       get '/i/zzzz-zz'
 

@@ -24,6 +24,9 @@ class Invitation < ApplicationRecord
   before_validation :generate_token, :generate_code, :set_expiry, on: :create
 
   scope :active, -> { where(revoked_at: nil).where('invitations.expires_at > ?', Time.current) }
+  # What the short link /i/<code> may resolve: member invitations only. A 6 character code
+  # is far easier to guess than the token; an admin invitation stays reachable by token alone.
+  scope :short_links, -> { where(role: 'member') }
 
   def self.generate_code
     chars = Array.new(6) { CODE_ALPHABET[SecureRandom.random_number(CODE_ALPHABET.size)] }.join

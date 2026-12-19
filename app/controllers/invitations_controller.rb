@@ -48,7 +48,7 @@ class InvitationsController < ApplicationController
   private
 
   def set_invitation
-    @invitation = Invitation.includes(:group, :created_by).from_code(params[:code])
+    @invitation = Invitation.short_links.includes(:group, :created_by).from_code(params[:code])
     raise ActiveRecord::RecordNotFound unless @invitation
 
     @group = @invitation.group

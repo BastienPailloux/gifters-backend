@@ -40,7 +40,7 @@ module PendingInvitation
     pending = session.delete(SESSION_KEY)
     return unless pending.is_a?(Hash) && pending['since'].to_f > VALIDITY.ago.to_f
 
-    Invitation.active.from_code(pending['code'])
+    Invitation.short_links.active.from_code(pending['code'])
   end
 
   def joined?(invitation, user)
