@@ -74,7 +74,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     false
   end
 
-  def mark_as_buying?
+  def reserve?
     # Un utilisateur peut marquer comme "en cours d'achat" si :
     # - Il n'est pas lui-même destinataire (mais peut acheter pour ses enfants)
     # - Le cadeau est visible pour lui ou pour un de ses enfants
@@ -107,7 +107,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     false
   end
 
-  def mark_as_bought?
+  def mark_bought?
     # Un utilisateur peut marquer comme "acheté" si :
     # - Il est l'acheteur (buyer) ou un de ses enfants est l'acheteur
     # - Ou le créateur/parent du créateur
@@ -121,7 +121,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     owned_by_user_or_children?(record)
   end
 
-  def cancel_buying?
+  def cancel_reservation?
     # Un utilisateur peut annuler l'achat si :
     # - Il est l'acheteur ou un de ses enfants est l'acheteur
     # - Le statut est "reserved" ou "shared"
@@ -132,7 +132,12 @@ class GiftIdeaPolicy < ApplicationPolicy
     User.exists?(id: record.buyer_id, parent_id: user.id)
   end
 
-  # Annuler l'achat (en cours d'achat ou déjà acheté) : même règle que cancel_buying mais pour buying ou bought
+  # Anciens noms utilisés par l'API et le sérialiseur
+  alias_method :mark_as_buying?, :reserve?
+  alias_method :mark_as_bought?, :mark_bought?
+  alias_method :cancel_buying?, :cancel_reservation?
+
+  # Annuler l'achat, y compris déjà marqué acheté
   def cancel_purchase?
     return false unless record.status.in?(%w[reserved shared bought])
     return true if record.buyer_id == user.id

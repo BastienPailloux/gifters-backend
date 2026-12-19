@@ -1,5 +1,6 @@
 class GiftIdea < ApplicationRecord
   include GiftIdea::Visibility
+  include GiftIdea::Reservation
 
   belongs_to :created_by, class_name: 'User'
   belongs_to :buyer, class_name: 'User', optional: true
@@ -116,22 +117,6 @@ class GiftIdea < ApplicationRecord
   }
 
   # Methods
-  def mark_as_buying(user = nil)
-    cols = { status: 'reserved' }
-    cols[:buyer_id] = user.id if user
-    update_columns(cols)
-  end
-
-  def mark_as_bought(user = nil)
-    buyer_to_set = user || self.buyer
-    update_columns(status: 'bought', buyer_id: buyer_to_set&.id)
-  end
-
-  # Annuler l'achat (en cours ou déjà marqué acheté) : remet le cadeau en "disponible" sans acheteur
-  def cancel_purchase
-    update_columns(status: 'available', buyer_id: nil)
-  end
-
   # Vérifier si un utilisateur est destinataire de ce cadeau
   def is_recipient?(user)
     gift_recipients.exists?(user_id: user.id)

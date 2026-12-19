@@ -264,6 +264,85 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
     end
   end
 
+  describe 'reservation actions' do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user) }
+    let(:lea) { create(:managed_user, parent: alice) }
+    let(:bob) { create(:user) }
+    let(:carla) { create(:user) }
+
+    before { [alice, lea, bob, carla].each { |u| create(:membership, user: u, group: circle) } }
+
+    def idea_for(creator, recipients, status: 'available', buyer: nil)
+      idea = build(:gift_idea, created_by: creator, status: status, buyer: buyer, recipients: Array(recipients))
+      idea.save!(validate: false)
+      idea
+    end
+
+    def policy_for(user, idea)
+      described_class.new(user, idea)
+    end
+
+    describe '#reserve?' do
+      it 'allows another member on an available wish' do
+        expect(policy_for(bob, idea_for(alice, alice)).reserve?).to be(true)
+      end
+
+      it 'denies when already reserved' do
+        idea = idea_for(alice, alice, status: 'reserved', buyer: carla)
+        expect(policy_for(bob, idea).reserve?).to be(false)
+      end
+
+      it 'denies the recipient' do
+        expect(policy_for(alice, idea_for(alice, alice)).reserve?).to be(false)
+      end
+
+      it 'allows the parent on a managed child wish' do
+        expect(policy_for(alice, idea_for(alice, lea)).reserve?).to be(true)
+      end
+
+      it 'keeps mark_as_buying? as an alias' do
+        expect(policy_for(bob, idea_for(alice, alice)).mark_as_buying?).to be(true)
+      end
+    end
+
+    describe '#cancel_reservation?' do
+      let(:idea) { idea_for(alice, alice, status: 'reserved', buyer: carla) }
+
+      it 'allows the buyer' do
+        expect(policy_for(carla, idea).cancel_reservation?).to be(true)
+      end
+
+      it 'allows the buyer parent' do
+        child_idea = idea_for(carla, alice, status: 'reserved', buyer: lea)
+        expect(policy_for(alice, child_idea).cancel_reservation?).to be(true)
+      end
+
+      it 'denies another member' do
+        expect(policy_for(bob, idea).cancel_reservation?).to be(false)
+      end
+
+      it 'keeps cancel_purchase? and cancel_buying? as aliases' do
+        expect(policy_for(carla, idea).cancel_purchase?).to be(true)
+        expect(policy_for(carla, idea).cancel_buying?).to be(true)
+      end
+    end
+
+    describe '#mark_bought?' do
+      let(:idea) { idea_for(alice, alice, status: 'reserved', buyer: carla) }
+
+      it 'allows the buyer' do
+        expect(policy_for(carla, idea).mark_bought?).to be(true)
+        expect(policy_for(carla, idea).mark_as_bought?).to be(true)
+      end
+
+      it 'denies the recipient' do
+        other = idea_for(bob, alice, status: 'reserved', buyer: carla)
+        expect(policy_for(alice, other).mark_bought?).to be(false)
+      end
+    end
+  end
+
   describe '.can_create_for_recipient?' do
     context 'when creator and recipient are the same' do
       it 'returns true' do
