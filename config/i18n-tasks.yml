@@ -34,7 +34,7 @@ ignore_unused:
   - 'number.*'           # rails-i18n overrides (number_with_precision...)
   - 'date.*'             # rails-i18n overrides and formats (I18n.l)
   - 'locales.*'          # language names, looked up by locale (LocaleSwitcherComponent)
-  - 'ruban.status_pill.{available,reserved_by_me,shared,bought}' # t("ruban.status_pill.#{@status}")
+  - 'ruban.status_pill.{available,reserved,reserved_by_me,shared,bought}' # t("ruban.status_pill.#{@status}")
   - 'occasions.default_titles.*' # Occasion#default_title: t("occasions.default_titles.#{kind}")
   - 'users.omniauth_callbacks.{errors,link,sign_in}.*' # Users::OmniauthCallbacksController: outcome / failure of OmniauthAuthenticator
   - 'users.providers.*'  # t("users.providers.#{provider}")

@@ -9,7 +9,7 @@ class Occasion
   class GiftProgress
     Row = Struct.new(:user, :status)
 
-    TAKEN_STATUSES = %w[buying bought].freeze
+    TAKEN_STATUSES = %w[reserved shared bought].freeze
 
     attr_reader :occasion, :viewer
 

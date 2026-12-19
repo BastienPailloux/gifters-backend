@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,11 +21,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100004) do
     t.string "link"
     t.string "image_url"
     t.bigint "created_by_id", null: false
-    t.string "status"
+    t.string "status", default: "available", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "buyer_id"
     t.bigint "occasion_id"
+    t.string "desire_level"
+    t.boolean "group_gift_allowed", default: false, null: false
+    t.text "note"
+    t.string "merchant"
+    t.boolean "price_is_approximate", default: false, null: false
+    t.string "kind", default: "object", null: false
     t.index ["buyer_id"], name: "index_gift_ideas_on_buyer_id"
     t.index ["created_by_id"], name: "index_gift_ideas_on_created_by_id"
     t.index ["occasion_id"], name: "index_gift_ideas_on_occasion_id"

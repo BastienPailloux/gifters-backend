@@ -32,6 +32,9 @@ fr:
       mark_as_bought?: "Vous n'êtes pas autorisé à marquer ce cadeau comme acheté"
       cancel_buying?: "Vous n'êtes pas autorisé à annuler l'achat de ce cadeau"
       cancel_purchase?: "Vous n'êtes pas autorisé à annuler l'achat de ce cadeau"
+      reserve?: "Vous n'êtes pas autorisé à réserver ce cadeau"
+      mark_bought?: "Vous n'êtes pas autorisé à marquer ce cadeau comme acheté"
+      cancel_reservation?: "Vous n'êtes pas autorisé à annuler cette réservation"
 
     user_policy:
       show?: "Vous n'êtes pas autorisé à voir cet utilisateur"

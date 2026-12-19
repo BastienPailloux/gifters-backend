@@ -15,6 +15,12 @@ RSpec.describe Ruban::StatusPillComponent, type: :component, locale: :fr do
     expect(page).to have_css('span.bg-ruban-pale.text-ruban-encre', text: 'Réservé par toi')
   end
 
+  it 'renders the reserved status (by someone else) in kraft' do
+    render_inline(described_class.new(status: :reserved))
+
+    expect(page).to have_css('span.bg-kraft.text-encre', text: 'Réservé')
+  end
+
   it 'renders the bought status in sapin' do
     render_inline(described_class.new(status: :bought))
 

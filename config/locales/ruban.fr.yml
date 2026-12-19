@@ -3,6 +3,7 @@ fr:
     amount: "%{amount}\u00A0€"
     status_pill:
       available: "Disponible"
+      reserved: "Réservé"
       reserved_by_me: "Réservé par toi"
       shared: "À plusieurs"
       bought: "Acheté"

@@ -18,7 +18,14 @@ The claude-swarm.yml file defines specialized agents for different aspects of Ra
 ## Key Models
 
 - `User` — `account_type: standard | managed`, lié via `parent_id` pour les comptes enfants
-- `GiftIdea` — statuts `proposed → buying → bought`, avec `created_by`, `buyer`, `recipients` (via `GiftRecipient`)
+- `GiftIdea` — statuts `available → reserved → bought` (+ `shared` « À plusieurs », GIF-10), avec `created_by`, `buyer`, `recipients` (via `GiftRecipient`) ; l'API `/api/v1` garde les anciens noms (`proposed/buying/bought`) via `GiftIdea::LegacyStatus` jusqu'à la bascule React (GIF-30)
+  - Champs : `desire_level` (meh/want/really_want), `group_gift_allowed`, `note`, `merchant` (déduit du lien), `price_is_approximate`, `kind` (object/experience)
+  - `wish?` (créateur ∈ destinataires ou parent d'un destinataire) vs `secret_idea?` ; concerns `GiftIdea::Visibility` et `GiftIdea::Reservation` (`reserve!`, `cancel_reservation!`, `mark_bought!`, sans toucher `updated_at`)
+  - Visibilité : le destinataire voit les souhaits qui le concernent (`wish_for?`), toujours « disponible », sans acheteur ni action d'achat ; les idées secrètes lui restent invisibles ; un co-destinataire ne voit pas le souhait d'un autre destinataire ; `bought` visible du créateur et de l'acheteur seulement
+  - Exception : le parent d'un destinataire géré (enfant) voit le vrai statut et l'acheteur des souhaits de son enfant (`hidden_status_for?` = être soi-même destinataire)
+  - Le destinataire ne peut pas changer les destinataires de son souhait (PUT `recipient_ids` différent → 422, quel que soit le statut) ; l'acheteur (ou son parent) ne peut ni modifier ni supprimer un souhait (403), seulement une idée secrète
+  - Transitions atomiques : `update_all` conditionnel sur le statut de départ (une réservation concurrente perdue lève `InvalidTransition`), seuls `status` / `buyer_id` écrits ; après déploiement, `bin/rails gift_ideas:normalize_legacy_statuses` (voir `docs/gift_ideas_status_migration.md`)
+  - `eligible_buyers` (API) est conservé jusqu'à GIF-31
 - `Group` / `Membership` / `Invitation`
 - `Occasion` — `kind: christmas | birthday | wedding | other`, `group`, `date`, `title` (nul pour un anniversaire auto), `celebrated_user` (anniversaire ou mariage seulement), `budget`, participants via `OccasionParticipant` (aucun = tout le cercle) ; `GiftIdea#occasion` optionnel (nul = « Toujours »)
   - Anniversaires auto (`Occasion::Birthdays`) : prochain anniversaire par cercle du membre, créé à l'adhésion, au changement de `birthday` et chaque jour (`BirthdayOccasionsJob`) ; 29/02 → 28/02 en année commune ; supprimé si le membre quitte le cercle (il sort aussi des `OccasionParticipant`) ; chaque synchro verrouille la ligne `users` (`FOR NO KEY UPDATE`) et rapproche l'existant (déplace / fusionne les doublons et leurs cadeaux)

@@ -48,6 +48,7 @@
     <h2 id="sg-status" class="font-display text-2xl font-extrabold">Statuts</h2>
     <div class="flex flex-wrap gap-2">
       <%= render Ruban::StatusPillComponent.new(status: :available) %>
+      <%= render Ruban::StatusPillComponent.new(status: :reserved) %>
       <%= render Ruban::StatusPillComponent.new(status: :reserved_by_me) %>
       <%= render Ruban::StatusPillComponent.new(status: :shared, collected: 60, goal: 120) %>
       <%= render Ruban::StatusPillComponent.new(status: :bought) %>

@@ -64,7 +64,7 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
     context "with filter parameters" do
       before do
         # Créer un cadeau avec le statut "buying" et définir l'utilisateur courant comme acheteur
-        @buying_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: user)
+        @buying_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: user)
         @buying_gift.recipients << another_user
       end
 
@@ -81,10 +81,10 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
         GiftIdea.destroy_all
 
         # Créer des cadeaux avec différents statuts
-        proposed_gift = create(:gift_idea, created_by: user, status: 'proposed')
+        proposed_gift = create(:gift_idea, created_by: user, status: 'available')
         proposed_gift.recipients << another_user
 
-        buying_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: user)
+        buying_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: user)
         buying_gift.recipients << another_user
 
         bought_gift = create(:gift_idea, created_by: user, status: 'bought', buyer: user)
@@ -181,13 +181,13 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
         GiftIdea.destroy_all
 
         # Créer différents cadeaux avec différents acheteurs
-        user_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: user)
+        user_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: user)
         user_gift.recipients << another_user
 
-        another_user_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: another_user)
+        another_user_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: another_user)
         another_user_gift.recipients << third_user
 
-        third_user_gift = create(:gift_idea, created_by: user, status: 'buying', buyer: third_user)
+        third_user_gift = create(:gift_idea, created_by: user, status: 'reserved', buyer: third_user)
         third_user_gift.recipients << another_user
 
         # Vérifier le filtrage par buyer_id
@@ -508,6 +508,21 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
   end
 
   describe "PUT /api/v1/gift_ideas/:id/mark_as_buying" do
+    context "when the idea no longer passes validation" do
+      let(:outsider) { create(:user) }
+      let(:stale_idea) do
+        idea = build(:gift_idea, created_by: outsider, recipients: [another_user])
+        idea.save!(validate: false)
+        idea
+      end
+
+      it "still reserves it" do
+        put "/api/v1/gift_ideas/#{stale_idea.id}/mark_as_buying", headers: headers
+        expect(response).to have_http_status(:ok)
+        expect(stale_idea.reload.status).to eq('reserved')
+      end
+    end
+
     context "when authenticated" do
       context "when the gift idea is visible to the user" do
         before { put "/api/v1/gift_ideas/#{gift_idea_for_another_user.id}/mark_as_buying", headers: headers }
@@ -584,6 +599,275 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
       it "returns an unauthorized message" do
         expect(JSON.parse(response.body)).to include('error' => 'Unauthorized')
       end
+    end
+  end
+
+  describe "souhaits enrichis et statut masqué pour le destinataire" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:carla) { create(:user, name: 'Carla') }
+    let(:alice_headers) { { 'Authorization' => "Bearer #{generate_jwt_token(alice)}" } }
+    let(:carla_headers) { { 'Authorization' => "Bearer #{generate_jwt_token(carla)}" } }
+    let(:can_keys) { %w[can_mark_as_buying can_mark_as_bought can_cancel_buying can_cancel_purchase] }
+
+    let!(:reserved_wish) do
+      idea = build(:gift_idea, created_by: alice, recipients: [alice], status: 'reserved', buyer: carla)
+      idea.save!(validate: false)
+      idea
+    end
+
+    before do
+      [alice, carla].each { |u| create(:membership, user: u, group: circle) }
+    end
+
+    def returned_ids
+      JSON.parse(response.body)["giftIdeas"].map { |gi| gi['id'] }
+    end
+
+    it "hides status, buyer and permissions from the recipient on show" do
+      get "/api/v1/gift_ideas/#{reserved_wish.id}", headers: alice_headers
+
+      gift = JSON.parse(response.body)["giftIdea"]
+      expect(gift['status']).to eq('proposed')
+      expect(gift['buyer_id']).to be_nil
+      expect(gift['buyer']).to be_nil
+      expect(gift.values_at(*can_keys)).to all(be(false))
+    end
+
+    it "shows the real status and buyer to the reserver" do
+      get "/api/v1/gift_ideas/#{reserved_wish.id}", headers: carla_headers
+
+      gift = JSON.parse(response.body)["giftIdea"]
+      expect(gift['status']).to eq('buying')
+      expect(gift['buyer_id']).to eq(carla.id)
+    end
+
+    it "does not return the recipient's reserved wish when filtering on buying" do
+      get "/api/v1/gift_ideas?status=buying", headers: alice_headers
+
+      expect(returned_ids).not_to include(reserved_wish.id)
+    end
+
+    it "returns the recipient's reserved wish when filtering on proposed" do
+      get "/api/v1/gift_ideas?status=proposed", headers: alice_headers
+
+      expect(returned_ids).to include(reserved_wish.id)
+    end
+
+    it "does not return the recipient's wish when filtering on its buyer" do
+      get "/api/v1/gift_ideas?buyer_id=#{carla.id}", headers: alice_headers
+
+      expect(returned_ids).not_to include(reserved_wish.id)
+    end
+
+    it "still returns the reserved wish to the reserver filtering on buying" do
+      get "/api/v1/gift_ideas?status=buying", headers: carla_headers
+
+      expect(returned_ids).to include(reserved_wish.id)
+    end
+
+    it "exposes the new attributes" do
+      get "/api/v1/gift_ideas/#{reserved_wish.id}", headers: carla_headers
+
+      gift = JSON.parse(response.body)["giftIdea"]
+      expect(gift).to include('desire_level', 'group_gift_allowed', 'note', 'merchant',
+                              'price_is_approximate', 'kind', 'occasion_id')
+      expect(gift['wish']).to be(true)
+    end
+
+    it "saves the new fields on create" do
+      occasion = create(:occasion, group: circle)
+      post "/api/v1/gift_ideas", headers: carla_headers, params: {
+        gift_idea: {
+          title: 'Maison Playmobil', recipient_ids: [alice.id],
+          desire_level: 'want', group_gift_allowed: true, note: 'Celle avec le toit rouge',
+          kind: 'experience', price_is_approximate: true, occasion_id: occasion.id
+        }
+      }
+
+      expect(response).to have_http_status(201)
+      idea = GiftIdea.find(JSON.parse(response.body)["giftIdea"]['id'])
+      expect(idea).to have_attributes(desire_level: 'want', group_gift_allowed: true,
+                                      note: 'Celle avec le toit rouge', kind: 'experience',
+                                      price_is_approximate: true, occasion_id: occasion.id)
+      expect(JSON.parse(response.body)["giftIdea"]['wish']).to be(false)
+    end
+  end
+
+  describe "PUT/DELETE without unmasking a wish" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:bob) { create(:user, name: 'Bob') }
+    let(:carla) { create(:user, name: 'Carla') }
+
+    before do
+      [alice, bob, carla].each { |u| create(:membership, user: u, group: circle) }
+    end
+
+    def auth(user)
+      { 'Authorization' => "Bearer #{generate_jwt_token(user)}" }
+    end
+
+    def wish(status:, buyer: nil, recipients: [alice])
+      idea = build(:gift_idea, created_by: alice, recipients: recipients, status: status, buyer: buyer)
+      idea.save!(validate: false)
+      idea
+    end
+
+    def secret_idea(status:, buyer: nil)
+      idea = build(:gift_idea, created_by: bob, recipients: [alice], status: status, buyer: buyer)
+      idea.save!(validate: false)
+      idea
+    end
+
+    context "when the recipient changes the recipients of her wish" do
+      it "refuses to remove herself (422) and keeps the wish masked" do
+        idea = wish(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { recipient_ids: [bob.id] } }, headers: auth(alice)
+
+        expect(response).to have_http_status(422)
+        expect(idea.reload.recipient_ids).to eq([alice.id])
+
+        get "/api/v1/gift_ideas/#{idea.id}", headers: auth(alice)
+        gift = JSON.parse(response.body)["giftIdea"]
+        expect(gift['status']).to eq('proposed')
+        expect(gift['buyer_id']).to be_nil
+      end
+
+      it "refuses to add someone (422)" do
+        idea = wish(status: 'reserved', buyer: carla)
+        params = { gift_idea: { recipient_ids: [alice.id, bob.id] } }
+        put "/api/v1/gift_ideas/#{idea.id}", params: params, headers: auth(alice)
+
+        expect(response).to have_http_status(422)
+        expect(idea.reload.recipient_ids).to eq([alice.id])
+      end
+
+      it "gives the same response code whether the wish is available or reserved" do
+        codes = [wish(status: 'available'), wish(status: 'reserved', buyer: carla)].map do |idea|
+          put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { recipient_ids: [bob.id] } }, headers: auth(alice)
+          response.status
+        end
+
+        expect(codes).to eq([422, 422])
+      end
+
+      it "allows the unchanged set of recipients with other fields" do
+        idea = wish(status: 'reserved', buyer: carla)
+        params = { gift_idea: { title: 'Nouveau titre', recipient_ids: [alice.id] } }
+        put "/api/v1/gift_ideas/#{idea.id}", params: params, headers: auth(alice)
+
+        expect(response).to have_http_status(200)
+        expect(idea.reload.title).to eq('Nouveau titre')
+      end
+
+      it "still allows editing other fields" do
+        idea = wish(status: 'reserved', buyer: carla)
+        params = { gift_idea: { note: 'Celle avec le toit rouge' } }
+        put "/api/v1/gift_ideas/#{idea.id}", params: params, headers: auth(alice)
+
+        expect(response).to have_http_status(200)
+        expect(idea.reload.note).to eq('Celle avec le toit rouge')
+      end
+    end
+
+    context "when the reserver edits or deletes" do
+      it "forbids PUT on a wish she reserved" do
+        idea = wish(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { title: 'Piraté' } }, headers: auth(carla)
+
+        expect(response).to have_http_status(403)
+        expect(idea.reload.title).not_to eq('Piraté')
+      end
+
+      it "forbids DELETE on a wish she reserved" do
+        idea = wish(status: 'reserved', buyer: carla)
+        delete "/api/v1/gift_ideas/#{idea.id}", headers: auth(carla)
+
+        expect(response).to have_http_status(403)
+        expect(GiftIdea.exists?(idea.id)).to be(true)
+      end
+
+      it "still allows PUT on a secret idea she reserved" do
+        idea = secret_idea(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { title: 'Nouveau titre' } }, headers: auth(carla)
+
+        expect(response).to have_http_status(200)
+      end
+
+      it "still allows DELETE on a secret idea she reserved" do
+        idea = secret_idea(status: 'reserved', buyer: carla)
+        delete "/api/v1/gift_ideas/#{idea.id}", headers: auth(carla)
+
+        expect(response).to have_http_status(204)
+      end
+    end
+  end
+
+  describe "index query count" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:carla) { create(:user, name: 'Carla') }
+
+    before do
+      [alice, carla].each { |u| create(:membership, user: u, group: circle) }
+    end
+
+    def create_ideas(count)
+      count.times do |i|
+        status, buyer = i.even? ? ['available', nil] : ['reserved', carla]
+        create(:gift_idea, created_by: alice, recipients: [alice], status: status, buyer: buyer)
+      end
+    end
+
+    def index_query_count(viewer)
+      headers = { 'Authorization' => "Bearer #{generate_jwt_token(viewer)}" }
+      count = 0
+      counter = lambda do |*, payload|
+        count += 1 unless payload[:name] == 'SCHEMA' || payload[:sql].match?(/\A\s*(BEGIN|COMMIT|SAVEPOINT|RELEASE)/)
+      end
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') do
+        get "/api/v1/gift_ideas", headers: headers
+      end
+      expect(response).to have_http_status(200)
+      count
+    end
+
+    %i[alice carla].each do |viewer_name|
+      it "does not grow with the number of ideas (viewer #{viewer_name})" do
+        viewer = public_send(viewer_name)
+        create_ideas(2)
+        with_two = index_query_count(viewer)
+        create_ideas(4)
+        with_six = index_query_count(viewer)
+
+        expect(with_six).to eq(with_two)
+      end
+    end
+  end
+
+  describe "updated_at seen by the recipient" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:carla) { create(:user, name: 'Carla') }
+    let(:wish) { create(:gift_idea, created_by: alice, recipients: [alice]) }
+
+    before do
+      [alice, carla].each { |u| create(:membership, user: u, group: circle) }
+      wish.update!(updated_at: 2.days.ago)
+    end
+
+    it "is unchanged after carla reserves the wish" do
+      alice_headers = { 'Authorization' => "Bearer #{generate_jwt_token(alice)}" }
+      get "/api/v1/gift_ideas/#{wish.id}", headers: alice_headers
+      before_reserve = JSON.parse(response.body)["giftIdea"]['updated_at']
+
+      put "/api/v1/gift_ideas/#{wish.id}/mark_as_buying",
+          headers: { 'Authorization' => "Bearer #{generate_jwt_token(carla)}" }
+      expect(response).to have_http_status(200)
+
+      get "/api/v1/gift_ideas/#{wish.id}", headers: alice_headers
+      expect(JSON.parse(response.body)["giftIdea"]['updated_at']).to eq(before_reserve)
     end
   end
 end

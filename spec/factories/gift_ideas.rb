@@ -6,7 +6,7 @@ FactoryBot.define do
     link { "https://example.com/gift" }
     image_url { "https://example.com/gift.jpg" }
     association :created_by, factory: :user
-    status { "proposed" }
+    status { "available" }
 
     # Désactiver temporairement les validations pendant les tests
     to_create do |instance|
@@ -38,8 +38,17 @@ FactoryBot.define do
       end
     end
 
+    trait :reserved do
+      status { "reserved" }
+    end
+
+    # Alias historique de :reserved
     trait :buying do
-      status { "buying" }
+      status { "reserved" }
+    end
+
+    trait :shared do
+      status { "shared" }
     end
 
     trait :bought do

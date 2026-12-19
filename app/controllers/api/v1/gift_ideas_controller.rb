@@ -14,31 +14,9 @@ module Api
           # Convertir le paramètre en tableau (s'il ne l'est pas déjà)
           statuses = params[:status].is_a?(Array) ? params[:status] : [params[:status]].flatten
 
-          if statuses.present?
-            # Initialiser une requête vide
-            status_query = nil
-
-            # Construire la requête pour chaque statut demandé
-            statuses.each do |status|
-              sub_query = case status.to_s
-              when 'proposed'
-                @gift_ideas.proposed
-              when 'buying'
-                @gift_ideas.buying
-              when 'bought'
-                @gift_ideas.bought
-              else
-                nil
-              end
-
-              if sub_query
-                status_query = status_query ? status_query.or(sub_query) : sub_query
-              end
-            end
-
-            # Appliquer la requête combinée si elle a été construite
-            @gift_ideas = status_query if status_query
-          end
+          # Accepte les anciens (proposed/buying/bought) et nouveaux statuts
+          mapped = statuses.flat_map { |status| GiftIdea::LegacyStatus.from_param(status) }.uniq
+          @gift_ideas = filter_by_status(@gift_ideas, mapped) if mapped.any?
         end
 
         # Ajouter des filtres pour limiter par utilisateur destinataire si demandé
@@ -77,6 +55,8 @@ module Api
         # Ajouter un filtre pour limiter par acheteur (buyer_id) si demandé
         if params[:buyer_id].present?
           buyer_id = params[:buyer_id].to_i
+          # Le destinataire ne doit pas pouvoir deviner qui a réservé ses souhaits
+          @gift_ideas = @gift_ideas.where.not(id: received_gift_idea_ids)
           
           # Si le buyer_id est le current_user, inclure aussi les enfants comme acheteurs
           if buyer_id == current_user.id
@@ -93,8 +73,9 @@ module Api
           @gift_ideas = @gift_ideas.not_for_user(current_user)
         end
 
-        # Inclure les associations pour le sérialiseur
-        @gift_ideas = @gift_ideas.includes(:recipients, :created_by)
+        # Précharger tout ce que le sérialiseur et les policies lisent (pas de N+1)
+        @gift_ideas = @gift_ideas.includes(:buyer, created_by: :groups, recipients: :groups)
+        ActiveRecord::Associations::Preloader.new(records: [current_user], associations: [:children, :groups]).call
 
         # Sérialiser chaque idée de cadeau individuellement pour s'assurer que tous les attributs sont inclus
         serialized_gift_ideas = @gift_ideas.map do |gift|
@@ -140,6 +121,14 @@ module Api
 
       # PUT /api/v1/gift_ideas/:id
       def update
+        # Un destinataire qui se retirerait des destinataires verrait le vrai statut et
+        # l'acheteur : il ne peut pas changer les destinataires, quel que soit le statut
+        # (même refus partout, pour ne rien révéler).
+        if recipients_change_forbidden?
+          return render json: { errors: ["Recipients can't be changed by a recipient"] },
+                        status: :unprocessable_entity
+        end
+
         if @gift_idea.update(gift_idea_params)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
@@ -241,6 +230,27 @@ module Api
         end
       end
 
+      # Pour son destinataire, un souhait se comporte toujours comme « proposed » (disponible),
+      # quel que soit son statut réel.
+      def filter_by_status(scope, statuses)
+        filtered = scope.where(status: statuses).where.not(id: received_gift_idea_ids)
+        return filtered unless statuses.include?('available')
+
+        filtered.or(scope.where(id: received_gift_idea_ids))
+      end
+
+      def recipients_change_forbidden?
+        return false unless @gift_idea.hidden_status_for?(current_user)
+        return false unless params[:gift_idea].respond_to?(:key?) && params[:gift_idea].key?(:recipient_ids)
+
+        requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i).uniq.sort
+        requested != @gift_idea.recipient_ids.sort
+      end
+
+      def received_gift_idea_ids
+        GiftRecipient.where(user_id: current_user.id).select(:gift_idea_id)
+      end
+
       def set_gift_idea
         @gift_idea = GiftIdea.find_by(id: params[:id])
         unless @gift_idea
@@ -250,7 +260,10 @@ module Api
       end
 
       def gift_idea_params
-        params.require(:gift_idea).permit(:title, :description, :link, :price, :image_url, recipient_ids: [])
+        params.require(:gift_idea).permit(:title, :description, :link, :price, :image_url,
+                                          :desire_level, :group_gift_allowed, :note, :merchant,
+                                          :price_is_approximate, :kind, :occasion_id,
+                                          recipient_ids: [])
       end
 
       def authorize_gift_idea

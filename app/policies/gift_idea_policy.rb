@@ -16,10 +16,13 @@ class GiftIdeaPolicy < ApplicationPolicy
         gift_idea_ids.merge(scope.where(created_by_id: children_ids).pluck(:id))
       end
 
-      # 3. Gift ideas dont un enfant est destinataire
+      # 3. Gift ideas dont un enfant est destinataire, sauf celles dont l'utilisateur est
+      #    lui-même destinataire (déjà incluses en 1. si elles lui sont visibles)
       if children_ids.any?
         gift_idea_ids.merge(
-          GiftRecipient.where(user_id: children_ids).pluck(:gift_idea_id)
+          GiftRecipient.where(user_id: children_ids)
+            .where.not(gift_idea_id: GiftRecipient.where(user_id: user.id).select(:gift_idea_id))
+            .pluck(:gift_idea_id)
         )
       end
 
@@ -38,11 +41,11 @@ class GiftIdeaPolicy < ApplicationPolicy
     # Si c'est une gift idea créée par un enfant
     return true if owned_by_user_or_children?(record)
 
-    # Si c'est une gift idea pour un enfant
-    GiftRecipient.joins(:user)
-      .where(gift_idea_id: record.id)
-      .where(users: { parent_id: user.id })
-      .exists?
+    # Si c'est une gift idea pour un enfant, sauf si l'utilisateur en est aussi destinataire
+    # (visible_to? a déjà tranché : idée secrète ou souhait d'un autre)
+    return false if record.is_recipient?(user)
+
+    child_is_recipient?
   end
 
   def create?
@@ -52,32 +55,26 @@ class GiftIdeaPolicy < ApplicationPolicy
   def update?
     # Le créateur ou un de ses enfants peut modifier
     return true if owned_by_user_or_children?(record)
-    
-    # L'acheteur ou le parent de l'acheteur peut aussi modifier
-    return true if record.buyer_id == user.id
-    return true if record.buyer_id.present? && User.exists?(id: record.buyer_id, parent_id: user.id)
-    
-    false
+
+    buyer_or_buyer_parent_on_secret_idea?
   end
 
   def destroy?
     # Le créateur ou un de ses enfants peut supprimer
     return true if owned_by_user_or_children?(record)
-    
-    # L'acheteur ou le parent de l'acheteur peut aussi supprimer
-    return true if record.buyer_id == user.id
-    return true if record.buyer_id.present? && User.exists?(id: record.buyer_id, parent_id: user.id)
-    
-    false
+
+    buyer_or_buyer_parent_on_secret_idea?
   end
 
-  def mark_as_buying?
+  def reserve?
+    return false if record.hidden_status_for?(user)
+
     # Un utilisateur peut marquer comme "en cours d'achat" si :
     # - Il n'est pas lui-même destinataire (mais peut acheter pour ses enfants)
     # - Le cadeau est visible pour lui ou pour un de ses enfants
     # - Le cadeau n'est pas déjà en cours d'achat ou acheté
     return false if record.is_recipient?(user)
-    return false if record.status == 'buying'
+    return false if record.status.in?(%w[reserved shared])
     return false if record.status == 'bought'
 
     # Visible pour lui directement
@@ -104,7 +101,9 @@ class GiftIdeaPolicy < ApplicationPolicy
     false
   end
 
-  def mark_as_bought?
+  def mark_bought?
+    return false if record.hidden_status_for?(user)
+
     # Un utilisateur peut marquer comme "acheté" si :
     # - Il est l'acheteur (buyer) ou un de ses enfants est l'acheteur
     # - Ou le créateur/parent du créateur
@@ -113,31 +112,48 @@ class GiftIdeaPolicy < ApplicationPolicy
     return true if record.buyer_id == user.id
 
     # Si un enfant est l'acheteur, le parent peut aussi marquer comme acheté
-    return true if record.buyer_id.present? && User.exists?(id: record.buyer_id, parent_id: user.id)
+    return true if child_of_user?(record.buyer_id)
 
     owned_by_user_or_children?(record)
   end
 
-  def cancel_buying?
+  def cancel_reservation?
+    return false if record.hidden_status_for?(user)
+
     # Un utilisateur peut annuler l'achat si :
     # - Il est l'acheteur ou un de ses enfants est l'acheteur
-    # - Le statut est "buying"
-    return false unless record.status == 'buying'
+    # - Le statut est "reserved" ou "shared"
+    return false unless record.status.in?(%w[reserved shared])
     return true if record.buyer_id == user.id
 
     # Si un enfant est l'acheteur, le parent peut aussi annuler
-    User.exists?(id: record.buyer_id, parent_id: user.id)
+    child_of_user?(record.buyer_id)
   end
 
-  # Annuler l'achat (en cours d'achat ou déjà acheté) : même règle que cancel_buying mais pour buying ou bought
+  # Anciens noms utilisés par l'API et le sérialiseur
+  alias mark_as_buying? reserve?
+  alias mark_as_bought? mark_bought?
+  alias cancel_buying? cancel_reservation?
+
+  # Annuler l'achat, y compris déjà marqué acheté
   def cancel_purchase?
-    return false unless record.status.in?(%w[buying bought])
+    return false if record.hidden_status_for?(user)
+
+    return false unless record.status.in?(%w[reserved shared bought])
     return true if record.buyer_id == user.id
 
-    User.exists?(id: record.buyer_id, parent_id: user.id)
+    child_of_user?(record.buyer_id)
   end
 
   private
+
+  # L'acheteur (ou son parent) peut modifier / supprimer une idée secrète, jamais un souhait :
+  # sur un souhait, cela révélerait qu'il est réservé.
+  def buyer_or_buyer_parent_on_secret_idea?
+    return false if record.buyer_id.blank? || record.wish?
+
+    record.buyer_id == user.id || child_of_user?(record.buyer_id)
+  end
 
   # Vérifie si l'un des destinataires du cadeau est un enfant de l'utilisateur courant
   def child_is_recipient?

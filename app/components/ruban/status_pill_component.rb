@@ -4,7 +4,9 @@ module Ruban
   # Status of a gift: available, reserved by the viewer, shared (with a gauge
   # of the collected amount) or bought. Built on PillComponent.
   class StatusPillComponent < ApplicationComponent
-    TONES = { available: :outline, reserved_by_me: :ruban, shared: :beurre, bought: :sapin }.freeze
+    TONES = {
+      available: :outline, reserved: :kraft, reserved_by_me: :ruban, shared: :beurre, bought: :sapin
+    }.freeze
 
     def initialize(status:, collected: nil, goal: nil, size: :md)
       super()

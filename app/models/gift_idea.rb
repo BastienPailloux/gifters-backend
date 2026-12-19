@@ -1,4 +1,7 @@
 class GiftIdea < ApplicationRecord
+  include GiftIdea::Visibility
+  include GiftIdea::Reservation
+
   belongs_to :created_by, class_name: 'User'
   belongs_to :buyer, class_name: 'User', optional: true
   belongs_to :occasion, optional: true
@@ -8,23 +11,39 @@ class GiftIdea < ApplicationRecord
   has_many :recipients, through: :gift_recipients, source: :user
 
   # Constants
-  STATUSES = %w[proposed buying bought].freeze
+  STATUSES = %w[available reserved shared bought].freeze
+  DESIRE_LEVELS = %w[meh want really_want].freeze
+  KINDS = %w[object experience].freeze
 
   # Validations
   validates :title, presence: true
   validates :link, format: { with: URI::regexp, message: "n'est pas une URL valide" }, allow_blank: true
   validates :price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :status, presence: true, inclusion: { in: STATUSES }
+  validates :desire_level, inclusion: { in: DESIRE_LEVELS }, allow_nil: true
+  validates :kind, presence: true, inclusion: { in: KINDS }
   validate :creator_and_recipients_have_common_group
   validate :at_least_one_recipient
   validate :occasion_in_creator_groups
 
   # Callbacks
   before_validation :set_default_status
+  before_validation :derive_merchant
+
+  # Nom du marchand déduit d'un lien : hôte en minuscules sans « www. » initial.
+  def self.merchant_from(link)
+    return nil if link.blank?
+
+    host = URI.parse(link.to_s.strip).host
+    host.presence&.downcase&.delete_prefix('www.')
+  rescue URI::InvalidURIError
+    nil
+  end
 
   # Scopes
-  scope :proposed, -> { where(status: 'proposed') }
-  scope :buying, -> { where(status: 'buying') }
+  scope :available, -> { where(status: 'available') }
+  scope :reserved, -> { where(status: 'reserved') }
+  scope :shared, -> { where(status: 'shared') }
   scope :bought, -> { where(status: 'bought') }
   scope :for_recipient, ->(user_id) {
     joins(:recipients).where(gift_recipients: { user_id: user_id })
@@ -97,51 +116,13 @@ class GiftIdea < ApplicationRecord
     where(id: gift_idea_ids)
   }
 
-  # Scope principal pour les idées visibles par un utilisateur
-  # Mirrors #visible_to? in SQL: recipients never see their gift; bought gifts are
-  # only visible to their creator and buyer; otherwise creator or common groups.
-  scope :visible_to_user, ->(user) {
-    not_for_user(user).and(
-      created_by_user(user)
-        .or(where(status: 'bought', buyer_id: user.id))
-        .or(for_users_in_common_groups(user).where.not(status: 'bought'))
-    )
-  }
-
   # Methods
-  def mark_as_buying(user = nil)
-    cols = { status: 'buying' }
-    cols[:buyer_id] = user.id if user
-    update_columns(cols)
-  end
-
-  def mark_as_bought(user = nil)
-    buyer_to_set = user || self.buyer
-    update_columns(status: 'bought', buyer_id: buyer_to_set&.id)
-  end
-
-  # Annuler l'achat (en cours ou déjà marqué acheté) : remet le cadeau en "proposé" sans acheteur
-  def cancel_purchase
-    update_columns(status: 'proposed', buyer_id: nil)
-  end
-
-  def visible_to?(user)
-    # Recipient rule is absolute — cannot see a gift intended for them
-    return false if is_recipient?(user)
-
-    if status == 'bought'
-      return created_by_id == user.id || buyer_id == user.id
-    end
-
-    # Le créateur peut toujours voir ses propres cadeaux
-    return true if created_by_id == user.id
-
-    # Pour les autres utilisateurs, ils doivent avoir un groupe en commun avec tous les destinataires
-    recipients.all? { |r| user.has_common_group_with?(r) }
-  end
-
   # Vérifier si un utilisateur est destinataire de ce cadeau
+  # Utilise les destinataires préchargés si possible (évite un N+1 sur l'index)
   def is_recipient?(user)
+    return recipients.any? { |recipient| recipient.id == user.id } if recipients.loaded?
+    return gift_recipients.any? { |gift_recipient| gift_recipient.user_id == user.id } if gift_recipients.loaded?
+
     gift_recipients.exists?(user_id: user.id)
   end
 
@@ -193,7 +174,15 @@ class GiftIdea < ApplicationRecord
     errors.add(:occasion, :not_in_common_group)
   end
 
+  # Le marchand suit le lien, sauf s'il a été saisi à la main (différent de celui de l'ancien lien).
+  def derive_merchant
+    return unless link_changed?
+    return unless merchant.blank? || merchant == self.class.merchant_from(link_was)
+
+    self.merchant = self.class.merchant_from(link)
+  end
+
   def set_default_status
-    self.status ||= 'proposed'
+    self.status ||= 'available'
   end
 end

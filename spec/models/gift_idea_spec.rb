@@ -73,24 +73,24 @@ RSpec.describe GiftIdea, type: :model do
   end
 
   describe 'callbacks' do
-    it 'sets default status to proposed if not specified' do
+    it 'sets default status to available if not specified' do
       gift_idea = build(:gift_idea, status: nil, created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.valid?
-      expect(gift_idea.status).to eq('proposed')
+      expect(gift_idea.status).to eq('available')
     end
 
     it 'does not override status if already set' do
-      gift_idea = build(:gift_idea, status: 'buying', created_by: creator)
+      gift_idea = build(:gift_idea, status: 'reserved', created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.valid?
-      expect(gift_idea.status).to eq('buying')
+      expect(gift_idea.status).to eq('reserved')
     end
   end
 
   describe 'constants' do
     it 'defines valid statuses' do
-      expect(GiftIdea::STATUSES).to eq(%w[proposed buying bought])
+      expect(GiftIdea::STATUSES).to eq(%w[available reserved shared bought])
     end
   end
 
@@ -133,19 +133,19 @@ RSpec.describe GiftIdea, type: :model do
   end
 
   describe '#mark_as_buying' do
-    it 'changes status to buying' do
+    it 'changes status to reserved' do
       gift_idea = build(:gift_idea, created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.save!
 
       gift_idea.mark_as_buying
-      expect(gift_idea.reload.status).to eq('buying')
+      expect(gift_idea.reload.status).to eq('reserved')
     end
   end
 
   describe '#mark_as_bought' do
     it 'changes status to bought' do
-      gift_idea = build(:gift_idea, status: 'buying', created_by: creator)
+      gift_idea = build(:gift_idea, status: 'reserved', created_by: creator)
       gift_idea.recipients << receiver
       gift_idea.save!
 
@@ -166,7 +166,7 @@ RSpec.describe GiftIdea, type: :model do
     context 'when gift idea is proposed' do
       let!(:gift_idea) do
         # Créer un GiftIdea en désactivant les validations pour les tests
-        idea = GiftIdea.new(title: 'Test Gift', status: 'proposed', created_by: creator)
+        idea = GiftIdea.new(title: 'Test Gift', status: 'available', created_by: creator)
         idea.recipients << receiver
         idea.save(validate: false)
         idea
@@ -191,7 +191,7 @@ RSpec.describe GiftIdea, type: :model do
 
     context 'when gift idea is buying' do
       let!(:gift_idea) do
-        idea = GiftIdea.new(title: 'Test Gift', status: 'buying', created_by: creator)
+        idea = GiftIdea.new(title: 'Test Gift', status: 'reserved', created_by: creator)
         idea.recipients << receiver
         idea.save(validate: false)
         idea
@@ -231,19 +231,19 @@ RSpec.describe GiftIdea, type: :model do
       end
     end
 
-    context 'when the user is a recipient (even if also creator)' do
-      it 'returns false regardless of status' do
-        gift = GiftIdea.new(title: 'Wishlist Gift', status: 'proposed', created_by: creator)
+    context 'when the user is a recipient and creator (wish)' do
+      it 'returns true regardless of status' do
+        gift = GiftIdea.new(title: 'Wishlist Gift', status: 'available', created_by: creator)
         gift.recipients << creator
         gift.save(validate: false)
-        expect(gift.visible_to?(creator)).to be false
+        expect(gift.visible_to?(creator)).to be true
       end
 
-      it 'returns false even when bought' do
+      it 'returns true even when bought' do
         gift = GiftIdea.new(title: 'Wishlist Gift', status: 'bought', created_by: creator)
         gift.recipients << creator
         gift.save(validate: false)
-        expect(gift.visible_to?(creator)).to be false
+        expect(gift.visible_to?(creator)).to be true
       end
     end
   end
@@ -258,12 +258,12 @@ RSpec.describe GiftIdea, type: :model do
       create(:membership, user: other_user, group: shared_group)
     end
 
-    context 'when user is both creator and recipient' do
-      it 'excludes the gift from visible scope' do
-        gift = GiftIdea.new(title: 'My Wishlist', status: 'proposed', created_by: user)
+    context 'when user is both creator and recipient (wish)' do
+      it 'includes the gift in visible scope' do
+        gift = GiftIdea.new(title: 'My Wishlist', status: 'available', created_by: user)
         gift.recipients << user
         gift.save(validate: false)
-        expect(GiftIdea.visible_to_user(user)).not_to include(gift)
+        expect(GiftIdea.visible_to_user(user)).to include(gift)
       end
     end
 
@@ -287,6 +287,68 @@ RSpec.describe GiftIdea, type: :model do
         gift.recipients << third_user
         gift.save(validate: false)
         expect(GiftIdea.visible_to_user(user)).to include(gift)
+      end
+    end
+  end
+
+  describe 'wish fields' do
+    it 'accepts a nil or known desire_level and rejects others' do
+      subject.desire_level = nil
+      expect(subject).to be_valid
+      subject.desire_level = 'really_want'
+      expect(subject).to be_valid
+      subject.desire_level = 'huge'
+      expect(subject).not_to be_valid
+    end
+
+    it 'validates kind with default object' do
+      expect(GiftIdea.new.kind).to eq('object')
+      subject.kind = 'experience'
+      expect(subject).to be_valid
+      subject.kind = 'service'
+      expect(subject).not_to be_valid
+    end
+
+    it 'is valid without link nor price' do
+      subject.link = nil
+      subject.price = nil
+      expect(subject).to be_valid
+    end
+
+    describe '.merchant_from' do
+      it 'extracts the host without www' do
+        expect(GiftIdea.merchant_from('https://www.fnac.com/a123')).to eq('fnac.com')
+        expect(GiftIdea.merchant_from('https://WWW.Fnac.COM/a')).to eq('fnac.com')
+      end
+
+      it 'returns nil for invalid or blank links' do
+        expect(GiftIdea.merchant_from('pas une url')).to be_nil
+        expect(GiftIdea.merchant_from(nil)).to be_nil
+      end
+    end
+
+    describe 'merchant derivation' do
+      it 'derives the merchant from the link and follows link changes' do
+        subject.link = 'https://www.fnac.com/x'
+        subject.save!
+        expect(subject.merchant).to eq('fnac.com')
+        subject.update!(link: 'https://decathlon.fr/y')
+        expect(subject.merchant).to eq('decathlon.fr')
+      end
+
+      it 'keeps a manual merchant without link' do
+        subject.link = nil
+        subject.merchant = 'Le marché de Noël'
+        subject.save!
+        expect(subject.merchant).to eq('Le marché de Noël')
+      end
+
+      it 'keeps a manual merchant when the link changes' do
+        subject.link = 'https://www.fnac.com/x'
+        subject.save!
+        subject.update!(merchant: 'Boutique du coin')
+        subject.update!(link: 'https://decathlon.fr/y')
+        expect(subject.merchant).to eq('Boutique du coin')
       end
     end
   end
