@@ -1,0 +1,23 @@
+en:
+  occasions:
+    default_titles:
+      christmas: "Christmas"
+      birthday: "%{name}'s birthday"
+      wedding: "Wedding"
+      other: "Occasion"
+  activerecord:
+    errors:
+      models:
+        occasion:
+          attributes:
+            celebrated_user:
+              not_a_member: "must be a member of the circle"
+              present: "only for a birthday or a wedding"
+        occasion_participant:
+          attributes:
+            user:
+              not_a_member: "must be a member of the circle"
+        gift_idea:
+          attributes:
+            occasion:
+              not_in_common_group: "must belong to one of your circles"

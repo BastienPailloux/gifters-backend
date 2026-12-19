@@ -20,6 +20,11 @@ The claude-swarm.yml file defines specialized agents for different aspects of Ra
 - `User` — `account_type: standard | managed`, lié via `parent_id` pour les comptes enfants
 - `GiftIdea` — statuts `proposed → buying → bought`, avec `created_by`, `buyer`, `recipients` (via `GiftRecipient`)
 - `Group` / `Membership` / `Invitation`
+- `Occasion` — `kind: christmas | birthday | wedding | other`, `group`, `date`, `title` (nul pour un anniversaire auto), `celebrated_user` (anniversaire ou mariage seulement), `budget`, participants via `OccasionParticipant` (aucun = tout le cercle) ; `GiftIdea#occasion` optionnel (nul = « Toujours »)
+  - Anniversaires auto (`Occasion::Birthdays`) : prochain anniversaire par cercle du membre, créé à l'adhésion, au changement de `birthday` et chaque jour (`BirthdayOccasionsJob`) ; 29/02 → 28/02 en année commune ; supprimé si le membre quitte le cercle (il sort aussi des `OccasionParticipant`) ; chaque synchro verrouille la ligne `users` (`FOR NO KEY UPDATE`) et rapproche l'existant (déplace / fusionne les doublons et leurs cadeaux)
+  - `Occasion::GiftProgress.new(occasion, viewer)` : statuts `found | reserved_by_you | nothing_yet | hidden` ; le spectateur est exclu du décompte « X sur Y »
+  - `Occasion.upcoming_for(user)` / `next_for` : cercles de l'utilisateur et de ses enfants gérés (même règle que `OccasionPolicy::Scope`)
+  - `OccasionPolicy` : voir = membre, créer / modifier / supprimer = admin (anniversaire auto non supprimable)
 
 ## Chat IA & MCP — non livrés
 

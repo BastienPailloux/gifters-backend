@@ -38,6 +38,28 @@ RSpec.describe GiftIdea, type: :model do
     end
   end
 
+  describe 'occasion' do
+    def build_gift(occasion)
+      GiftIdea.new(title: 'Livre', created_by: creator, recipients: [receiver], occasion: occasion)
+    end
+
+    it { should belong_to(:occasion).optional }
+
+    it 'is valid without occasion ("Toujours")' do
+      expect(build_gift(nil)).to be_valid
+    end
+
+    it 'is valid for an occasion of a circle of the creator' do
+      expect(build_gift(create(:occasion, group: group))).to be_valid
+    end
+
+    it 'is invalid for an occasion of a circle the creator is not in' do
+      gift = build_gift(create(:occasion, group: create(:group)))
+      expect(gift).not_to be_valid
+      expect(gift.errors[:occasion]).to be_present
+    end
+  end
+
   describe 'associations' do
     # Désactiver temporairement la validation personnalisée pour les tests d'association
     before do

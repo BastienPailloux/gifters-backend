@@ -1,6 +1,7 @@
 class GiftIdea < ApplicationRecord
   belongs_to :created_by, class_name: 'User'
   belongs_to :buyer, class_name: 'User', optional: true
+  belongs_to :occasion, optional: true
 
   # Relation many-to-many avec les destinataires
   has_many :gift_recipients, dependent: :destroy
@@ -16,6 +17,7 @@ class GiftIdea < ApplicationRecord
   validates :status, presence: true, inclusion: { in: STATUSES }
   validate :creator_and_recipients_have_common_group
   validate :at_least_one_recipient
+  validate :occasion_in_creator_groups
 
   # Callbacks
   before_validation :set_default_status
@@ -178,6 +180,17 @@ class GiftIdea < ApplicationRecord
     if recipients.empty?
       errors.add(:base, "Gift idea must have at least one recipient")
     end
+  end
+
+  # « Toujours » = pas d'occasion. Sinon, l'occasion doit être celle d'un cercle du créateur
+  # (ou d'un de ses enfants).
+  def occasion_in_creator_groups
+    return if occasion.nil? || created_by.nil?
+
+    member_ids = [created_by.id] + User.where(parent_id: created_by.id).pluck(:id)
+    return if Membership.exists?(group_id: occasion.group_id, user_id: member_ids)
+
+    errors.add(:occasion, :not_in_common_group)
   end
 
   def set_default_status

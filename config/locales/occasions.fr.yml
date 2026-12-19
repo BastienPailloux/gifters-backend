@@ -1,0 +1,23 @@
+fr:
+  occasions:
+    default_titles:
+      christmas: "Noël"
+      birthday: "Anniversaire de %{name}"
+      wedding: "Mariage"
+      other: "Occasion"
+  activerecord:
+    errors:
+      models:
+        occasion:
+          attributes:
+            celebrated_user:
+              not_a_member: "doit être membre du cercle"
+              present: "seulement pour un anniversaire ou un mariage"
+        occasion_participant:
+          attributes:
+            user:
+              not_a_member: "doit être membre du cercle"
+        gift_idea:
+          attributes:
+            occasion:
+              not_in_common_group: "doit appartenir à l'un de tes cercles"
