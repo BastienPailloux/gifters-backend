@@ -6,8 +6,13 @@ class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable,
-         :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
+         :recoverable, :rememberable, :validatable, :omniauthable,
+         :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist,
+                               omniauth_providers: %i[google_oauth2 apple]
+
+  # Social sign in (Google, Apple) and e-mail sign in links
+  has_many :identities, dependent: :destroy
+  has_many :magic_link_tokens, dependent: :delete_all
 
   has_many :memberships, dependent: :destroy
   has_many :groups, through: :memberships
@@ -34,6 +39,7 @@ class User < ApplicationRecord
 
   # Callbacks
   before_validation :set_default_account_type
+  before_update :mark_password_set, if: :will_save_change_to_encrypted_password?
   after_update :reschedule_birthdays, if: :saved_change_to_birthday?
 
   # Methods
@@ -126,6 +132,23 @@ class User < ApplicationRecord
     response
   end
 
+  # False for an account created through Google or Apple that never chose a
+  # password: it signs in with its provider or a magic link. Such an account
+  # gets a random password nobody knows (Devise rememberable salts the
+  # remember cookie with it), replaced when the user chooses one.
+  def password?
+    password_set?
+  end
+
+  def self.new_without_password(**attributes)
+    new(**attributes, password: Devise.friendly_token(32), password_set: false)
+  end
+
+  # A provider can be unlinked as long as another way to sign in remains.
+  def can_unlink?(identity)
+    password? || identities.where.not(id: identity.id).exists?
+  end
+
   # Override de la méthode Devise pour désactiver l'authentification des comptes managed
   def active_for_authentication?
     super && standard?
@@ -158,6 +181,10 @@ class User < ApplicationRecord
 
   def reschedule_birthdays
     Occasion.reschedule_birthdays_for!(self)
+  end
+
+  def mark_password_set
+    self.password_set = true
   end
 
   def set_default_account_type

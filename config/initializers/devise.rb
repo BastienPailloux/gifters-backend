@@ -279,6 +279,20 @@ Devise.setup do |config|
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
 
+  # Social sign in of the web UI (NEW_UI), callbacks under /auth/:provider/callback.
+  # Google: OAuth client "Web application" of the Google Cloud console,
+  # redirect URI https://<host>/auth/google_oauth2/callback.
+  config.omniauth :google_oauth2, ENV.fetch('GOOGLE_CLIENT_ID', nil), ENV.fetch('GOOGLE_CLIENT_SECRET', nil),
+                  scope: 'email,profile', prompt: 'select_account'
+  # Sign in with Apple: Services ID (client id), team, key id and the .p8 private
+  # key of the Apple developer account (newlines escaped as \n in the env var).
+  # Return URL https://<host>/auth/apple/callback (Apple POSTs to it, see AppleFormPost).
+  config.omniauth :apple, ENV.fetch('APPLE_CLIENT_ID', nil), '',
+                  scope: 'email name',
+                  team_id: ENV.fetch('APPLE_TEAM_ID', nil),
+                  key_id: ENV.fetch('APPLE_KEY_ID', nil),
+                  pem: ENV.fetch('APPLE_PRIVATE_KEY', '').gsub('\\n', "\n")
+
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.
@@ -301,6 +315,7 @@ Devise.setup do |config|
   # When using OmniAuth, Devise cannot automatically set OmniAuth path,
   # so you need to do it manually. For the users scope, it would be:
   # config.omniauth_path_prefix = '/my_engine/users/auth'
+  config.omniauth_path_prefix = '/auth'
 
   # ==> Hotwire/Turbo configuration
   # When using Devise with Hotwire/Turbo, the http status for error responses

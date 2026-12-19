@@ -1,0 +1,78 @@
+fr:
+  users:
+    providers:
+      google_oauth2: "Google"
+      apple: "Apple"
+      unknown: "ce service"
+    social:
+      continue_with_apple: "Continuer avec Apple"
+      continue_with_google: "Continuer avec Google"
+      or_by_email: "ou par e-mail"
+    sessions:
+      new:
+        magic_link: "Recevoir plutôt un lien magique"
+    omniauth_callbacks:
+      failure: "Connexion annulée ou refusée par %{kind}. Réessaie ou connecte-toi par e-mail."
+      sign_in:
+        signed_in: "Te revoilà\u00A0!"
+        linked: "Te revoilà\u00A0! Ton compte %{kind} est maintenant lié."
+        created: "Bienvenue %{name}\u00A0!"
+      link:
+        linked: "Ton compte %{kind} est lié."
+        already_linked: "Ton compte %{kind} était déjà lié."
+      errors:
+        email_taken: "Un compte existe déjà avec cette adresse e-mail. Connecte-toi d’abord, puis lie %{kind} depuis ton profil."
+        email_missing: "%{kind} ne nous a pas transmis ton adresse e-mail. Connecte-toi par e-mail."
+        linked_elsewhere: "Ce compte %{kind} est déjà lié à un autre compte Gifters."
+        provider_already_linked: "Un autre compte %{kind} est déjà lié. Délie-le d’abord."
+        inactive: "Ce compte ne peut pas se connecter."
+    magic_links:
+      new:
+        title: "Lien magique · Gifters"
+        heading: "Reçois un lien magique"
+        intro: "Indique ton adresse e-mail, on t’envoie un lien pour te connecter sans mot de passe. Il marche une seule fois, pendant 15 minutes."
+        email: "Adresse e-mail"
+        email_placeholder: "prenom@exemple.fr"
+        submit: "Recevoir le lien"
+        back: "Retour à la connexion"
+      create:
+        sent: "Si un compte existe pour cette adresse, tu vas recevoir un lien de connexion dans quelques instants."
+      show:
+        title: "Connexion · Gifters"
+        heading: "Prêt·e\u00A0?"
+        intro: "Tu te connectes en tant que %{email}."
+        submit: "Me connecter"
+      invalid: "Ce lien de connexion a expiré ou a déjà servi. Demandes-en un nouveau."
+    connections:
+      show:
+        title: "Connexion · Gifters"
+        heading: "Connexion"
+        linked: "Lié"
+        link: "Lier"
+        unlink: "Délier"
+        unlink_confirm: "Délier %{kind}\u00A0?"
+        last_method: "Ajoute un mot de passe avant de délier ton seul moyen de connexion."
+        password: "Mot de passe"
+        add_password: "Ajouter un mot de passe"
+        change_password: "Modifier le mot de passe"
+        no_password: "Tu te connectes sans mot de passe (Google, Apple ou lien magique)."
+        current_password: "Mot de passe actuel"
+        new_password: "Nouveau mot de passe"
+        password_confirmation: "Confirme le mot de passe"
+        save_password: "Enregistrer le mot de passe"
+        back: "Retour au tableau de bord"
+      unlink:
+        unlinked: "%{kind} n’est plus lié à ton compte."
+        refused: "Ajoute un mot de passe avant de délier ton seul moyen de connexion."
+      update_password:
+        updated: "Ton mot de passe est enregistré."
+  dashboards:
+    show:
+      connections: "Connexion et sécurité"
+  magic_link_mailer:
+    sign_in_link:
+      subject: "Ton lien de connexion à Gifters"
+      greeting: "Bonjour %{name},"
+      intro: "Voici ton lien pour te connecter à Gifters. Il marche une seule fois, pendant 15 minutes."
+      action: "Me connecter"
+      ignore: "Tu n’as rien demandé\u00A0? Ignore cet e-mail, personne ne pourra se connecter sans ce lien."

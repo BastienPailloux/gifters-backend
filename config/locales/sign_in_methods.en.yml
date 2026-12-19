@@ -1,0 +1,78 @@
+en:
+  users:
+    providers:
+      google_oauth2: "Google"
+      apple: "Apple"
+      unknown: "this service"
+    social:
+      continue_with_apple: "Continue with Apple"
+      continue_with_google: "Continue with Google"
+      or_by_email: "or by email"
+    sessions:
+      new:
+        magic_link: "Get a magic link instead"
+    omniauth_callbacks:
+      failure: "Sign in cancelled or refused by %{kind}. Try again or sign in by email."
+      sign_in:
+        signed_in: "Welcome back!"
+        linked: "Welcome back! Your %{kind} account is now linked."
+        created: "Welcome %{name}!"
+      link:
+        linked: "Your %{kind} account is linked."
+        already_linked: "Your %{kind} account was already linked."
+      errors:
+        email_taken: "An account already exists with this email address. Sign in first, then link %{kind} from your profile."
+        email_missing: "%{kind} did not share your email address. Sign in by email."
+        linked_elsewhere: "This %{kind} account is already linked to another Gifters account."
+        provider_already_linked: "Another %{kind} account is already linked. Unlink it first."
+        inactive: "This account cannot sign in."
+    magic_links:
+      new:
+        title: "Magic link · Gifters"
+        heading: "Get a magic link"
+        intro: "Enter your email address, we will send you a link to sign in without password. It works once, for 15 minutes."
+        email: "Email address"
+        email_placeholder: "firstname@example.com"
+        submit: "Get the link"
+        back: "Back to sign in"
+      create:
+        sent: "If an account exists for this address, you will receive a sign in link in a moment."
+      show:
+        title: "Sign in · Gifters"
+        heading: "Ready?"
+        intro: "You are signing in as %{email}."
+        submit: "Sign me in"
+      invalid: "This sign in link has expired or was already used. Ask for a new one."
+    connections:
+      show:
+        title: "Sign in · Gifters"
+        heading: "Sign in"
+        linked: "Linked"
+        link: "Link"
+        unlink: "Unlink"
+        unlink_confirm: "Unlink %{kind}?"
+        last_method: "Add a password before unlinking your only way to sign in."
+        password: "Password"
+        add_password: "Add a password"
+        change_password: "Change password"
+        no_password: "You sign in without password (Google, Apple or magic link)."
+        current_password: "Current password"
+        new_password: "New password"
+        password_confirmation: "Confirm password"
+        save_password: "Save password"
+        back: "Back to the dashboard"
+      unlink:
+        unlinked: "%{kind} is no longer linked to your account."
+        refused: "Add a password before unlinking your only way to sign in."
+      update_password:
+        updated: "Your password is saved."
+  dashboards:
+    show:
+      connections: "Sign in and security"
+  magic_link_mailer:
+    sign_in_link:
+      subject: "Your Gifters sign in link"
+      greeting: "Hello %{name},"
+      intro: "Here is your link to sign in to Gifters. It works once, for 15 minutes."
+      action: "Sign me in"
+      ignore: "You did not ask for it? Ignore this email, nobody can sign in without this link."

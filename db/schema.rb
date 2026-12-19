@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "identities", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "provider", null: false
+    t.string "uid", null: false
+    t.string "email"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "uid"], name: "index_identities_on_provider_and_uid", unique: true
+    t.index ["user_id", "provider"], name: "index_identities_on_user_id_and_provider", unique: true
+  end
+
   create_table "invitations", force: :cascade do |t|
     t.string "token", null: false
     t.bigint "group_id", null: false
@@ -66,6 +77,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylists_on_jti"
+  end
+
+  create_table "magic_link_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_magic_link_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_magic_link_tokens_on_user_id"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -284,6 +306,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.boolean "newsletter_subscription", default: false, null: false
     t.bigint "parent_id"
     t.string "account_type", default: "standard", null: false
+    t.boolean "password_set", default: true, null: false
     t.index ["email"], name: "index_users_on_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["newsletter_subscription"], name: "index_users_on_newsletter_subscription"
     t.index ["parent_id"], name: "index_users_on_parent_id"
@@ -295,8 +318,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
   add_foreign_key "gift_ideas", "users", column: "created_by_id"
   add_foreign_key "gift_recipients", "gift_ideas"
   add_foreign_key "gift_recipients", "users"
+  add_foreign_key "identities", "users", on_delete: :cascade
   add_foreign_key "invitations", "groups"
   add_foreign_key "invitations", "users", column: "created_by_id"
+  add_foreign_key "magic_link_tokens", "users", on_delete: :cascade
   add_foreign_key "memberships", "groups"
   add_foreign_key "memberships", "users"
   add_foreign_key "occasion_participants", "occasions"

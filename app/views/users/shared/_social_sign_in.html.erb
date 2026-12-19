@@ -1,0 +1,17 @@
+<%# "Continuer avec Apple / Google" then the e-mail separator. Full page POST (no Turbo): OmniAuth redirects to the provider. %>
+<div class="flex flex-col gap-2.5">
+  <%= button_to t("users.social.continue_with_apple"), omniauth_authorize_path(:user, :apple), method: :post,
+                data: { turbo: false },
+                class: class_names(Ruban::ButtonComponent::BASE,
+                                   "h-[52px] w-full rounded-full bg-encre text-base text-papier hover:bg-encre-douce") %>
+  <%= button_to t("users.social.continue_with_google"), omniauth_authorize_path(:user, :google_oauth2), method: :post,
+                data: { turbo: false },
+                class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:secondary],
+                                   "h-[52px] w-full") %>
+</div>
+
+<div class="flex items-center gap-3 text-[13px] text-encre-pale">
+  <span class="h-px flex-1 bg-trait" aria-hidden="true"></span>
+  <%= t("users.social.or_by_email") %>
+  <span class="h-px flex-1 bg-trait" aria-hidden="true"></span>
+</div>

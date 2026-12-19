@@ -20,6 +20,11 @@ module Gifters
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w(assets tasks))
 
+    # In front of the OmniAuth strategies that Devise appends (see lib/omniauth_gate.rb).
+    require_relative '../lib/new_ui'
+    require_relative '../lib/omniauth_gate'
+    config.middleware.use OmniauthGate
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

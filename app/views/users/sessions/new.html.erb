@@ -8,6 +8,8 @@
   </p>
 </header>
 
+<%= render "users/shared/social_sign_in" %>
+
 <%= form_with url: user_session_path, scope: resource_name, class: "flex flex-col gap-[18px]" do %>
   <%= render "users/shared/field", scope: resource_name, attribute: :email, type: :email, value: resource.email,
                                    label: t(".email"),
@@ -21,3 +23,6 @@
                                               autofocus: resource.email.present? } %>
   <%= render Ruban::ButtonComponent.new(type: :submit, class: "w-full") do %><%= t(".submit") %><% end %>
 <% end %>
+
+<%= link_to t(".magic_link"), new_magic_link_path,
+            class: "self-center p-2 text-[15px] font-semibold text-ruban hover:text-ruban-fonce" %>
