@@ -4,10 +4,12 @@ module Ruban
   # Field "Écrire au groupe…" and "Envoyer" of a gift discussion (GIF-11). Replaced by the
   # server after each message: emptied when sent, with the error otherwise.
   class CommentFormComponent < ApplicationComponent
-    def initialize(gift_idea:, comment: nil)
+    # error: a message about the form itself (too many messages), else the errors of comment.
+    def initialize(gift_idea:, comment: nil, error: nil)
       super()
       @gift_idea = gift_idea
       @comment = comment
+      @error = error
     end
 
     def self.dom_id_for(gift_idea)
@@ -32,7 +34,7 @@ module Ruban
     end
 
     def field
-      render(InputComponent.new(name: 'comment[body]', id: field_id, value: (@comment&.body if error_message),
+      render(InputComponent.new(name: 'comment[body]', id: field_id, value: kept_body,
                                 placeholder: t('ruban.discussion.placeholder'), required: true,
                                 maxlength: Comment::MAX_LENGTH, autocomplete: 'off',
                                 'aria-invalid': (true if error_message),
@@ -48,8 +50,13 @@ module Ruban
       tag.p(error_message, id: "#{field_id}_error", class: 'px-4 text-[13px] text-ruban-encre') if error_message
     end
 
+    # The text is kept when the message was refused, never after it was sent.
+    def kept_body
+      @comment.body if @comment && error_message
+    end
+
     def error_message
-      @comment.errors.full_messages_for(:body).first if @comment
+      @error || (@comment.errors.full_messages_for(:body).first if @comment)
     end
   end
 end

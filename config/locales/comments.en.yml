@@ -1,4 +1,9 @@
 en:
+  activerecord:
+    attributes:
+      comment:
+        body: "Message"
   comments:
     index:
       title: "Discussion · %{gift}"
+    too_many: "Too many messages in a row. Try again in a minute."

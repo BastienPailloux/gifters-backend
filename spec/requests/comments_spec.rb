@@ -89,7 +89,20 @@ RSpec.describe 'Discussion on a gift', type: :request do
       }.not_to change(Comment, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include('aria-invalid')
+      expect(response.body).to include('aria-invalid', 'Message doit être rempli(e)')
+    end
+
+    it 'refuses too many messages in a row from the same person, and says so' do
+      # The test cache (null_store) counts nothing: pretend the limit is passed.
+      allow(CommentsController.cache_store).to receive(:increment).and_return(1000)
+      sign_in bob, scope: :user
+
+      expect {
+        post gift_idea_comments_path(wish), params: { comment: { body: 'Spam' } }, headers: turbo_stream
+      }.not_to change(Comment, :count)
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.body).to include(Ruban::CommentFormComponent.dom_id_for(wish), 'Trop de messages')
     end
 
     it 'answers 404 to the parents of a managed recipient, and writes nothing' do

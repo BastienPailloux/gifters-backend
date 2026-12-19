@@ -8,6 +8,8 @@
 class CommentsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_gift_idea
+  # Per person, not per IP (a family often shares one): each message is broadcast to everyone.
+  rate_limit to: 20, within: 1.minute, only: :create, by: -> { current_user.id }, with: -> { too_many_messages }
 
   def index; end
 
@@ -50,8 +52,16 @@ class CommentsController < ApplicationController
     comment
   end
 
-  def replace_form(comment = nil)
+  def replace_form(comment = nil, error: nil)
     turbo_stream.replace(Ruban::CommentFormComponent.dom_id_for(@gift_idea),
-                         Ruban::CommentFormComponent.new(gift_idea: @gift_idea, comment: comment))
+                         Ruban::CommentFormComponent.new(gift_idea: @gift_idea, comment: comment, error: error))
+  end
+
+  def too_many_messages
+    error = t('comments.too_many')
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: replace_form(error: error), status: :too_many_requests }
+      format.html { redirect_to gift_idea_comments_path(@gift_idea), alert: error }
+    end
   end
 end

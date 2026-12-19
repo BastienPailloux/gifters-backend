@@ -1,4 +1,9 @@
 fr:
+  activerecord:
+    attributes:
+      comment:
+        body: "Message"
   comments:
     index:
       title: "Discussion · %{gift}"
+    too_many: "Trop de messages d’affilée. Réessaie dans une minute."
