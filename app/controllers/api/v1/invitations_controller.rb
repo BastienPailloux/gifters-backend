@@ -47,7 +47,8 @@ module Api
       # POST /api/v1/groups/:group_id/invitations/send_email
       def send_email
         # Chercher d'abord une invitation existante pour ce groupe
-        @invitation = @group.invitations.find_or_initialize_by(role: invitation_params[:role] || 'member')
+        # Une invitation encore valable (GIF-13), sinon une nouvelle
+        @invitation = @group.invitations.active.find_or_initialize_by(role: invitation_params[:role] || 'member')
 
         # Si l'invitation est nouvelle, définir le créateur
         if @invitation.new_record?

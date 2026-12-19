@@ -41,6 +41,24 @@ class Group < ApplicationRecord
     invitations.create(created_by: created_by, role: role)
   end
 
+  # Short link of the circle (GIF-13): the most recent active member invitation.
+  def invitation_link
+    invitations.active.where(role: 'member').order(created_at: :desc, id: :desc).first
+  end
+
+  # New link, valid 7 days: the previous ones stop working (a link shared too widely).
+  def regenerate_invitation_link!(by:)
+    transaction do
+      revoke_invitation_links!
+      invitations.create!(created_by: by, role: 'member')
+    end
+  end
+
+  def revoke_invitation_links!
+    # One timestamp for the batch, no callbacks on Invitation.
+    invitations.active.where(role: 'member').update_all(revoked_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   private
 
   # Crée automatiquement une invitation initiale pour le groupe
