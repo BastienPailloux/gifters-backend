@@ -77,6 +77,19 @@
     </div>
   </section>
 
+  <section class="space-y-4" aria-labelledby="sg-group-gift">
+    <h2 id="sg-group-gift" class="font-display text-2xl font-extrabold">Cadeau à plusieurs</h2>
+    <div class="max-w-md">
+      <%= render Ruban::GroupGiftComponent.new(organizer: "Claire", goal: 120, my_share: 30,
+                                               contributions: [{ name: "Claire", amount: 50 }, { name: "Marc", amount: 30 }, { name: "Bastien", amount: 10 }]) do |pot| %>
+        <% pot.with_actions do %>
+          <%= render Ruban::ButtonComponent.new(class: "flex-1").with_content("Participer") %>
+          <%= render Ruban::ButtonComponent.new(variant: :secondary, class: "flex-1").with_content("Compléter les 30 €") %>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
   <section class="space-y-4" aria-labelledby="sg-avatars">
     <h2 id="sg-avatars" class="font-display text-2xl font-extrabold">Avatars</h2>
     <div class="flex flex-wrap items-center gap-6">
