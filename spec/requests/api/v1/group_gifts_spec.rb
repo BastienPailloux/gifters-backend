@@ -105,6 +105,17 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
       end
     end
 
+    describe 'PUT /api/v1/gift_ideas/:id' do
+      it 'refuses that the parent of the managed recipient changes the recipients (would reveal the pot)' do
+        put "/api/v1/gift_ideas/#{wish.id}", params: { gift_idea: { recipient_ids: [bob.id] } },
+                                             headers: auth_headers(alice)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(wish.reload.recipient_ids).to eq [lea.id]
+        expect(json['giftIdea']).to be_nil
+      end
+    end
+
     describe 'PUT /api/v1/gift_ideas/:id/contribution' do
       it 'adds the share of the current user' do
         put "/api/v1/gift_ideas/#{wish.id}/contribution", params: { amount: 20 }, headers: auth_headers(bob)

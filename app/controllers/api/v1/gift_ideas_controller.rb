@@ -242,7 +242,9 @@ module Api
       end
 
       def recipients_change_forbidden?
-        return false unless @gift_idea.hidden_status_for?(current_user)
+        # Idem pour qui ne voit pas le pot d'un cadeau à plusieurs (parents d'un destinataire géré)
+        hidden_pot = @gift_idea.group_gift? && @gift_idea.group_gift_hidden_for?(current_user)
+        return false unless @gift_idea.hidden_status_for?(current_user) || hidden_pot
         return false unless params[:gift_idea].respond_to?(:key?) && params[:gift_idea].key?(:recipient_ids)
 
         requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i).uniq.sort
