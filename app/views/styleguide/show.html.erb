@@ -90,6 +90,16 @@
     </div>
   </section>
 
+  <section class="space-y-4" aria-labelledby="sg-secret-santa">
+    <h2 id="sg-secret-santa" class="font-display text-2xl font-extrabold">Tirage au sort</h2>
+    <div class="grid max-w-3xl gap-4 sm:grid-cols-2">
+      <%= render Ruban::SecretSantaComponent.new(drawn: true, budget: 40,
+                                                 targets: [{ giver: nil, receiver: "Marc", url: "#" },
+                                                           { giver: "Léa", receiver: "Claire", url: "#" }]) %>
+      <%= render Ruban::SecretSantaComponent.new(drawn: true, budget: 40, targets: []) %>
+    </div>
+  </section>
+
   <section class="space-y-4" aria-labelledby="sg-avatars">
     <h2 id="sg-avatars" class="font-display text-2xl font-extrabold">Avatars</h2>
     <div class="flex flex-wrap items-center gap-6">

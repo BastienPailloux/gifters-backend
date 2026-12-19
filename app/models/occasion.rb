@@ -2,6 +2,8 @@
 
 class Occasion < ApplicationRecord
   extend Occasion::Birthdays
+  include Occasion::Draw
+  include Occasion::DrawSettings
 
   KINDS = %w[christmas birthday wedding other].freeze
   CELEBRATED_KINDS = %w[birthday wedding].freeze

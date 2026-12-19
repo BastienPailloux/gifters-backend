@@ -97,7 +97,8 @@ stateless JWT and never reads the session.
   field) → `StatusPill`, `SecretBand`, `AvatarStack`, `Countdown`,
   `SegmentedControl`, `ProductLinkField`, `GiftCard` (status via the
   `with_status` slot), `GroupGift` (pot of a shared gift), `Discussion`
-  (live messages of a gift, with `Comment` and `CommentForm`).
+  (live messages of a gift, with `Comment` and `CommentForm`), `SecretSanta`
+  (Secret Santa draw of an occasion: "Tu offres à Marc · budget 40 €").
 - **Styleguide**: http://localhost:3000/styleguide (development and test only).
 
 ### Languages (FR / EN)
