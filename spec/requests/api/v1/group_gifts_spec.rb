@@ -41,6 +41,12 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
       expect(json.dig('giftIdea', 'group_gift', 'goal')).to eq '120.0'
     end
 
+    it 'answers 422 to a goal or amount that is not a single value' do
+      post "/api/v1/gift_ideas/#{wish.id}/group_gift", params: { goal: [1] }, headers: auth_headers(claire)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(wish.reload.status).to eq 'available'
+    end
+
     it 'refuses an initial share above the goal' do
       post "/api/v1/gift_ideas/#{wish.id}/group_gift", params: { amount: 150 }, headers: auth_headers(claire)
 
@@ -116,6 +122,22 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
       end
     end
 
+    describe 'PUT /api/v1/gift_ideas/:id (recipients)' do
+      it 'refuses to make the organizer or a participant a recipient of the group gift' do
+        [claire, marc].each do |user|
+          put "/api/v1/gift_ideas/#{wish.id}", params: { gift_idea: { recipient_ids: [lea.id, user.id] } },
+                                               headers: auth_headers(bob.tap { make_creator(bob) })
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(wish.reload.recipient_ids).to eq [lea.id]
+        end
+      end
+
+      def make_creator(user)
+        wish.update_columns(created_by_id: user.id) # rubocop:disable Rails/SkipsModelValidations
+      end
+    end
+
     describe 'PUT /api/v1/gift_ideas/:id/contribution' do
       it 'adds the share of the current user' do
         put "/api/v1/gift_ideas/#{wish.id}/contribution", params: { amount: 20 }, headers: auth_headers(bob)
@@ -135,6 +157,14 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(json['remaining']).to eq '30.0'
         expect(wish.share_of(bob)).to eq 0
+      end
+
+      it 'answers 422, not 500, to an amount that is not a single value' do
+        put "/api/v1/gift_ideas/#{wish.id}/contribution", params: { amount: { a: 1 } }, headers: auth_headers(bob)
+        expect(response).to have_http_status(:unprocessable_content)
+
+        put "/api/v1/gift_ideas/#{wish.id}/contribution", params: { amount: [1, 2] }, headers: auth_headers(bob)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'refuses a zero amount' do
@@ -185,6 +215,11 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(wish.reload).to have_attributes(organizer: marc, goal_amount: 150)
+      end
+
+      it 'answers 422 to a goal that is not a single value' do
+        patch "/api/v1/gift_ideas/#{wish.id}/group_gift", params: { goal: { a: 1 } }, headers: auth_headers(claire)
+        expect(response).to have_http_status(:unprocessable_content)
       end
 
       it 'refuses an organizer who cannot take part' do

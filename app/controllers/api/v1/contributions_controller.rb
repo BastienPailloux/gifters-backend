@@ -7,7 +7,7 @@ module Api
       # PUT /api/v1/gift_ideas/:gift_idea_id/contribution { amount }
       def update
         authorize @gift_idea, :contribute?
-        @gift_idea.contribute!(current_user, params.require(:amount))
+        @gift_idea.contribute!(current_user, amount_param(:amount, required: true))
         render_gift_idea
       end
 

@@ -200,6 +200,22 @@ RSpec.describe GiftIdea, 'cadeau à plusieurs' do
       end
     end
 
+    describe 'acting as organizer (by:)' do
+      it 'refuses an organizer who handed over meanwhile (checked under lock)' do
+        stale = GiftIdea.find(wish.id)
+        wish.change_organizer!(marc)
+
+        expect { stale.update_goal!(150, by: claire) }.to raise_error(GiftIdea::GroupGiftError)
+        expect { stale.change_organizer!(bob, by: claire) }.to raise_error(GiftIdea::GroupGiftError)
+        expect(wish.reload).to have_attributes(goal_amount: 120, organizer: marc)
+      end
+
+      it 'lets the current organizer act' do
+        wish.update_goal!(150, by: claire)
+        expect(wish.reload.goal_amount).to eq 150
+      end
+    end
+
     describe '#update_goal!' do
       it 'changes the goal' do
         wish.update_goal!(150)

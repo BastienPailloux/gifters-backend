@@ -17,6 +17,13 @@ module Api
         render json: { errors: ['Goal exceeded'], remaining: error.remaining.to_s }, status: :unprocessable_content
       end
 
+      # Montant ou objectif qui n'est pas une valeur simple (hash, tableau)
+      class InvalidParameter < StandardError; end
+
+      rescue_from InvalidParameter do |error|
+        render json: { errors: [error.message] }, status: :unprocessable_content
+      end
+
       rescue_from ActiveRecord::RecordInvalid do |error|
         render json: { errors: error.record.errors.full_messages }, status: :unprocessable_content
       end
@@ -26,6 +33,16 @@ module Api
       def set_gift_idea
         @gift_idea = GiftIdea.find(params.expect(:gift_idea_id))
         not_found unless @gift_idea.group_gift_member?(current_user)
+      end
+
+      # Valeur simple (chaîne ou nombre) d'un paramètre de montant ; nil si absent.
+      def amount_param(key, required: false)
+        value = params[key]
+        raise ActionController::ParameterMissing, key if required && value.blank?
+        return nil if value.blank?
+        raise InvalidParameter, "#{key} must be a number" unless value.is_a?(String) || value.is_a?(Numeric)
+
+        value
       end
 
       def render_gift_idea(status: :ok)

@@ -50,16 +50,20 @@ class GiftIdea
       with_pot_locked { contributions.where(user: user).delete_all }
     end
 
-    def change_organizer!(new_organizer)
+    # by: la personne qui agit en organisatrice, revérifiée sous verrou (l'organisation a pu
+    # changer de main entre la policy et l'action).
+    def change_organizer!(new_organizer, by: nil)
       with_pot_locked do
+        ensure_organizer!(by)
         ensure_member!(new_organizer)
         update_columns(buyer_id: new_organizer.id) # rubocop:disable Rails/SkipsModelValidations -- cf. Reservation#persist_transition
         self.buyer = new_organizer
       end
     end
 
-    def update_goal!(goal)
+    def update_goal!(goal, by: nil)
       with_pot_locked do
+        ensure_organizer!(by)
         goal = goal.to_d
         raise GroupGiftError, 'a positive goal is required' unless goal.positive?
         raise GoalExceeded, goal - collected_amount if goal < collected_amount
@@ -100,6 +104,10 @@ class GiftIdea
 
     def startable_by?(organizer)
       status == 'available' || (status == 'reserved' && buyer_id == organizer.id)
+    end
+
+    def ensure_organizer!(user)
+      raise GroupGiftError, 'only the organizer can do this' if user && buyer_id != user.id
     end
 
     def ensure_member!(user)

@@ -21,7 +21,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["gift_idea_id", "user_id"], name: "index_contributions_on_gift_idea_id_and_user_id", unique: true
-    t.index ["gift_idea_id"], name: "index_contributions_on_gift_idea_id"
     t.index ["user_id"], name: "index_contributions_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "contributions_amount_positive"
   end

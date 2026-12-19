@@ -131,6 +131,12 @@ module Api
                         status: :unprocessable_entity
         end
 
+        # L'organisateur ou un participant ne peut pas devenir destinataire du cadeau à plusieurs
+        if group_gift_member_as_recipient?
+          return render json: { errors: ["A group gift participant can't become a recipient"] },
+                        status: :unprocessable_entity
+        end
+
         if @gift_idea.update(gift_idea_params)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
@@ -249,6 +255,15 @@ module Api
 
         requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i).uniq.sort
         requested != @gift_idea.recipient_ids.sort
+      end
+
+      def group_gift_member_as_recipient?
+        return false unless @gift_idea.status == 'shared'
+        return false unless params[:gift_idea].respond_to?(:key?) && params[:gift_idea].key?(:recipient_ids)
+
+        requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i)
+        members = [@gift_idea.buyer_id, *@gift_idea.contributions.pluck(:user_id)]
+        requested.intersect?(members)
       end
 
       def hidden_group_gift_ids
