@@ -290,4 +290,66 @@ RSpec.describe GiftIdea, type: :model do
       end
     end
   end
+
+  describe 'wish fields' do
+    it 'accepts a nil or known desire_level and rejects others' do
+      subject.desire_level = nil
+      expect(subject).to be_valid
+      subject.desire_level = 'really_want'
+      expect(subject).to be_valid
+      subject.desire_level = 'huge'
+      expect(subject).not_to be_valid
+    end
+
+    it 'validates kind with default object' do
+      expect(GiftIdea.new.kind).to eq('object')
+      subject.kind = 'experience'
+      expect(subject).to be_valid
+      subject.kind = 'service'
+      expect(subject).not_to be_valid
+    end
+
+    it 'is valid without link nor price' do
+      subject.link = nil
+      subject.price = nil
+      expect(subject).to be_valid
+    end
+
+    describe '.merchant_from' do
+      it 'extracts the host without www' do
+        expect(GiftIdea.merchant_from('https://www.fnac.com/a123')).to eq('fnac.com')
+        expect(GiftIdea.merchant_from('https://WWW.Fnac.COM/a')).to eq('fnac.com')
+      end
+
+      it 'returns nil for invalid or blank links' do
+        expect(GiftIdea.merchant_from('pas une url')).to be_nil
+        expect(GiftIdea.merchant_from(nil)).to be_nil
+      end
+    end
+
+    describe 'merchant derivation' do
+      it 'derives the merchant from the link and follows link changes' do
+        subject.link = 'https://www.fnac.com/x'
+        subject.save!
+        expect(subject.merchant).to eq('fnac.com')
+        subject.update!(link: 'https://decathlon.fr/y')
+        expect(subject.merchant).to eq('decathlon.fr')
+      end
+
+      it 'keeps a manual merchant without link' do
+        subject.link = nil
+        subject.merchant = 'Le marché de Noël'
+        subject.save!
+        expect(subject.merchant).to eq('Le marché de Noël')
+      end
+
+      it 'keeps a manual merchant when the link changes' do
+        subject.link = 'https://www.fnac.com/x'
+        subject.save!
+        subject.update!(merchant: 'Boutique du coin')
+        subject.update!(link: 'https://decathlon.fr/y')
+        expect(subject.merchant).to eq('Boutique du coin')
+      end
+    end
+  end
 end

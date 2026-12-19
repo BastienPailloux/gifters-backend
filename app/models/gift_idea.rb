@@ -9,18 +9,33 @@ class GiftIdea < ApplicationRecord
 
   # Constants
   STATUSES = %w[available reserved shared bought].freeze
+  DESIRE_LEVELS = %w[meh want really_want].freeze
+  KINDS = %w[object experience].freeze
 
   # Validations
   validates :title, presence: true
   validates :link, format: { with: URI::regexp, message: "n'est pas une URL valide" }, allow_blank: true
   validates :price, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :status, presence: true, inclusion: { in: STATUSES }
+  validates :desire_level, inclusion: { in: DESIRE_LEVELS }, allow_nil: true
+  validates :kind, presence: true, inclusion: { in: KINDS }
   validate :creator_and_recipients_have_common_group
   validate :at_least_one_recipient
   validate :occasion_in_creator_groups
 
   # Callbacks
   before_validation :set_default_status
+  before_validation :derive_merchant
+
+  # Nom du marchand déduit d'un lien : hôte en minuscules sans « www. » initial.
+  def self.merchant_from(link)
+    return nil if link.blank?
+
+    host = URI.parse(link.to_s.strip).host
+    host.presence&.downcase&.delete_prefix('www.')
+  rescue URI::InvalidURIError
+    nil
+  end
 
   # Scopes
   scope :available, -> { where(status: 'available') }
@@ -192,6 +207,14 @@ class GiftIdea < ApplicationRecord
     return if Membership.exists?(group_id: occasion.group_id, user_id: member_ids)
 
     errors.add(:occasion, :not_in_common_group)
+  end
+
+  # Le marchand suit le lien, sauf s'il a été saisi à la main (différent de celui de l'ancien lien).
+  def derive_merchant
+    return unless link_changed?
+    return unless merchant.blank? || merchant == self.class.merchant_from(link_was)
+
+    self.merchant = self.class.merchant_from(link)
   end
 
   def set_default_status
