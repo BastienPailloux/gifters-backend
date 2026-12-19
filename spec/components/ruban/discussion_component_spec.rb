@@ -42,6 +42,7 @@ RSpec.describe Ruban::DiscussionComponent, type: :component, locale: :fr do
     source = page.find('turbo-cable-stream-source', visible: :all)
     expect(source[:channel]).to eq('DiscussionChannel')
     expect(source['data-gift-idea-id']).to eq(idea.id.to_s)
+    expect(source['signed-stream-name']).to be_nil # nothing Turbo::StreamsChannel would accept
   end
 
   it 'tells the page who the viewer is, to show their own delete buttons' do

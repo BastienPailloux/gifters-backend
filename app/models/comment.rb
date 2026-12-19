@@ -38,7 +38,7 @@ class Comment < ApplicationRecord
   end
 
   def stream
-    [gift_idea, :comments]
+    DiscussionChannel.stream_name(gift_idea_id)
   end
 
   def broadcast_created

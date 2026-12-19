@@ -59,7 +59,7 @@ RSpec.describe Comment do
   end
 
   describe 'live updates' do
-    let(:stream) { "#{idea.to_gid_param}:comments" } # Turbo stream name of [idea, :comments]
+    let(:stream) { DiscussionChannel.stream_name(idea.id) }
 
     it 'appends the message and updates the counter for everyone who listens' do
       expect { described_class.create!(gift_idea: idea, user: bob, body: 'Ok pour moi') }

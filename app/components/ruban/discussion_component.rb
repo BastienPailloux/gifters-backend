@@ -42,9 +42,9 @@ module Ruban
       @comments ||= @gift_idea.comments.includes(:user).to_a
     end
 
+    # Like turbo_stream_from, without a signed stream name: DiscussionChannel authorizes.
     def stream
-      helpers.turbo_stream_from(@gift_idea, :comments, channel: DiscussionChannel,
-                                                       data: { gift_idea_id: @gift_idea.id })
+      tag.turbo_cable_stream_source(channel: DiscussionChannel.name, data: { gift_idea_id: @gift_idea.id })
     end
 
     def title

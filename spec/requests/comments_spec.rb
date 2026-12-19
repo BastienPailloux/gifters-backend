@@ -1,0 +1,145 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+# Discussion sur un cadeau (GIF-11) : 404 pour qui ne doit pas la voir, sans révéler qu'elle existe.
+RSpec.describe 'Discussion on a gift', type: :request do
+  include Devise::Test::IntegrationHelpers
+
+  let(:circle) { create(:group) }
+  let(:alice) { create(:user, name: 'Alice') }
+  let(:lea) { create(:managed_user, name: 'Léa', parent: alice) }
+  let(:bob) { create(:user, name: 'Bob') }
+  let(:claire) { create(:user, name: 'Claire') }
+  let(:outsider) { create(:user) }
+  let(:wish) do
+    idea = build(:gift_idea, created_by: alice, recipients: [lea], title: 'Draisienne')
+    idea.save!(validate: false)
+    idea
+  end
+  let(:turbo_stream) { { 'Accept' => 'text/vnd.turbo-stream.html, text/html' } }
+
+  before do
+    allow(NewUi).to receive(:enabled?).and_return(true)
+    [alice, lea, bob, claire].each { |user| create(:membership, user: user, group: circle) }
+  end
+
+  it 'requires a session' do
+    get gift_idea_comments_path(wish)
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
+  describe 'GET /cadeaux/:id/discussion' do
+    it 'shows the gift and its discussion to a member of the circle' do
+      wish.comments.create!(user: claire, body: 'Je la commande vendredi.')
+      sign_in bob, scope: :user
+
+      get gift_idea_comments_path(wish)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Draisienne', 'Discussion', 'Je la commande vendredi.')
+    end
+
+    it 'answers 404 to the recipient\'s parent, to someone outside the circle and for an unknown gift' do
+      { alice => wish.id, outsider => wish.id, bob => 0 }.each do |user, id|
+        sign_in user, scope: :user
+        get gift_idea_comments_path(id)
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it 'answers 404 to the recipient of a wish' do
+      sign_in bob, scope: :user
+      own_wish = build(:gift_idea, created_by: bob, recipients: [bob]).tap { |idea| idea.save!(validate: false) }
+
+      get gift_idea_comments_path(own_wish)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'POST /cadeaux/:id/discussion' do
+    it 'adds the message and gives back an empty field' do
+      sign_in bob, scope: :user
+
+      expect do
+        post gift_idea_comments_path(wish), params: { comment: { body: 'Ok pour moi' } }, headers: turbo_stream
+      end.to change(wish.comments, :count).by(1)
+
+      expect(wish.comments.last).to have_attributes(user: bob, body: 'Ok pour moi')
+      expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+      expect(response.body).to include('action="replace"', Ruban::CommentFormComponent.dom_id_for(wish))
+      expect(response.body).not_to include('value="Ok pour moi"')
+    end
+
+    it 'redirects back to the discussion without Turbo' do
+      sign_in bob, scope: :user
+
+      post gift_idea_comments_path(wish), params: { comment: { body: 'Ok' } }
+
+      expect(response).to redirect_to(gift_idea_comments_path(wish))
+    end
+
+    it 'keeps the text and says why when the message is empty' do
+      sign_in bob, scope: :user
+
+      expect do
+        post gift_idea_comments_path(wish), params: { comment: { body: '  ' } }, headers: turbo_stream
+      end.not_to change(Comment, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('aria-invalid')
+    end
+
+    it 'answers 404 to the parents of a managed recipient, and writes nothing' do
+      sign_in alice, scope: :user
+
+      expect do
+        post gift_idea_comments_path(wish), params: { comment: { body: 'Coucou' } }, headers: turbo_stream
+      end.not_to change(Comment, :count)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'DELETE /cadeaux/:id/discussion/:comment_id' do
+    let!(:comment) { wish.comments.create!(user: bob, body: 'Oups') }
+
+    it 'deletes a message of its author' do
+      sign_in bob, scope: :user
+
+      expect { delete gift_idea_comment_path(wish, comment), headers: turbo_stream }
+        .to change(Comment, :count).by(-1)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'answers 404 to another member, and to the recipient\'s parent' do
+      [claire, alice].each do |user|
+        sign_in user, scope: :user
+        delete gift_idea_comment_path(wish, comment), headers: turbo_stream
+        expect(response).to have_http_status(:not_found)
+      end
+      expect(comment.reload).to be_persisted
+    end
+
+    it 'answers 404 for a message of another gift' do
+      other = build(:gift_idea, created_by: bob, recipients: [claire]).tap { |idea| idea.save!(validate: false) }
+      sign_in bob, scope: :user
+
+      delete gift_idea_comment_path(other, comment), headers: turbo_stream
+
+      expect(response).to have_http_status(:not_found)
+      expect(comment.reload).to be_persisted
+    end
+  end
+
+  it 'is not routed while NEW_UI is off' do
+    allow(NewUi).to receive(:enabled?).and_return(false)
+    sign_in bob, scope: :user
+
+    get "/cadeaux/#{wish.id}/discussion"
+
+    expect(response).to have_http_status(:not_found)
+  end
+end
