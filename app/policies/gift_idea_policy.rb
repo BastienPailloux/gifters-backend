@@ -55,23 +55,15 @@ class GiftIdeaPolicy < ApplicationPolicy
   def update?
     # Le créateur ou un de ses enfants peut modifier
     return true if owned_by_user_or_children?(record)
-    
-    # L'acheteur ou le parent de l'acheteur peut aussi modifier
-    return true if record.buyer_id == user.id
-    return true if child_of_user?(record.buyer_id)
-    
-    false
+
+    buyer_or_buyer_parent_on_secret_idea?
   end
 
   def destroy?
     # Le créateur ou un de ses enfants peut supprimer
     return true if owned_by_user_or_children?(record)
-    
-    # L'acheteur ou le parent de l'acheteur peut aussi supprimer
-    return true if record.buyer_id == user.id
-    return true if child_of_user?(record.buyer_id)
-    
-    false
+
+    buyer_or_buyer_parent_on_secret_idea?
   end
 
   def reserve?
@@ -154,6 +146,14 @@ class GiftIdeaPolicy < ApplicationPolicy
   end
 
   private
+
+  # L'acheteur (ou son parent) peut modifier / supprimer une idée secrète, jamais un souhait :
+  # sur un souhait, cela révélerait qu'il est réservé.
+  def buyer_or_buyer_parent_on_secret_idea?
+    return false if record.buyer_id.blank? || record.wish?
+
+    record.buyer_id == user.id || child_of_user?(record.buyer_id)
+  end
 
   # Vérifie si l'un des destinataires du cadeau est un enfant de l'utilisateur courant
   def child_is_recipient?

@@ -352,6 +352,33 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
         expect(policy_for(alice, other).mark_bought?).to be(false)
       end
     end
+
+    describe '#update? / #destroy? for the buyer' do
+      it "denies the buyer on a wish they reserved (it would reveal it is held)" do
+        idea = idea_for(alice, alice, status: 'reserved', buyer: carla)
+        expect([policy_for(carla, idea).update?, policy_for(carla, idea).destroy?]).to eq([false, false])
+      end
+
+      it "denies the buyer's parent on a wish reserved by their managed child" do
+        idea = idea_for(bob, bob, status: 'reserved', buyer: lea)
+        expect([policy_for(alice, idea).update?, policy_for(alice, idea).destroy?]).to eq([false, false])
+      end
+
+      it 'still allows the buyer on a secret idea they reserved' do
+        idea = idea_for(bob, alice, status: 'reserved', buyer: carla)
+        expect([policy_for(carla, idea).update?, policy_for(carla, idea).destroy?]).to eq([true, true])
+      end
+
+      it "still allows the buyer's parent on a secret idea reserved by their managed child" do
+        idea = idea_for(carla, bob, status: 'reserved', buyer: lea)
+        expect([policy_for(alice, idea).update?, policy_for(alice, idea).destroy?]).to eq([true, true])
+      end
+
+      it 'still allows the creator of the wish' do
+        idea = idea_for(alice, alice, status: 'reserved', buyer: carla)
+        expect([policy_for(alice, idea).update?, policy_for(alice, idea).destroy?]).to eq([true, true])
+      end
+    end
   end
 
   describe '.can_create_for_recipient?' do
@@ -492,6 +519,15 @@ RSpec.describe GiftIdeaPolicy, 'visibilité souhaits / idées secrètes', type: 
 
       it "hides Bob's secret idea for Alice and Léa from Alice (she is a recipient)" do
         expect_policy_visible(alice, idea_for(bob, [alice, lea], status: status, buyer: buyer), false)
+      end
+
+      it "shows Alice's wish to another member (Bob) unless bought" do
+        expect_policy_visible(bob, idea_for(alice, alice, status: status, buyer: buyer), status != 'bought')
+      end
+
+      it "shows Alice's wish to its reserver (Carla) in every status" do
+        reserver_idea = idea_for(alice, alice, status: status, buyer: carla)
+        expect_policy_visible(carla, reserver_idea, true)
       end
 
       it 'keeps an idea created by Léa for Alice visible to Alice (existing rule)' do
