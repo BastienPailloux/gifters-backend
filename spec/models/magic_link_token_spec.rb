@@ -61,6 +61,25 @@ RSpec.describe MagicLinkToken, type: :model do
       expect(user.password?).to be(false)
     end
 
+    it 'unlinks the providers attached to the unconfirmed account (maybe by its squatter)' do
+      squatted = create(:user, :unconfirmed, password: 'attacker-pass')
+      create(:identity, user: squatted, provider: 'google_oauth2', uid: 'attacker-google')
+      raw = described_class.issue_for(squatted)
+
+      described_class.consume(raw)
+
+      expect(squatted.identities.reload).to be_empty
+    end
+
+    it 'keeps the providers of an account already confirmed' do
+      create(:identity, user: user)
+      raw = described_class.issue_for(user)
+
+      described_class.consume(raw)
+
+      expect(user.identities.reload.count).to eq(1)
+    end
+
     it 'keeps the password of an account already confirmed' do
       raw = described_class.issue_for(user)
 

@@ -37,7 +37,8 @@ module SignInMethods
   # Confirms the address after a magic link was used: it was received there.
   # An unconfirmed account may have been created by someone else with this
   # address (pre-hijacking): its password is discarded, which also ends the
-  # sessions and remember cookies salted with it. True if it was discarded.
+  # sessions and remember cookies salted with it, and the providers linked
+  # to it are unlinked. True if the password was discarded.
   def confirm_by_magic_link!
     @password_discarded = !confirmed? && password?
     return false if confirmed?
@@ -47,7 +48,10 @@ module SignInMethods
       self.password_set = false
     end
     skip_confirmation!
-    save!(validate: false)
+    transaction do
+      save!(validate: false)
+      identities.destroy_all
+    end
     @password_discarded
   end
 
@@ -62,9 +66,14 @@ module SignInMethods
 
   # The reset link was received at this address: it proves it (saved with
   # the new password, nothing is saved if the password is invalid).
+  # Taking back an unconfirmed account also unlinks its providers: whoever
+  # created it may have linked their own Google / Apple account.
   def reset_password(new_password, new_password_confirmation)
-    skip_confirmation! if new_password.present? && !confirmed?
-    super
+    taking_back = new_password.present? && !confirmed?
+    skip_confirmation! if taking_back
+    saved = super
+    identities.destroy_all if saved && taking_back
+    saved
   end
 
   private

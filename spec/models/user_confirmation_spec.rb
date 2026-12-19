@@ -67,6 +67,40 @@ RSpec.describe User, 'e-mail confirmation (Devise :confirmable)', type: :model d
     expect(user.reload).to be_confirmed
   end
 
+  it 'unlinks the providers of an unconfirmed account taken back by a password reset' do
+    user = create(:user, :unconfirmed)
+    create(:identity, user: user, uid: 'attacker-google')
+    token = user.send_reset_password_instructions
+
+    described_class.reset_password_by_token(reset_password_token: token, password: 'new-secret',
+                                            password_confirmation: 'new-secret')
+
+    expect(user.identities.reload).to be_empty
+  end
+
+  it 'keeps the providers when the reset fails' do
+    user = create(:user, :unconfirmed)
+    create(:identity, user: user)
+    token = user.send_reset_password_instructions
+
+    described_class.reset_password_by_token(reset_password_token: token, password: 'new-secret',
+                                            password_confirmation: 'other')
+
+    expect(user.reload).not_to be_confirmed
+    expect(user.identities.count).to eq(1)
+  end
+
+  it 'keeps the providers of a confirmed account on password reset' do
+    user = create(:user)
+    create(:identity, user: user)
+    token = user.send_reset_password_instructions
+
+    described_class.reset_password_by_token(reset_password_token: token, password: 'new-secret',
+                                            password_confirmation: 'new-secret')
+
+    expect(user.identities.reload.count).to eq(1)
+  end
+
   describe 'e-mail change (pre-hijacking through a stale link)' do
     let(:user) { create(:user, :unconfirmed, email: 'attacker@example.com') }
 
