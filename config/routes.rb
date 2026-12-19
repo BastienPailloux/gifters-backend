@@ -98,6 +98,11 @@ Rails.application.routes.draw do
           put 'cancel_purchase'
           get 'eligible_buyers'
         end
+        # Cadeau à plusieurs (GIF-10) : le pot, et la part de l'utilisateur courant
+        resource :group_gift, only: %i[create update], controller: 'group_gifts'
+        resource :contribution, only: %i[update destroy] do
+          post :complete
+        end
       end
 
       resources :invitations, only: [:show, :destroy], param: :token do

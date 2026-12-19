@@ -109,6 +109,8 @@ class GiftIdeaPolicy < ApplicationPolicy
     # - Ou le créateur/parent du créateur
     # - Le cadeau n'est pas déjà acheté
     return false if record.status == 'bought'
+    # Cadeau à plusieurs : l'organisateur, une fois l'objectif atteint
+    return record.organizer_id == user.id && record.funded? if record.status == 'shared'
     return true if record.buyer_id == user.id
 
     # Si un enfant est l'acheteur, le parent peut aussi marquer comme acheté
@@ -128,6 +130,36 @@ class GiftIdeaPolicy < ApplicationPolicy
 
     # Si un enfant est l'acheteur, le parent peut aussi annuler
     child_of_user?(record.buyer_id)
+  end
+
+  # Cadeau à plusieurs (GIF-10) : rien n'est permis au destinataire ni aux parents d'un
+  # destinataire géré (GiftIdea#group_gift_member?).
+  def start_group_gift?
+    return false unless record.group_gift_possible?
+    return false unless record.status == 'available' || (record.status == 'reserved' && record.buyer_id == user.id)
+
+    record.group_gift_member?(user)
+  end
+
+  def show_group_gift?
+    record.group_gift? && record.group_gift_member?(user)
+  end
+
+  def contribute?
+    record.status == 'shared' && record.group_gift_member?(user)
+  end
+
+  def complete?
+    contribute? && record.remaining_amount.positive?
+  end
+
+  def withdraw?
+    record.status == 'shared' && record.share_of(user).positive?
+  end
+
+  # Changer d'organisateur ou d'objectif
+  def manage_group_gift?
+    record.status == 'shared' && record.organizer_id == user.id
   end
 
   # Anciens noms utilisés par l'API et le sérialiseur
