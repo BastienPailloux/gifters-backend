@@ -118,6 +118,27 @@ RSpec.describe 'Api::V1 tirage au sort', type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
+    context 'with malformed parameters, it answers 422 and changes nothing' do
+      before { occasion.configure_secret_santa!(exclusions: [[alice.id, bob.id]]) }
+
+      {
+        'exclusions as nested arrays' => { exclusions: [[1, 2]] },
+        'an exclusion missing a person' => { exclusions: [{ user_id: 1 }] },
+        'exclusions that are not a list' => { exclusions: 'x' },
+        'participant ids that are not a list' => { participant_ids: 5 },
+        'participant ids that are not ids' => { participant_ids: [{ id: 1 }] },
+        'enabled that is not a boolean' => { enabled: 'maybe' }
+      }.each do |label, bad|
+        it "refuses #{label}" do
+          patch path, params: bad, headers: auth_headers(admin), as: :json
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(occasion.secret_santa_exclusions.reload.map(&:pair)).to eq [[alice.id, bob.id].sort]
+          expect(occasion.occasion_participants.reload.size).to eq 4
+        end
+      end
+    end
+
     it 'is refused to a plain member' do
       patch path, params: params, headers: auth_headers(bob), as: :json
       expect(response).to have_http_status(:forbidden)

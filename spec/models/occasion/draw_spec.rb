@@ -193,6 +193,18 @@ RSpec.describe Occasion::Draw do
       expect(occasion.secret_santa_assignments).to be_empty
     end
 
+    it 'cancels the draw when the selection is cleared or the exclusions removed' do
+      members.each { |u| occasion.occasion_participants.create!(user: u) }
+      occasion.configure_secret_santa!(exclusions: [[alice.id, bob.id]])
+      occasion.draw!
+      occasion.configure_secret_santa!(participant_ids: [])
+      expect(occasion.reload).not_to be_drawn
+
+      occasion.draw!
+      occasion.configure_secret_santa!(exclusions: [])
+      expect(occasion.reload).not_to be_drawn
+    end
+
     it 'cancels the draw when the exclusions change' do
       occasion.draw!
       occasion.configure_secret_santa!(exclusions: [[alice.id, bob.id]])
@@ -219,6 +231,37 @@ RSpec.describe Occasion::Draw do
       expect(occasion.reload.budget).to eq 40
     end
 
+    it 'allows only one exclusion per person (otherwise the admin could force the pairs)' do
+      expect { occasion.configure_secret_santa!(exclusions: [[alice.id, bob.id], [alice.id, claire.id]]) }
+        .to raise_error(ActiveRecord::RecordInvalid) { |e| expect(e.record.errors[:secret_santa_exclusions]).to be_present }
+      expect(occasion.secret_santa_exclusions.reload).to be_empty
+    end
+
+    it 'accepts one exclusion each for two couples' do
+      occasion.configure_secret_santa!(exclusions: [[alice.id, bob.id], [claire.id, marc.id]])
+      expect(occasion.secret_santa_exclusions.reload.size).to eq 2
+    end
+
+    context 'once the occasion is past' do
+      before do
+        occasion.draw!
+        travel_to(occasion.date + 1)
+      end
+
+      it 'refuses a change that would cancel the draw (it could not be redone)' do
+        expect { occasion.configure_secret_santa!(participant_ids: [alice.id, bob.id, claire.id]) }
+          .to raise_error(Occasion::Draw::Error) { |e| expect(e.key).to eq :past }
+        expect { occasion.configure_secret_santa!(enabled: false) }.to raise_error(Occasion::Draw::Error)
+        expect(occasion.reload).to be_drawn
+        expect(occasion.participants.count).to eq 4
+      end
+
+      it 'still accepts a change that keeps the draw' do
+        occasion.configure_secret_santa!(budget: 50)
+        expect(occasion.reload).to have_attributes(budget: 50, drawn?: true)
+      end
+    end
+
     it 'refuses an exclusion of someone with themselves' do
       expect { occasion.configure_secret_santa!(exclusions: [[alice.id, alice.id]]) }
         .to raise_error(ActiveRecord::RecordInvalid)
@@ -226,8 +269,16 @@ RSpec.describe Occasion::Draw do
   end
 
   describe 'leaving the circle' do
+    it 'keeps the draw of a past occasion' do
+      occasion.draw!
+      travel_to(occasion.date + 1)
+      Membership.find_by(user: marc, group: circle).destroy!
+
+      expect(occasion.reload).to be_drawn
+    end
+
     it 'removes the exclusions of the member' do
-      occasion.configure_secret_santa!(exclusions: [[alice.id, marc.id], [alice.id, bob.id]])
+      occasion.configure_secret_santa!(exclusions: [[claire.id, marc.id], [alice.id, bob.id]])
       Membership.find_by(user: marc, group: circle).destroy!
 
       expect(occasion.secret_santa_exclusions.reload.map(&:pair)).to eq [[alice.id, bob.id].sort]

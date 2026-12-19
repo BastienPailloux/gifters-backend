@@ -32,12 +32,13 @@ class Occasion
     end
 
     class_methods do
-      # Départ du cercle : les tirages en cours où le membre donnait ou recevait sont annulés, et
-      # ses exclusions disparaissent.
+      # Départ du cercle : les tirages à venir où le membre donnait ou recevait sont annulés (ceux
+      # d'une occasion passée restent, ils ne pourraient pas être refaits), et ses exclusions
+      # disparaissent.
       def cancel_draws_involving!(user, group_id)
         occasion_ids = where(group_id: group_id).select(:id)
-        where(id: SecretSantaAssignment.involving(user).where(occasion_id: occasion_ids).select(:occasion_id))
-          .find_each(&:cancel_draw!)
+        drawn_with_user = SecretSantaAssignment.involving(user).where(occasion_id: occasion_ids).select(:occasion_id)
+        where(id: drawn_with_user, date: Date.current..).find_each(&:cancel_draw!)
         SecretSantaExclusion.involving(user).where(occasion_id: occasion_ids).delete_all
       end
     end
