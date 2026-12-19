@@ -213,6 +213,7 @@ users                # User accounts
 - **Session cookie** (Devise, `NEW_UI` only): web sign in for the Rails + Hotwire screens
 - **OmniAuth** (`NEW_UI` only): sign in with Google and Apple (`identities` table), env vars `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`
 - **Magic link** (`NEW_UI` only): single use sign in link by email, valid 15 minutes
+- **Email confirmation** (Devise `:confirmable`, emails sent with `NEW_UI` only): never blocks sign in, required before Google / Apple are linked automatically to an existing account
 - **Devise**: User authentication framework
 - **Devise-JWT**: JWT integration for Devise
 - **Pundit**: Authorization framework for fine-grained access control
