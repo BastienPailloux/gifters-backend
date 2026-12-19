@@ -31,6 +31,24 @@ RSpec.describe GiftIdea, 'réservation et statut affiché' do
       idea = idea_for(alice, alice, status: 'reserved', buyer: bob)
       expect { idea.reserve!(carla) }.to raise_error(GiftIdea::InvalidTransition)
     end
+
+    it 'raises on a stale record already reserved elsewhere, keeping the first buyer' do
+      idea = idea_for(alice, alice)
+      stale = GiftIdea.find(idea.id)
+      idea.reserve!(bob)
+
+      expect { stale.reserve!(carla) }.to raise_error(GiftIdea::InvalidTransition)
+      expect(idea.reload).to have_attributes(status: 'reserved', buyer_id: bob.id)
+    end
+
+    it 'persists only status and buyer, not other dirty attributes' do
+      idea = idea_for(alice, alice)
+      original_title = idea.title
+      idea.title = 'Titre modifié non sauvé'
+      idea.reserve!(carla)
+
+      expect(idea.reload).to have_attributes(title: original_title, status: 'reserved', buyer_id: carla.id)
+    end
   end
 
   describe '#cancel_reservation!' do

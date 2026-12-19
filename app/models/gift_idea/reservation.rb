@@ -10,19 +10,19 @@ class GiftIdea
     def reserve!(user)
       raise InvalidTransition, "cannot reserve a #{status} gift" unless status == 'available'
 
-      persist_transition(status: 'reserved', buyer: user)
+      persist_transition({ status: 'reserved', buyer: user }, from: GiftIdea.where(status: 'available'))
     end
 
     def cancel_reservation!
       raise InvalidTransition, 'nothing to cancel' if status == 'available'
 
-      persist_transition(status: 'available', buyer: nil)
+      persist_transition({ status: 'available', buyer: nil }, from: GiftIdea.where.not(status: 'available'))
     end
 
     def mark_bought!(user = buyer)
       raise InvalidTransition, 'already bought' if status == 'bought'
 
-      persist_transition(status: 'bought', buyer: user)
+      persist_transition({ status: 'bought', buyer: user }, from: GiftIdea.where.not(status: 'bought'))
     end
 
     # Le destinataire ne voit jamais l'avancement de ses souhaits.
@@ -62,12 +62,22 @@ class GiftIdea
 
     private
 
-    # Seuls statut et acheteur changent : un cadeau devenu invalide (ex. créateur sorti du
-    # cercle) doit rester réservable. updated_at n'est pas touché, sinon le destinataire
-    # verrait son souhait changer sans l'avoir modifié.
-    def persist_transition(attrs)
-      assign_attributes(attrs)
-      save!(validate: false, touch: false)
+    # Seuls statut et acheteur sont écrits (jamais les autres attributs modifiés en mémoire),
+    # sans validation : un cadeau devenu invalide (ex. créateur sorti du cercle) doit rester
+    # réservable. updated_at n'est pas touché, sinon le destinataire verrait son souhait
+    # changer sans l'avoir modifié.
+    # Écriture conditionnelle (`from` : statuts de départ admis) : si une autre requête a
+    # changé le statut entre-temps (ex. deux réservations simultanées), aucune ligne n'est
+    # modifiée et la transition échoue, sans écraser le premier acheteur.
+    def persist_transition(attrs, from:)
+      buyer = attrs.fetch(:buyer)
+      rows = from.where(id: id).update_all(status: attrs.fetch(:status), buyer_id: buyer&.id)
+      raise InvalidTransition, 'gift changed concurrently' if rows.zero?
+
+      self.status = attrs.fetch(:status)
+      self.buyer = buyer
+      clear_attribute_changes(%w[status buyer_id])
+      true
     end
   end
 end
