@@ -66,4 +66,27 @@ RSpec.describe User, 'e-mail confirmation (Devise :confirmable)', type: :model d
 
     expect(user.reload).to be_confirmed
   end
+
+  describe 'e-mail change (pre-hijacking through a stale link)' do
+    let(:user) { create(:user, :unconfirmed, email: 'attacker@example.com') }
+
+    it 'invalidates a confirmation link issued for the previous address' do
+      user.send_confirmation_instructions
+      token = ActionMailer::Base.deliveries.last.text_part.body.decoded[/confirmation_token=([\w-]+)/, 1]
+
+      user.update!(email: 'victim@example.com')
+      described_class.confirm_by_token(token)
+
+      expect(user.reload).not_to be_confirmed
+    end
+
+    it 'invalidates the magic links issued for the previous address' do
+      raw = MagicLinkToken.issue_for(user)
+
+      user.update!(email: 'victim@example.com')
+
+      expect(MagicLinkToken.consume(raw)).to be_nil
+      expect(user.reload).not_to be_confirmed
+    end
+  end
 end

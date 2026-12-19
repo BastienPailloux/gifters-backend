@@ -33,6 +33,15 @@ RSpec.describe 'E-mail confirmation (web)', type: :request do
     expect(ActionMailer::Base.deliveries.last.to).to eq(['camille@example.com'])
   end
 
+  it 'answers the same neutral way without any e-mail parameter' do
+    ActionMailer::Base.deliveries.clear
+
+    post user_confirmation_path
+
+    expect(response).to redirect_to(new_user_session_path)
+    expect(ActionMailer::Base.deliveries).to be_empty
+  end
+
   it 'is not exposed under the JSON API' do
     expect(Rails.application.routes.url_helpers).not_to respond_to(:api_v1_user_confirmation_path)
   end

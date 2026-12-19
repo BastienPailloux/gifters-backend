@@ -20,13 +20,9 @@ module Users
 
     def new; end
 
-    # Same answer whether the account exists or not (no e-mail enumeration).
+    # Same answer, in the same time, whether the account exists or not.
     def create
-      user = User.find_by(email: params[:email].to_s.strip.downcase.presence)
-      if user&.active_for_authentication?
-        MagicLinkMailer.sign_in_link(user, MagicLinkToken.issue_for(user)).deliver_later
-      end
-
+      MagicLinkRequestJob.perform_later(params[:email].to_s)
       redirect_to new_user_session_path, notice: t('.sent')
     end
 
@@ -36,7 +32,8 @@ module Users
 
       sign_in(user, event: :authentication)
       remember_signed_in(user)
-      redirect_to stored_location_for(:user) || dashboard_path, notice: t('devise.sessions.signed_in')
+      notice = user.password_discarded? ? t('.password_discarded') : t('devise.sessions.signed_in')
+      redirect_to stored_location_for(:user) || dashboard_path, notice: notice
     end
 
     private

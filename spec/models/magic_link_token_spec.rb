@@ -49,6 +49,34 @@ RSpec.describe MagicLinkToken, type: :model do
     end
   end
 
+  describe 'confirmation of the address (pre-hijacking)' do
+    it 'confirms an unconfirmed account and discards the password set before (maybe by someone else)' do
+      squatted = create(:user, :unconfirmed, password: 'attacker-pass')
+      raw = described_class.issue_for(squatted)
+
+      user = described_class.consume(raw)
+
+      expect(user).to be_confirmed.and(have_attributes(password_discarded?: true))
+      expect(user.reload.valid_password?('attacker-pass')).to be(false)
+      expect(user.password?).to be(false)
+    end
+
+    it 'keeps the password of an account already confirmed' do
+      raw = described_class.issue_for(user)
+
+      expect(described_class.consume(raw).password_discarded?).to be(false)
+      expect(user.reload.valid_password?('password')).to be(true)
+    end
+
+    it 'keeps an unconfirmed account without password as is' do
+      passwordless = User.new_without_password(name: 'Alix', email: 'alix@example.com')
+      passwordless.save!
+      raw = described_class.issue_for(passwordless)
+
+      expect(described_class.consume(raw)).to be_confirmed.and(have_attributes(password_discarded?: false))
+    end
+  end
+
   describe '.find_usable' do
     it 'finds a pending token without consuming it' do
       raw = described_class.issue_for(user)

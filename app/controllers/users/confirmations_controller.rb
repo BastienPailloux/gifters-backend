@@ -10,7 +10,8 @@ module Users
 
     # Same answer whether the account exists or not (no e-mail enumeration).
     def create
-      resource_class.send_confirmation_instructions(resource_params)
+      email = params.fetch(:user, {}).permit(:email)[:email]
+      resource_class.send_confirmation_instructions(email: email) if email.present?
       redirect_to new_user_session_path, notice: t('devise.confirmations.send_paranoid_instructions')
     end
 

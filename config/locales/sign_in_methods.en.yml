@@ -52,6 +52,8 @@ en:
         heading: "Ready?"
         intro: "You are signing in as %{email}."
         submit: "Sign me in"
+      consume:
+        password_discarded: "Your email address is confirmed. For security, the previous password of this account was removed: add a new password from your profile if you want one."
       invalid: "This sign in link has expired or was already used. Ask for a new one."
     connections:
       show:
@@ -91,6 +93,6 @@ en:
       confirmation_instructions:
         subject: "Confirm your email address · Gifters"
         greeting: "Hello %{name},"
-        intro: "Confirm your email address to secure your Gifters account and sign in with Google or Apple."
+        intro: "Confirm that this address is yours for your Gifters account."
         action: "Confirm my address"
         ignore: "You did not create an account? Ignore this email."

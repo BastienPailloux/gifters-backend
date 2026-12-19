@@ -52,6 +52,8 @@ fr:
         heading: "Prêt·e\u00A0?"
         intro: "Tu te connectes en tant que %{email}."
         submit: "Me connecter"
+      consume:
+        password_discarded: "Ton adresse e-mail est confirmée. Par sécurité, l’ancien mot de passe de ce compte a été retiré\u00A0: ajoute un nouveau mot de passe depuis ton profil si tu en veux un."
       invalid: "Ce lien de connexion a expiré ou a déjà servi. Demandes-en un nouveau."
     connections:
       show:
@@ -91,6 +93,6 @@ fr:
       confirmation_instructions:
         subject: "Confirme ton adresse e-mail · Gifters"
         greeting: "Bonjour %{name},"
-        intro: "Confirme ton adresse e-mail pour sécuriser ton compte Gifters et pouvoir te connecter avec Google ou Apple."
+        intro: "Confirme que cette adresse est bien la tienne pour ton compte Gifters."
         action: "Confirmer mon adresse"
         ignore: "Tu n’as pas créé de compte ? Ignore cet e-mail."

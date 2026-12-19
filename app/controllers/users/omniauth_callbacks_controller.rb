@@ -21,7 +21,8 @@ module Users
 
     # Cancelled by the user, refused or broken flow (OmniAuth failure).
     def failure
-      redirect_to after_omniauth_failure_path_for(resource_name),
+      # Signed in: the user was linking a provider from the profile.
+      redirect_to user_signed_in? ? connections_path : after_omniauth_failure_path_for(resource_name),
                   alert: t('users.omniauth_callbacks.failure', kind: provider_label(failed_strategy&.name))
     end
 

@@ -176,6 +176,15 @@ RSpec.describe 'Sign in with Google or Apple (OmniAuth callbacks)', type: :reque
           expect(flash[:alert]).to include('déjà lié à un autre compte')
         end
 
+        it 'goes back to the connexion settings, with the error, when the user cancels at the provider' do
+          mock_omniauth_failure(provider)
+
+          continue_with(provider)
+
+          expect(response).to redirect_to(connections_path)
+          expect(flash[:alert]).to include('Connexion annulée ou refusée')
+        end
+
         it 'refuses a second account of the same provider' do
           create(:identity, user: user, provider: provider.to_s, uid: 'first')
           mock_omniauth(provider, uid: 'second')

@@ -40,6 +40,14 @@ RSpec.describe 'Sign in by magic link', type: :request do
       expect(link_token).to be_present
     end
 
+    it 'looks the account up in a job, not in the request (same response time either way)' do
+      expect { post magic_links_path, params: { email: 'camille@example.com' } }
+        .to have_enqueued_job(MagicLinkRequestJob).with('camille@example.com')
+      expect { post magic_links_path, params: { email: 'nobody@example.com' } }
+        .to have_enqueued_job(MagicLinkRequestJob).with('nobody@example.com')
+      expect(MagicLinkToken.count).to eq(0)
+    end
+
     it 'gives the same answer without sending anything for an unknown e-mail' do
       request_link('nobody@example.com')
 
@@ -81,13 +89,18 @@ RSpec.describe 'Sign in by magic link', type: :request do
       expect(signed_in?).to be(true)
     end
 
-    it 'confirms the address of the account (the link was received there)' do
+    it 'confirms the address of the account and signs out whoever set its password before' do
       user.update_columns(confirmed_at: nil) # rubocop:disable Rails/SkipsModelValidations
+      squatter = open_session
+      squatter.post user_session_path, params: { user: { email: 'camille@example.com', password: 'password' } }
       request_link
 
       post consume_magic_link_path(link_token)
 
       expect(user.reload).to be_confirmed
+      expect(flash[:notice]).to include('ajoute un nouveau mot de passe')
+      expect(squatter.get(dashboard_path)).to eq(302)
+      expect(squatter.response.location).to end_with(new_user_session_path)
     end
 
     it 'refuses a link already used' do

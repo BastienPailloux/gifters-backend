@@ -41,6 +41,6 @@ class MagicLinkToken < ApplicationRecord
     return unless consumed == 1
 
     # The link was received at this address: it proves it.
-    token.user.tap { |user| user.confirm unless user.confirmed? }
+    token.user.tap(&:confirm_by_magic_link!)
   end
 end
