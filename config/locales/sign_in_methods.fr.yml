@@ -22,6 +22,7 @@ fr:
         already_linked: "Ton compte %{kind} était déjà lié."
       errors:
         email_taken: "Un compte existe déjà avec cette adresse e-mail. Connecte-toi d’abord, puis lie %{kind} depuis ton profil."
+        email_unverified: "%{kind} n’a pas pu confirmer ton adresse e-mail. Connecte-toi par e-mail."
         email_missing: "%{kind} ne nous a pas transmis ton adresse e-mail. Connecte-toi par e-mail."
         linked_elsewhere: "Ce compte %{kind} est déjà lié à un autre compte Gifters."
         provider_already_linked: "Un autre compte %{kind} est déjà lié. Délie-le d’abord."

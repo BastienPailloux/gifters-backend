@@ -102,6 +102,17 @@ RSpec.describe 'Sign in with Google or Apple (OmniAuth callbacks)', type: :reque
         end
       end
 
+      context 'with an unknown but unverified e-mail' do
+        it 'refuses to create an account (nobody can squat an address)' do
+          mock_omniauth(provider, uid: 'new-uid', email: 'alix@example.com', email_verified: false)
+
+          expect { continue_with(provider) }.not_to change(User, :count)
+
+          expect(response).to redirect_to(new_user_session_path)
+          expect(flash[:alert]).to include('n’a pas pu confirmer ton adresse e-mail')
+        end
+      end
+
       context 'without any e-mail from the provider' do
         it 'refuses to create an account' do
           mock_omniauth(provider, uid: 'new-uid', email: nil)

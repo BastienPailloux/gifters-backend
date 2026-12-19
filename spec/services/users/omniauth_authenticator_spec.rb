@@ -34,6 +34,11 @@ RSpec.describe Users::OmniauthAuthenticator do
     expect(call(auth(email_verified: false)).failure).to eq(:email_taken)
   end
 
+  it 'fails with :email_unverified instead of creating an account with an unverified e-mail' do
+    expect { expect(call(auth(email_verified: false)).failure).to eq(:email_unverified) }
+      .not_to change(User, :count)
+  end
+
   it 'fails with :email_missing without e-mail' do
     expect(call(auth(email: nil)).failure).to eq(:email_missing)
   end

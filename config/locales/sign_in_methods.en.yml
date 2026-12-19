@@ -22,6 +22,7 @@ en:
         already_linked: "Your %{kind} account was already linked."
       errors:
         email_taken: "An account already exists with this email address. Sign in first, then link %{kind} from your profile."
+        email_unverified: "%{kind} could not confirm your email address. Sign in by email."
         email_missing: "%{kind} did not share your email address. Sign in by email."
         linked_elsewhere: "This %{kind} account is already linked to another Gifters account."
         provider_already_linked: "Another %{kind} account is already linked. Unlink it first."

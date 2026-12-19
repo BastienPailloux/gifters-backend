@@ -7,7 +7,9 @@ module Users
   # - identity known: signs its user in (:signed_in);
   # - e-mail verified by the provider and used by a standard account: links
   #   the provider to it (:linked);
-  # - e-mail unknown: creates a standard account without password (:created);
+  # - e-mail unknown and verified: creates a standard account without
+  #   password (:created); unknown but unverified: refused (:email_unverified),
+  #   nobody can squat an address they do not own;
   # - e-mail used but not verified (or used by a managed profile): refused
   #   (:email_taken), the owner has to sign in first and link from the profile.
   #
@@ -53,8 +55,9 @@ module Users
       return Failure(:email_missing) unless email
 
       existing = User.find_by(email: email)
+      return Failure(existing ? :email_taken : :email_unverified) unless verified_email?(auth)
       return create_account(auth, email, locale) unless existing
-      return Failure(:email_taken) unless verified_email?(auth) && existing.standard?
+      return Failure(:email_taken) unless existing.standard?
 
       create_identity(existing, auth)
       Success(user: existing, outcome: :linked)
