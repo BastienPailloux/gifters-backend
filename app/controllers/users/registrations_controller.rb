@@ -10,7 +10,10 @@ module Users
     before_action :configure_sign_up_params, only: :create
 
     def create
-      super { |user| remember_signed_in(user) }
+      super do |user|
+        account_created! if user.persisted?
+        remember_signed_in(user)
+      end
     end
 
     protected

@@ -139,6 +139,40 @@ RSpec.describe 'Invitation short link', type: :request do
       expect(response.body).to include('Rejoindre le cercle')
     end
 
+    it 'does not join an account created otherwise after the visit, signing in by password' do
+      get '/i/k7p2-mx'
+      paul = travel(1.second) { create(:user, email: 'paul@example.com') }
+
+      sign_in_as(paul)
+
+      expect(response).to redirect_to(short_invitation_path('k7p2-mx'))
+      expect(group.users.reload).not_to include(paul)
+    end
+
+    it 'forgets an invitation opened more than an hour before signing up' do
+      get '/i/k7p2-mx'
+
+      travel 61.minutes do
+        post user_registration_path, params: { user: { name: 'Paul', email: 'paul@example.com',
+                                                       password: 'secret123', password_confirmation: 'secret123' } }
+      end
+
+      expect(response).to redirect_to(dashboard_path)
+      expect(group.users.reload.map(&:email)).not_to include('paul@example.com')
+    end
+
+    it 'does not join an existing account signing in with Google' do
+      get '/i/k7p2-mx'
+      paul = travel(1.second) { create(:user, email: 'paul@example.com') }
+      mock_omniauth(:google_oauth2, email: 'paul@example.com', name: 'Paul')
+
+      post '/auth/google_oauth2'
+      follow_redirect!
+
+      expect(response).to redirect_to(short_invitation_path('k7p2-mx'))
+      expect(group.users.reload).not_to include(paul)
+    end
+
     it 'joins after a sign up by e-mail and password' do
       get '/i/k7p2-mx'
 
