@@ -6,7 +6,7 @@ class MagicLinkMailer < ApplicationMailer
 
   def sign_in_link(user, raw_token)
     @user = user
-    @url = magic_link_url(raw_token)
+    @url = magic_link_url(raw_token, **WebOrigin.url_options)
 
     I18n.with_locale(locale_for(user)) do
       mail(to: user.email, subject: t('.subject'))

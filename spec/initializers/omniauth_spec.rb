@@ -11,12 +11,11 @@ RSpec.describe 'OmniAuth initializer' do
   end
 
   def load_initializer(full_host)
-    allow(ENV).to receive(:fetch).and_call_original
-    allow(ENV).to receive(:fetch).with('OMNIAUTH_FULL_HOST', nil).and_return(full_host)
+    allow(WebOrigin).to receive(:url).and_return(full_host)
     load Rails.root.join('config/initializers/omniauth.rb')
   end
 
-  it 'builds the callback URLs from OMNIAUTH_FULL_HOST, not from the Host header' do
+  it 'builds the callback URLs from WEB_ORIGIN, not from the Host header' do
     load_initializer('https://gifters.fr')
 
     expect(OmniAuth.config.full_host).to eq('https://gifters.fr')

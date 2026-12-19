@@ -1,4 +1,4 @@
-<% url = user_confirmation_url(confirmation_token: @token) %>
+<% url = @confirmation_url %>
 <div style="max-width: 560px; margin: 0 auto; padding: 24px; font-family: Inter, Arial, sans-serif; color: #1B1722; line-height: 1.5;">
   <p><%= t("devise.mailer.confirmation_instructions.greeting", name: @resource.name) %></p>
   <p><%= t("devise.mailer.confirmation_instructions.intro") %></p>

@@ -22,6 +22,7 @@ module Gifters
 
     # In front of the OmniAuth strategies that Devise appends (see lib/omniauth_gate.rb).
     require_relative '../lib/new_ui'
+    require_relative '../lib/web_origin'
     require_relative '../lib/omniauth_gate'
     config.middleware.use OmniauthGate
 

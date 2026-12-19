@@ -15,6 +15,13 @@ RSpec.describe MagicLinkMailer, type: :mailer do
     expect(mail.html_part.body.decoded).to include('15 minutes')
   end
 
+  it 'links to the web origin (WEB_ORIGIN) rather than the API host' do
+    allow(WebOrigin).to receive(:url_options).and_return(host: 'gifters.fr', protocol: 'https')
+
+    expect(mail.html_part.body.decoded).to include('https://gifters.fr/lien-magique/raw-token')
+    expect(mail.text_part.body.decoded).to include('https://gifters.fr/lien-magique/raw-token')
+  end
+
   it 'is written in English for an English speaking user' do
     user.update!(locale: 'en')
 

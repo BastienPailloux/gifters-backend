@@ -2,6 +2,6 @@
 
 <%= t("devise.mailer.confirmation_instructions.intro") %>
 
-<%= user_confirmation_url(confirmation_token: @token) %>
+<%= @confirmation_url %>
 
 <%= t("devise.mailer.confirmation_instructions.ignore") %>
