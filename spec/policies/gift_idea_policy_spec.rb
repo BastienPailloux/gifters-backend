@@ -325,7 +325,7 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
       end
 
       it 'allows the buyer parent' do
-        child_idea = idea_for(carla, alice, status: 'reserved', buyer: lea)
+        child_idea = idea_for(carla, bob, status: 'reserved', buyer: lea)
         expect(policy_for(alice, child_idea).cancel_reservation?).to be(true)
       end
 
