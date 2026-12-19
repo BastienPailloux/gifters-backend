@@ -121,6 +121,14 @@ module Api
 
       # PUT /api/v1/gift_ideas/:id
       def update
+        # Un destinataire qui se retirerait des destinataires verrait le vrai statut et
+        # l'acheteur : il ne peut pas changer les destinataires, quel que soit le statut
+        # (même refus partout, pour ne rien révéler).
+        if recipients_change_forbidden?
+          return render json: { errors: ["Recipients can't be changed by a recipient"] },
+                        status: :unprocessable_entity
+        end
+
         if @gift_idea.update(gift_idea_params)
           render json: { giftIdea: GiftIdeaSerializer.new(@gift_idea, scope: current_user).as_json }
         else
@@ -229,6 +237,14 @@ module Api
         return filtered unless statuses.include?('available')
 
         filtered.or(scope.where(id: received_gift_idea_ids))
+      end
+
+      def recipients_change_forbidden?
+        return false unless @gift_idea.hidden_status_for?(current_user)
+        return false unless params[:gift_idea].respond_to?(:key?) && params[:gift_idea].key?(:recipient_ids)
+
+        requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i).uniq.sort
+        requested != @gift_idea.recipient_ids.sort
       end
 
       def received_gift_idea_ids

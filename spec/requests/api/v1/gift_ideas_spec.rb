@@ -694,6 +694,115 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
     end
   end
 
+  describe "PUT/DELETE without unmasking a wish" do
+    let(:circle) { create(:group) }
+    let(:alice) { create(:user, name: 'Alice') }
+    let(:bob) { create(:user, name: 'Bob') }
+    let(:carla) { create(:user, name: 'Carla') }
+
+    before do
+      [alice, bob, carla].each { |u| create(:membership, user: u, group: circle) }
+    end
+
+    def auth(user)
+      { 'Authorization' => "Bearer #{generate_jwt_token(user)}" }
+    end
+
+    def wish(status:, buyer: nil, recipients: [alice])
+      idea = build(:gift_idea, created_by: alice, recipients: recipients, status: status, buyer: buyer)
+      idea.save!(validate: false)
+      idea
+    end
+
+    def secret_idea(status:, buyer: nil)
+      idea = build(:gift_idea, created_by: bob, recipients: [alice], status: status, buyer: buyer)
+      idea.save!(validate: false)
+      idea
+    end
+
+    context "when the recipient changes the recipients of her wish" do
+      it "refuses to remove herself (422) and keeps the wish masked" do
+        idea = wish(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { recipient_ids: [bob.id] } }, headers: auth(alice)
+
+        expect(response).to have_http_status(422)
+        expect(idea.reload.recipient_ids).to eq([alice.id])
+
+        get "/api/v1/gift_ideas/#{idea.id}", headers: auth(alice)
+        gift = JSON.parse(response.body)["giftIdea"]
+        expect(gift['status']).to eq('proposed')
+        expect(gift['buyer_id']).to be_nil
+      end
+
+      it "refuses to add someone (422)" do
+        idea = wish(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { recipient_ids: [alice.id, bob.id] } },
+                                              headers: auth(alice)
+
+        expect(response).to have_http_status(422)
+        expect(idea.reload.recipient_ids).to eq([alice.id])
+      end
+
+      it "gives the same response code whether the wish is available or reserved" do
+        codes = [wish(status: 'available'), wish(status: 'reserved', buyer: carla)].map do |idea|
+          put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { recipient_ids: [bob.id] } }, headers: auth(alice)
+          response.status
+        end
+
+        expect(codes).to eq([422, 422])
+      end
+
+      it "allows the unchanged set of recipients with other fields" do
+        idea = wish(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { title: 'Nouveau titre', recipient_ids: [alice.id] } },
+                                              headers: auth(alice)
+
+        expect(response).to have_http_status(200)
+        expect(idea.reload.title).to eq('Nouveau titre')
+      end
+
+      it "still allows editing other fields" do
+        idea = wish(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { note: 'Celle avec le toit rouge' } }, headers: auth(alice)
+
+        expect(response).to have_http_status(200)
+        expect(idea.reload.note).to eq('Celle avec le toit rouge')
+      end
+    end
+
+    context "when the reserver edits or deletes" do
+      it "forbids PUT on a wish she reserved" do
+        idea = wish(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { title: 'Piraté' } }, headers: auth(carla)
+
+        expect(response).to have_http_status(403)
+        expect(idea.reload.title).not_to eq('Piraté')
+      end
+
+      it "forbids DELETE on a wish she reserved" do
+        idea = wish(status: 'reserved', buyer: carla)
+        delete "/api/v1/gift_ideas/#{idea.id}", headers: auth(carla)
+
+        expect(response).to have_http_status(403)
+        expect(GiftIdea.exists?(idea.id)).to be(true)
+      end
+
+      it "still allows PUT on a secret idea she reserved" do
+        idea = secret_idea(status: 'reserved', buyer: carla)
+        put "/api/v1/gift_ideas/#{idea.id}", params: { gift_idea: { title: 'Nouveau titre' } }, headers: auth(carla)
+
+        expect(response).to have_http_status(200)
+      end
+
+      it "still allows DELETE on a secret idea she reserved" do
+        idea = secret_idea(status: 'reserved', buyer: carla)
+        delete "/api/v1/gift_ideas/#{idea.id}", headers: auth(carla)
+
+        expect(response).to have_http_status(204)
+      end
+    end
+  end
+
   describe "index query count" do
     let(:circle) { create(:group) }
     let(:alice) { create(:user, name: 'Alice') }
