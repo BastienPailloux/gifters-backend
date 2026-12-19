@@ -16,10 +16,13 @@ class GiftIdeaPolicy < ApplicationPolicy
         gift_idea_ids.merge(scope.where(created_by_id: children_ids).pluck(:id))
       end
 
-      # 3. Gift ideas dont un enfant est destinataire
+      # 3. Gift ideas dont un enfant est destinataire, sauf celles dont l'utilisateur est
+      #    lui-même destinataire (déjà incluses en 1. si elles lui sont visibles)
       if children_ids.any?
         gift_idea_ids.merge(
-          GiftRecipient.where(user_id: children_ids).pluck(:gift_idea_id)
+          GiftRecipient.where(user_id: children_ids)
+            .where.not(gift_idea_id: GiftRecipient.where(user_id: user.id).select(:gift_idea_id))
+            .pluck(:gift_idea_id)
         )
       end
 
@@ -38,11 +41,11 @@ class GiftIdeaPolicy < ApplicationPolicy
     # Si c'est une gift idea créée par un enfant
     return true if owned_by_user_or_children?(record)
 
-    # Si c'est une gift idea pour un enfant
-    GiftRecipient.joins(:user)
-      .where(gift_idea_id: record.id)
-      .where(users: { parent_id: user.id })
-      .exists?
+    # Si c'est une gift idea pour un enfant, sauf si l'utilisateur en est aussi destinataire
+    # (visible_to? a déjà tranché : idée secrète ou souhait d'un autre)
+    return false if record.is_recipient?(user)
+
+    child_is_recipient?
   end
 
   def create?

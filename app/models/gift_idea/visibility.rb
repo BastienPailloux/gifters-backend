@@ -21,9 +21,9 @@ class GiftIdea
       }
 
       # Scope principal pour les idées visibles par un utilisateur
-      # Mirrors #visible_to? in SQL: a recipient sees wishes intended for them, never secret
-      # ideas; bought gifts are only visible to their creator and buyer; otherwise creator
-      # or common groups.
+      # Mirrors #visible_to? in SQL: a recipient sees only wishes FOR them (created by them
+      # or by their parent), never secret ideas; bought gifts are only visible to their
+      # creator and buyer; otherwise creator or common groups.
       scope :visible_to_user, lambda { |user|
         received_ids = GiftRecipient.where(user_id: user.id).select(:gift_idea_id)
 
@@ -31,7 +31,7 @@ class GiftIdea
           created_by_user(user)
             .or(where(status: 'bought', buyer_id: user.id))
             .or(for_users_in_common_groups(user).where.not(status: 'bought'))
-        ).or(wishes.where(id: received_ids))
+        ).or(where(id: received_ids, created_by_id: [user.id, user.parent_id].compact))
       }
     end
 
@@ -45,9 +45,15 @@ class GiftIdea
       !wish?
     end
 
+    # Souhait POUR ce destinataire : créé par lui, ou par son parent.
+    def wish_for?(user)
+      is_recipient?(user) && (created_by_id == user.id || (user.parent_id.present? && created_by_id == user.parent_id))
+    end
+
     def visible_to?(user)
-      # Un destinataire voit ses souhaits (quel que soit le statut), jamais les idées secrètes
-      return wish? if is_recipient?(user)
+      # Un destinataire ne voit que les souhaits pour lui (quel que soit le statut),
+      # jamais les idées secrètes ni les souhaits d'un co-destinataire
+      return wish_for?(user) if is_recipient?(user)
 
       return created_by_id == user.id || buyer_id == user.id if status == 'bought'
 

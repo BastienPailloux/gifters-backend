@@ -37,14 +37,6 @@ RSpec.describe GiftIdea, 'souhaits et visibilité' do
     expect(in_scope).to be(expected), "visible_to_user(#{user.name}) attendu #{expected}"
   end
 
-  # Visibilité via la policy (Scope + show?), qui ajoute les règles parent/enfant.
-  def expect_policy_visible(user, idea, expected)
-    in_scope = GiftIdeaPolicy::Scope.new(user, GiftIdea).resolve.exists?(idea.id)
-
-    expect(GiftIdeaPolicy.new(user, idea).show?).to be(expected), "show?(#{user.name}) attendu #{expected}"
-    expect(in_scope).to be(expected), "Scope(#{user.name}) attendu #{expected}"
-  end
-
   describe '#wish? / #secret_idea? / .wishes' do
     let!(:own_wish) { idea_for(alice, alice) }
     let!(:child_wish) { idea_for(alice, lea) }
@@ -94,7 +86,6 @@ RSpec.describe GiftIdea, 'souhaits et visibilité' do
 
         it 'is invisible to Alice (recipient)' do
           expect_visible(alice, idea, false)
-          expect_policy_visible(alice, idea, false)
         end
 
         it 'is visible to Carla' do
@@ -109,34 +100,45 @@ RSpec.describe GiftIdea, 'souhaits et visibilité' do
       describe 'souhait de Léa (créé par Alice)' do
         let(:idea) { idea_for(alice, lea, status: status, buyer: buyer) }
 
-        it 'is visible to Alice (parent) through the policy' do
-          expect_policy_visible(alice, idea, true)
+        it 'is visible to Alice (creator)' do
+          expect_visible(alice, idea, true)
         end
 
-        it 'is visible to Léa (recipient)' do
+        it 'is visible to Léa (recipient, created by her parent)' do
           expect_visible(lea, idea, true)
-          expect_policy_visible(lea, idea, true)
         end
       end
 
       describe 'idée secrète de Bob pour Léa' do
         let(:idea) { idea_for(bob, lea, status: status, buyer: buyer) }
 
-        it 'is visible to Alice (parent) through the policy' do
-          expect_policy_visible(alice, idea, true)
-        end
-
         it 'is invisible to Léa (recipient)' do
           expect_visible(lea, idea, false)
-          expect_policy_visible(lea, idea, false)
         end
       end
 
-      describe "souhait commun d'Alice et Dan (créé par Alice)" do
+      # Un destinataire ne voit que les souhaits POUR lui : créés par lui ou par son parent.
+      describe "idée d'Alice pour Alice et Dan" do
         let(:idea) { idea_for(alice, [alice, dan], status: status, buyer: buyer) }
 
-        it 'is visible to Dan (co-recipient)' do
-          expect_visible(dan, idea, true)
+        it 'is visible to Alice (recipient and creator)' do
+          expect_visible(alice, idea, true)
+        end
+
+        it 'is invisible to Dan (co-recipient, not his wish)' do
+          expect_visible(dan, idea, false)
+        end
+      end
+
+      describe "idée d'Alice pour Léa et Bob" do
+        let(:idea) { idea_for(alice, [lea, bob], status: status, buyer: buyer) }
+
+        it 'is visible to Léa (created by her parent)' do
+          expect_visible(lea, idea, true)
+        end
+
+        it 'is invisible to Bob (co-recipient, not his wish)' do
+          expect_visible(bob, idea, false)
         end
       end
     end

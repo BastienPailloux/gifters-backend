@@ -353,3 +353,60 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
     end
   end
 end
+
+# Visibilité des souhaits et idées secrètes au niveau policy (Scope + show?), qui ajoute
+# les règles parent / enfant géré au scope du modèle.
+RSpec.describe GiftIdeaPolicy, 'visibilité souhaits / idées secrètes', type: :policy do
+  let(:circle) { create(:group) }
+  let(:alice) { create(:user, name: 'Alice') }
+  let(:lea) { create(:managed_user, name: 'Léa', parent: alice) }
+  let(:bob) { create(:user, name: 'Bob') }
+  let(:carla) { create(:user, name: 'Carla') }
+
+  before do
+    [alice, lea, bob, carla].each { |u| create(:membership, user: u, group: circle) }
+  end
+
+  def idea_for(creator, recipients, status: 'available', buyer: nil)
+    idea = build(:gift_idea, created_by: creator, status: status, buyer: buyer, recipients: Array(recipients))
+    idea.save!(validate: false)
+    idea
+  end
+
+  def expect_policy_visible(user, idea, expected)
+    in_scope = GiftIdeaPolicy::Scope.new(user, GiftIdea).resolve.exists?(idea.id)
+
+    expect(described_class.new(user, idea).show?).to be(expected), "show?(#{user.name}) attendu #{expected}"
+    expect(in_scope).to be(expected), "Scope(#{user.name}) attendu #{expected}"
+  end
+
+  { 'available' => false, 'reserved' => true, 'shared' => true, 'bought' => true }.each do |status, with_buyer|
+    context "when #{status}" do
+      let(:buyer) { with_buyer ? carla : nil }
+
+      it "keeps Bob's secret idea for Alice invisible to Alice" do
+        expect_policy_visible(alice, idea_for(bob, alice, status: status, buyer: buyer), false)
+      end
+
+      it "shows Léa's wish (created by Alice) to Alice and Léa" do
+        idea = idea_for(alice, lea, status: status, buyer: buyer)
+        expect_policy_visible(alice, idea, true)
+        expect_policy_visible(lea, idea, true)
+      end
+
+      it "shows Bob's secret idea for Léa alone to Alice (parent), not to Léa" do
+        idea = idea_for(bob, lea, status: status, buyer: buyer)
+        expect_policy_visible(alice, idea, true)
+        expect_policy_visible(lea, idea, false)
+      end
+
+      it "hides Bob's secret idea for Alice and Léa from Alice (she is a recipient)" do
+        expect_policy_visible(alice, idea_for(bob, [alice, lea], status: status, buyer: buyer), false)
+      end
+
+      it 'keeps an idea created by Léa for Alice visible to Alice (existing rule)' do
+        expect_policy_visible(alice, idea_for(lea, alice, status: status, buyer: buyer), true)
+      end
+    end
+  end
+end
