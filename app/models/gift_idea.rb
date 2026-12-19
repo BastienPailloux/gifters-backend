@@ -1,4 +1,6 @@
 class GiftIdea < ApplicationRecord
+  include GiftIdea::Visibility
+
   belongs_to :created_by, class_name: 'User'
   belongs_to :buyer, class_name: 'User', optional: true
   belongs_to :occasion, optional: true
@@ -113,17 +115,6 @@ class GiftIdea < ApplicationRecord
     where(id: gift_idea_ids)
   }
 
-  # Scope principal pour les idées visibles par un utilisateur
-  # Mirrors #visible_to? in SQL: recipients never see their gift; bought gifts are
-  # only visible to their creator and buyer; otherwise creator or common groups.
-  scope :visible_to_user, ->(user) {
-    not_for_user(user).and(
-      created_by_user(user)
-        .or(where(status: 'bought', buyer_id: user.id))
-        .or(for_users_in_common_groups(user).where.not(status: 'bought'))
-    )
-  }
-
   # Methods
   def mark_as_buying(user = nil)
     cols = { status: 'reserved' }
@@ -139,21 +130,6 @@ class GiftIdea < ApplicationRecord
   # Annuler l'achat (en cours ou déjà marqué acheté) : remet le cadeau en "disponible" sans acheteur
   def cancel_purchase
     update_columns(status: 'available', buyer_id: nil)
-  end
-
-  def visible_to?(user)
-    # Recipient rule is absolute — cannot see a gift intended for them
-    return false if is_recipient?(user)
-
-    if status == 'bought'
-      return created_by_id == user.id || buyer_id == user.id
-    end
-
-    # Le créateur peut toujours voir ses propres cadeaux
-    return true if created_by_id == user.id
-
-    # Pour les autres utilisateurs, ils doivent avoir un groupe en commun avec tous les destinataires
-    recipients.all? { |r| user.has_common_group_with?(r) }
   end
 
   # Vérifier si un utilisateur est destinataire de ce cadeau

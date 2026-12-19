@@ -231,19 +231,19 @@ RSpec.describe GiftIdea, type: :model do
       end
     end
 
-    context 'when the user is a recipient (even if also creator)' do
-      it 'returns false regardless of status' do
+    context 'when the user is a recipient and creator (wish)' do
+      it 'returns true regardless of status' do
         gift = GiftIdea.new(title: 'Wishlist Gift', status: 'available', created_by: creator)
         gift.recipients << creator
         gift.save(validate: false)
-        expect(gift.visible_to?(creator)).to be false
+        expect(gift.visible_to?(creator)).to be true
       end
 
-      it 'returns false even when bought' do
+      it 'returns true even when bought' do
         gift = GiftIdea.new(title: 'Wishlist Gift', status: 'bought', created_by: creator)
         gift.recipients << creator
         gift.save(validate: false)
-        expect(gift.visible_to?(creator)).to be false
+        expect(gift.visible_to?(creator)).to be true
       end
     end
   end
@@ -258,12 +258,12 @@ RSpec.describe GiftIdea, type: :model do
       create(:membership, user: other_user, group: shared_group)
     end
 
-    context 'when user is both creator and recipient' do
-      it 'excludes the gift from visible scope' do
+    context 'when user is both creator and recipient (wish)' do
+      it 'includes the gift in visible scope' do
         gift = GiftIdea.new(title: 'My Wishlist', status: 'available', created_by: user)
         gift.recipients << user
         gift.save(validate: false)
-        expect(GiftIdea.visible_to_user(user)).not_to include(gift)
+        expect(GiftIdea.visible_to_user(user)).to include(gift)
       end
     end
 

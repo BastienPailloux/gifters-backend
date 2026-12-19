@@ -1,0 +1,61 @@
+# frozen_string_literal: true
+
+class GiftIdea
+  # Souhait (voulu par le destinataire) vs idée secrète, et règles de visibilité.
+  # Le scope SQL `visible_to_user` et `#visible_to?` doivent rester équivalents.
+  module Visibility
+    extend ActiveSupport::Concern
+
+    included do
+      # Souhaits : le créateur est destinataire, ou parent d'un destinataire (miroir SQL de #wish?).
+      scope :wishes, lambda {
+        where(<<~SQL.squish)
+          EXISTS (
+            SELECT 1 FROM gift_recipients wish_recipients
+            INNER JOIN users wish_users ON wish_users.id = wish_recipients.user_id
+            WHERE wish_recipients.gift_idea_id = gift_ideas.id
+              AND (wish_recipients.user_id = gift_ideas.created_by_id
+                   OR wish_users.parent_id = gift_ideas.created_by_id)
+          )
+        SQL
+      }
+
+      # Scope principal pour les idées visibles par un utilisateur
+      # Mirrors #visible_to? in SQL: a recipient sees wishes intended for them, never secret
+      # ideas; bought gifts are only visible to their creator and buyer; otherwise creator
+      # or common groups.
+      scope :visible_to_user, lambda { |user|
+        received_ids = GiftRecipient.where(user_id: user.id).select(:gift_idea_id)
+
+        where.not(id: received_ids).and(
+          created_by_user(user)
+            .or(where(status: 'bought', buyer_id: user.id))
+            .or(for_users_in_common_groups(user).where.not(status: 'bought'))
+        ).or(wishes.where(id: received_ids))
+      }
+    end
+
+    # Souhait : ce que le destinataire veut (créé par lui, ou par son parent pour lui).
+    def wish?
+      recipients.any? { |r| r.id == created_by_id || r.parent_id == created_by_id }
+    end
+
+    # Idée secrète : notée par quelqu'un d'autre, invisible pour les destinataires.
+    def secret_idea?
+      !wish?
+    end
+
+    def visible_to?(user)
+      # Un destinataire voit ses souhaits (quel que soit le statut), jamais les idées secrètes
+      return wish? if is_recipient?(user)
+
+      return created_by_id == user.id || buyer_id == user.id if status == 'bought'
+
+      # Le créateur peut toujours voir ses propres cadeaux
+      return true if created_by_id == user.id
+
+      # Pour les autres utilisateurs, ils doivent avoir un groupe en commun avec tous les destinataires
+      recipients.all? { |r| user.has_common_group_with?(r) }
+    end
+  end
+end
