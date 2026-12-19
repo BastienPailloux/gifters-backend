@@ -4,6 +4,8 @@
 # flash and CSRF protection. The JSON API under /api/v1 inherits from
 # Api::V1::BaseController (ActionController::API, stateless JWT) instead.
 class ApplicationController < ActionController::Base
+  include Localization
+
   protect_from_forgery with: :exception
 
   protected

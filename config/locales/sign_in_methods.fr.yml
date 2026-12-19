@@ -74,7 +74,6 @@ fr:
         current_password: "Mot de passe actuel"
         new_password: "Nouveau mot de passe"
         password_confirmation: "Confirme le mot de passe"
-        save_password: "Enregistrer le mot de passe"
         back: "Retour au tableau de bord"
       unlink:
         unlinked: "%{kind} n’est plus lié à ton compte."

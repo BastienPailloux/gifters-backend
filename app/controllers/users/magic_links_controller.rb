@@ -5,7 +5,6 @@ module Users
   # minutes. Following the link (GET) only shows a button: mail scanners
   # prefetch links, the token is consumed by the POST of that button.
   class MagicLinksController < ApplicationController
-    include FrenchLocale
     include RememberedByDefault
 
     layout 'auth'

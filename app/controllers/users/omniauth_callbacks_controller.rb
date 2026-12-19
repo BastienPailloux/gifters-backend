@@ -4,7 +4,6 @@ module Users
   # Return of Google and Apple (OmniAuth). Signs in, creates the account or,
   # from the profile, links the provider to the signed in user.
   class OmniauthCallbacksController < Devise::OmniauthCallbacksController
-    include FrenchLocale
     include RememberedByDefault
 
     # Apple returns with a cross-site POST (response_mode=form_post), without

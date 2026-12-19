@@ -98,6 +98,23 @@ stateless JWT and never reads the session.
   (status via the `with_status` slot).
 - **Styleguide**: http://localhost:3000/styleguide (development and test only).
 
+### Languages (FR / EN)
+
+The HTML UI is in French or English. The locale of a request is, in order:
+the user's `locale`, the `locale` cookie, the `Accept-Language` header, French
+(`LocalePreference`, `Localization` concern). The language switcher
+(`Ruban::LocaleSwitcherComponent`, `PATCH /langue`) stores the choice in the
+cookie, and in `users.locale` when signed in. The JSON API keeps its default
+locale. Dates: `DatesHelper` (« Jeudi 24 décembre », « il y a 2 h », « J-7 »),
+plurals and month names from `rails-i18n`.
+
+French is the base locale: check the translation keys with
+
+```bash
+bundle exec i18n-tasks missing   # also run in CI and in spec/i18n_spec.rb
+bundle exec i18n-tasks unused
+```
+
 ### Testing
 
 Run the test suite (system specs in `spec/system` use headless Chrome via Cuprite,
@@ -245,6 +262,7 @@ users                # User accounts
 - **RuboCop**: Ruby code analyzer and formatter
 - **Brakeman**: Security vulnerability scanner
 - **Bundle Audit**: Gem vulnerability checker
+- **i18n-tasks**: missing and unused translation keys
 
 ## 🔄 CI/CD
 

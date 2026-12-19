@@ -6,7 +6,6 @@ module Users
   # added for an account created by a provider, changed otherwise.
   # Placeholder screen until the profile (GIF-25).
   class ConnectionsController < ApplicationController
-    include FrenchLocale
     include RememberedByDefault
 
     before_action :authenticate_user!

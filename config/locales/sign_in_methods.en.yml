@@ -74,7 +74,6 @@ en:
         current_password: "Current password"
         new_password: "New password"
         password_confirmation: "Confirm password"
-        save_password: "Save password"
         back: "Back to the dashboard"
       unlink:
         unlinked: "%{kind} is no longer linked to your account."

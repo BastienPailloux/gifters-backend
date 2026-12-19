@@ -13,7 +13,7 @@ RSpec.describe DeviseMailer, type: :mailer do
     end
 
     it "renders the headers" do
-      expect(mail.subject).to match(/Reset password instructions/i)
+      expect(mail.subject).to eq('Instructions pour réinitialiser votre mot de passe')
       expect(mail.to).to eq([user.email])
       expect(mail.from).to eq(['noreply@gifters.fr'])
     end
