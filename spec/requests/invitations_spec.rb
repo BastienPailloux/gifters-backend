@@ -109,6 +109,15 @@ RSpec.describe 'Invitation short link', type: :request do
       expect(flash[:notice]).to start_with('Bienvenue dans').and include('Famille Pailloux')
     end
 
+    it 'does not welcome a member as a newcomer' do
+      sign_in_as(marc)
+
+      post '/i/k7p2-mx'
+
+      expect(response).to redirect_to(group_path(group))
+      expect(flash[:notice]).to include('Tu fais déjà partie')
+    end
+
     it 'asks a visitor to sign in first' do
       post '/i/k7p2-mx'
 

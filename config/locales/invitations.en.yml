@@ -59,6 +59,7 @@ en:
       request: "Ask %{name} for a new link"
       has_account: "Already in the circle?"
     accept:
+      already_member: "You are already in “%{group}”."
       joined: "Welcome to “%{group}”!"
       failed: "Could not join the circle. Try again."
     request_renewal:

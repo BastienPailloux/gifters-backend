@@ -31,10 +31,11 @@ class InvitationsController < ApplicationController
   def accept
     return redirect_to(short_invitation_path(@invitation.code)) unless @invitation.active?
 
-    if joined_circle?
-      redirect_to group_path(@group), notice: t('.joined', group: @group.name)
-    else
+    result = join_circle
+    if result.failure?
       redirect_to short_invitation_path(@invitation.code), alert: t('.failed')
+    else
+      redirect_to group_path(@group), notice: joined_notice(result.value!)
     end
   end
 
@@ -53,11 +54,16 @@ class InvitationsController < ApplicationController
     @group = @invitation.group
   end
 
-  def joined_circle?
+  def joined_notice(value)
+    return t('invitations.accept.already_member', group: @group.name) if value[:already_member]
+
+    t('invitations.accept.joined', group: @group.name)
+  end
+
+  def join_circle
     Invitations::InvitationAcceptanceService.new
                                             .call(invitation: @invitation, user_ids: [current_user.id],
                                                   current_user: current_user)
-                                            .success?
   end
 
   def members_inviter_first

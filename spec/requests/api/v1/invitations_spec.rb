@@ -32,6 +32,20 @@ RSpec.describe "Api::V1::Invitations", type: :request do
       end
     end
 
+    context "with expired or revoked invitations (GIF-13)" do
+      it "lists only the active ones, the newest first (the React UI shares the first one)" do
+        old = create(:invitation, group: group, created_by: user, created_at: 2.days.ago)
+        recent = create(:invitation, group: group, created_by: user)
+        create(:invitation, group: group, created_by: user).update!(expires_at: 1.minute.ago)
+        create(:invitation, group: group, created_by: user).revoke!
+
+        get "/api/v1/groups/#{group.id}/invitations", headers: headers
+
+        tokens = JSON.parse(response.body)['invitations'].pluck('token')
+        expect(tokens).to eq([recent.token, old.token])
+      end
+    end
+
     context "when user is not admin of the group" do
       let(:user) { another_user }  # Utiliser another_user qui est déjà un membre standard
 

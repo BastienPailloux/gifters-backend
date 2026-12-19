@@ -62,6 +62,8 @@ class MagicLinkToken < ApplicationRecord
       next unless claimed?(token)
 
       user = token.account || token.create_account!(name: name, locale: locale)
+      raise ActiveRecord::Rollback unless user&.active_for_authentication?
+
       # The link was received at this address: it proves it.
       user.tap(&:confirm_by_magic_link!)
     end
@@ -85,11 +87,18 @@ class MagicLinkToken < ApplicationRecord
     @account ||= User.find_by(email: email) if email
   end
 
+  # The account of a sign up link. Created at the same moment by someone else (e.g.
+  # through Google with this address): that account, nil if it cannot sign in.
   def create_account!(name:, locale:)
     user = User.new_without_password(email: email, name: name.to_s.strip, account_type: 'standard',
                                      locale: locale.presence || I18n.locale.to_s)
     user.skip_confirmation!
-    user.save!
+    # Savepoint: a unique violation must not abort the transaction of consume.
+    self.class.transaction(requires_new: true) { user.save! }
     user
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+    raise unless User.exists?(email: email)
+
+    User.find_by(email: email)
   end
 end

@@ -10,7 +10,7 @@ class GroupsController < ApplicationController
     @group = Group.find(params.expect(:id))
     raise ActiveRecord::RecordNotFound unless GroupPolicy.new(current_user, @group).show?
 
-    @memberships = @group.memberships.includes(:user).order('users.name')
+    @memberships = @group.memberships.includes(user: :parent).order('users.name')
     @can_invite = GroupPolicy.new(current_user, @group).manage_invitations?
     @invitation_link = @group.invitation_link if @can_invite
   end

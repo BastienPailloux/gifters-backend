@@ -57,6 +57,16 @@ RSpec.describe MagicLinkToken, type: :model do
       expect(described_class.consume(raw)).to eq(existing)
     end
 
+    it 'signs in the account created by someone else at the same moment instead of failing' do
+      raw
+      existing = create(:user, email: 'paul@example.com')
+      # As if the account appeared between the lookup and the creation.
+      allow_any_instance_of(described_class).to receive(:account).and_return(nil)
+
+      expect(described_class.consume(raw, name: 'Paul')).to eq(existing)
+      expect(User.where(email: 'paul@example.com').count).to eq(1)
+    end
+
     it 'refuses when the address now belongs to a managed profile' do
       raw
       parent = create(:user)

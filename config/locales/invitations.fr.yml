@@ -59,6 +59,7 @@ fr:
       request: "Demander un nouveau lien à %{name}"
       has_account: "Déjà dans le cercle\u00A0?"
     accept:
+      already_member: "Tu fais déjà partie de «\u00A0%{group}\u00A0»."
       joined: "Bienvenue dans «\u00A0%{group}\u00A0»\u00A0!"
       failed: "Impossible de rejoindre le cercle. Réessaie."
     request_renewal:

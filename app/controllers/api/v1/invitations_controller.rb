@@ -9,7 +9,10 @@ module Api
 
       # GET /api/v1/groups/:group_id/invitations
       def index
-        @invitations = policy_scope(@group.invitations).includes(:created_by)
+        # Seulement les liens encore valables, du plus récent au plus ancien (GIF-13) : le React
+        # partage le premier.
+        @invitations = policy_scope(@group.invitations).active.includes(:created_by)
+                                                       .order('invitations.created_at DESC, invitations.id DESC')
 
         # Assurer que le rendu est toujours un tableau, même vide
         if @invitations.empty?
