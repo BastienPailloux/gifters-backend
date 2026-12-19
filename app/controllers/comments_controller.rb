@@ -61,7 +61,10 @@ class CommentsController < ApplicationController
     error = t('comments.too_many')
     respond_to do |format|
       format.turbo_stream { render turbo_stream: replace_form(error: error), status: :too_many_requests }
-      format.html { redirect_to gift_idea_comments_path(@gift_idea), alert: error }
+      format.html do
+        @form_error = error
+        render :index, status: :too_many_requests
+      end
     end
   end
 end

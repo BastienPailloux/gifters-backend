@@ -8,11 +8,13 @@ module Ruban
   #
   #   render Ruban::DiscussionComponent.new(gift_idea: @gift_idea, viewer: current_user)
   class DiscussionComponent < ApplicationComponent
-    def initialize(gift_idea:, viewer:, comment: nil)
+    # comment / error: shown in the form (refused message, too many messages).
+    def initialize(gift_idea:, viewer:, comment: nil, error: nil)
       super()
       @gift_idea = gift_idea
       @viewer = viewer
       @comment = comment
+      @error = error
     end
 
     # Broadcast targets, shared with Comment.
@@ -32,11 +34,15 @@ module Ruban
       tag.section(id: dom_id(@gift_idea, :discussion),
                   class: 'flex max-w-[760px] flex-col gap-3.5 rounded-3xl border border-trait bg-white px-6 py-5',
                   data: { controller: 'discussion', discussion_viewer_id_value: @viewer.id }) do
-        safe_join([stream, title, list, render(CommentFormComponent.new(gift_idea: @gift_idea, comment: @comment))])
+        safe_join([stream, title, list, form])
       end
     end
 
     private
+
+    def form
+      render(CommentFormComponent.new(gift_idea: @gift_idea, comment: @comment, error: @error))
+    end
 
     def comments
       @comments ||= @gift_idea.comments.includes(:user).to_a

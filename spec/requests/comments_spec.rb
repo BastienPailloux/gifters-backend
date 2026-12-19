@@ -126,6 +126,17 @@ RSpec.describe 'Discussion on a gift', type: :request do
       expect(response.body).to include(Ruban::CommentFormComponent.dom_id_for(wish), 'Trop de messages')
     end
 
+    it 'shows the page again with the error in the form when too many messages are sent without Turbo' do
+      allow(CommentsController.cache_store).to receive(:increment).and_return(1000)
+      sign_in bob, scope: :user
+
+      post gift_idea_comments_path(wish), params: { comment: { body: 'Spam' } }
+
+      expect(response).to have_http_status(:too_many_requests)
+      form = response.parsed_body.at_css("##{Ruban::CommentFormComponent.dom_id_for(wish)}")
+      expect(form.text).to include('Trop de messages')
+    end
+
     it 'answers 404 to the parents of a managed recipient, and writes nothing' do
       sign_in alice, scope: :user
 

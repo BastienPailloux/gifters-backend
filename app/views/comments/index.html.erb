@@ -5,5 +5,6 @@
 
   <%= render Ruban::SecretBandComponent.new.with_content(discussion_hidden_from(@gift_idea)) %>
 
-  <%= render Ruban::DiscussionComponent.new(gift_idea: @gift_idea, viewer: current_user, comment: @comment) %>
+  <%= render Ruban::DiscussionComponent.new(gift_idea: @gift_idea, viewer: current_user,
+                                            comment: @comment, error: @form_error) %>
 </div>
