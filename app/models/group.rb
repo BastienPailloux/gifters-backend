@@ -47,19 +47,28 @@ class Group < ApplicationRecord
   end
 
   # New link, valid 7 days: the previous ones stop working (a link shared too widely).
+  # The row of the circle is locked: two admins regenerating at once leave one active link.
   def regenerate_invitation_link!(by:)
     transaction do
-      revoke_invitation_links!
+      lock!
+      revoke_active_member_links
       invitations.create!(created_by: by, role: 'member')
     end
   end
 
   def revoke_invitation_links!
-    # One timestamp for the batch, no callbacks on Invitation.
-    invitations.active.where(role: 'member').update_all(revoked_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    transaction do
+      lock!
+      revoke_active_member_links
+    end
   end
 
   private
+
+  # One timestamp for the batch, no callbacks on Invitation.
+  def revoke_active_member_links
+    invitations.active.where(role: 'member').update_all(revoked_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   # Crée automatiquement une invitation initiale pour le groupe
   def create_initial_invitation

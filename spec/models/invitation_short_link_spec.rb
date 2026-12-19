@@ -122,6 +122,22 @@ RSpec.describe Invitation, type: :model do
     end
   end
 
+  # Deux admins qui régénèrent en même temps ne doivent pas laisser deux liens actifs :
+  # la ligne du cercle est verrouillée le temps de révoquer puis recréer.
+  describe 'concurrent regenerations' do
+    it 'locks the row of the circle while revoking and creating' do
+      expect(group).to receive(:lock!).and_call_original
+
+      group.regenerate_invitation_link!(by: admin)
+    end
+
+    it 'locks the row of the circle while revoking' do
+      expect(group).to receive(:lock!).and_call_original
+
+      group.revoke_invitation_links!
+    end
+  end
+
   describe 'Group#revoke_invitation_links!' do
     it 'revokes every active member link' do
       group.regenerate_invitation_link!(by: admin)
