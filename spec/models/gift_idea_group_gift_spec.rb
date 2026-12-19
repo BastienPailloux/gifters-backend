@@ -227,9 +227,22 @@ RSpec.describe GiftIdea, 'cadeau à plusieurs' do
       end
 
       it 'removes them when a bought group gift is cancelled' do
+        wish.complete!(bob)
         wish.mark_bought!
         wish.cancel_reservation!
         expect(Contribution.where(gift_idea: wish)).to be_empty
+      end
+    end
+
+    describe '#mark_bought!' do
+      it 'refuses an unfunded group gift, even on a stale record' do
+        stale = GiftIdea.find(wish.id)
+        wish.complete!(bob)
+        wish.withdraw!(bob)
+        stale.status = 'shared'
+
+        expect { stale.mark_bought! }.to raise_error(GiftIdea::GroupGiftError)
+        expect(wish.reload.status).to eq 'shared'
       end
     end
 
@@ -271,6 +284,16 @@ RSpec.describe GiftIdea, 'cadeau à plusieurs' do
 
         expect(wish.reload).to have_attributes(status: 'bought', organizer: claire)
         expect(wish.collected_amount).to eq 120
+      end
+
+      it 'skips a gift that stopped being shared meanwhile, without aborting the departure' do
+        allow_any_instance_of(GiftIdea).to receive(:lock!) do |gift|
+          GiftIdea.where(id: gift.id).update_all(status: 'bought') # rubocop:disable Rails/SkipsModelValidations
+          gift.reload
+        end
+
+        expect { claire.memberships.find_by(group: circle).destroy }.not_to raise_error
+        expect(claire.memberships.where(group: circle)).to be_empty
       end
 
       it 'also hands over when the organizer account is deleted' do

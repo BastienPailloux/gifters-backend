@@ -38,13 +38,13 @@ class GiftIdeaSerializer < ActiveModel::Serializer
   end
 
   def buyer_id
-    return nil if hidden_status?
+    return nil if hidden_status? || hidden_organizer?
 
     object.buyer_id
   end
 
   def buyer
-    return nil if hidden_status?
+    return nil if hidden_status? || hidden_organizer?
 
     object.buyer
   end
@@ -162,6 +162,12 @@ class GiftIdeaSerializer < ActiveModel::Serializer
 
   def current_user
     scope
+  end
+
+  # L'acheteur d'un cadeau à plusieurs est son organisateur : caché à qui ne voit pas le pot
+  # (parents d'un destinataire géré).
+  def hidden_organizer?
+    current_user.present? && object.group_gift? && object.group_gift_hidden_for?(current_user)
   end
 
   def hidden_status?

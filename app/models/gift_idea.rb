@@ -3,6 +3,7 @@ class GiftIdea < ApplicationRecord
   include GiftIdea::Reservation
   include GiftIdea::GroupGift
   include GiftIdea::GroupGiftActions
+  include GiftIdea::GroupGiftDeparture
 
   belongs_to :created_by, class_name: 'User'
   belongs_to :buyer, class_name: 'User', optional: true

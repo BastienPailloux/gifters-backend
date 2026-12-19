@@ -85,6 +85,18 @@ RSpec.describe 'Api::V1 cadeau à plusieurs', type: :request do
         expect(json.dig('giftIdea', 'can_start_group_gift')).to be false
       end
 
+      it 'hides the organizer (buyer) from the parent of the managed recipient' do
+        get "/api/v1/gift_ideas/#{wish.id}", headers: auth_headers(alice)
+
+        expect(json['giftIdea']).to include('buyer_id' => nil, 'buyer' => nil, 'status' => 'buying')
+      end
+
+      it 'does not let the parent find the organizer through the buyer filter' do
+        get '/api/v1/gift_ideas', params: { buyer_id: claire.id }, headers: auth_headers(alice)
+
+        expect(json['giftIdeas'].pluck('id')).not_to include(wish.id)
+      end
+
       it 'hides the pot in the list too' do
         get '/api/v1/gift_ideas', headers: auth_headers(alice)
 

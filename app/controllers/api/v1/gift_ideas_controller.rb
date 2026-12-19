@@ -57,6 +57,8 @@ module Api
           buyer_id = params[:buyer_id].to_i
           # Le destinataire ne doit pas pouvoir deviner qui a réservé ses souhaits
           @gift_ideas = @gift_ideas.where.not(id: received_gift_idea_ids)
+          # Ni l'organisateur des cadeaux à plusieurs de ses enfants gérés (pot caché)
+          @gift_ideas = @gift_ideas.where.not(id: hidden_group_gift_ids)
           
           # Si le buyer_id est le current_user, inclure aussi les enfants comme acheteurs
           if buyer_id == current_user.id
@@ -245,6 +247,13 @@ module Api
 
         requested = Array(params[:gift_idea][:recipient_ids]).compact_blank.map(&:to_i).uniq.sort
         requested != @gift_idea.recipient_ids.sort
+      end
+
+      def hidden_group_gift_ids
+        children_received = GiftRecipient.joins(:user)
+                                         .where(users: { parent_id: current_user.id, account_type: 'managed' })
+                                         .select(:gift_idea_id)
+        GiftIdea.where.not(goal_amount: nil).where(id: children_received).select(:id)
       end
 
       def received_gift_idea_ids

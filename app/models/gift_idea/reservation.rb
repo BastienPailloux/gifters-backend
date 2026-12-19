@@ -21,6 +21,7 @@ class GiftIdea
 
     def mark_bought!(user = buyer)
       raise InvalidTransition, 'already bought' if status == 'bought'
+      return mark_group_gift_bought! if status == 'shared'
 
       persist_transition({ status: 'bought', buyer: user }, from: GiftIdea.where.not(status: 'bought'))
     end

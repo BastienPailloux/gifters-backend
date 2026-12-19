@@ -12,20 +12,6 @@ class GiftIdea
     GroupGiftError = GroupGift::GroupGiftError
     GoalExceeded = GroupGift::GoalExceeded
 
-    class_methods do
-      # Départ d'un cercle (ou suppression du compte, `all: true`) : la personne sort des cadeaux
-      # à plusieurs qu'elle ne voit plus ; si elle organisait, l'organisation passe au premier
-      # participant encore éligible, sinon le pot est annulé. Un cadeau acheté n'est pas touché
-      # (on garde la trace de qui doit quoi).
-      def leave_group_gifts!(user, all: false)
-        ids = Contribution.where(user_id: user.id).select(:gift_idea_id)
-        fresh_user = User.find(user.id)
-        shared.where(buyer_id: user.id).or(shared.where(id: ids)).find_each do |gift|
-          gift.leave_group_gift!(fresh_user) if all || !gift.group_gift_member?(fresh_user)
-        end
-      end
-    end
-
     def start_group_gift!(organizer, goal: nil, amount: nil)
       goal = (goal.presence || price).to_d
       check_start!(organizer, goal, amount)
@@ -82,15 +68,13 @@ class GiftIdea
       end
     end
 
-    # La personne sort du pot ; l'organisation passe au premier participant éligible restant,
-    # sinon le cadeau redevient disponible.
-    def leave_group_gift!(user)
+    # Acheté par l'organisateur : objectif atteint, vérifié sous verrou (une part retirée en même
+    # temps ne peut pas laisser un cadeau acheté non financé).
+    def mark_group_gift_bought!
       with_pot_locked do
-        contributions.where(user_id: user.id).delete_all
-        next unless buyer_id == user.id
+        raise GroupGiftError, 'goal not reached' unless funded?
 
-        successor = contributions.reload.map(&:user).find { |candidate| group_gift_member?(candidate) }
-        successor ? update_columns(buyer_id: successor.id) : cancel_reservation! # rubocop:disable Rails/SkipsModelValidations -- cf. Reservation#persist_transition
+        persist_transition({ status: 'bought', buyer: buyer }, from: GiftIdea.shared)
       end
     end
 
