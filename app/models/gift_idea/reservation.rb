@@ -71,12 +71,24 @@ class GiftIdea
     # modifiée et la transition échoue, sans écraser le premier acheteur.
     def persist_transition(attrs, from:)
       buyer = attrs.fetch(:buyer)
-      rows = from.where(id: id).update_all(status: attrs.fetch(:status), buyer_id: buyer&.id) # rubocop:disable Rails/SkipsModelValidations -- voulu, cf. ci-dessus
-      raise InvalidTransition, 'gift changed concurrently' if rows.zero?
+      columns = { status: attrs.fetch(:status), buyer_id: buyer&.id }
+      # Redevenu disponible : un éventuel cadeau à plusieurs disparaît avec ses participations.
+      columns[:goal_amount] = nil if columns[:status] == 'available'
 
-      self.status = attrs.fetch(:status)
+      transaction do
+        rows = from.where(id: id).update_all(columns) # rubocop:disable Rails/SkipsModelValidations -- voulu, cf. ci-dessus
+        raise InvalidTransition, 'gift changed concurrently' if rows.zero?
+
+        contributions.delete_all if columns[:status] == 'available'
+      end
+      apply_transition(columns, buyer)
+    end
+
+    def apply_transition(columns, buyer)
+      assign_attributes(columns.except(:buyer_id))
       self.buyer = buyer
-      clear_attribute_changes(%w[status buyer_id])
+      clear_attribute_changes(columns.keys.map(&:to_s))
+      contributions.reset
       self
     end
   end

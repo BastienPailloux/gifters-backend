@@ -10,9 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "contributions", force: :cascade do |t|
+    t.bigint "gift_idea_id", null: false
+    t.bigint "user_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["gift_idea_id", "user_id"], name: "index_contributions_on_gift_idea_id_and_user_id", unique: true
+    t.index ["gift_idea_id"], name: "index_contributions_on_gift_idea_id"
+    t.index ["user_id"], name: "index_contributions_on_user_id"
+    t.check_constraint "amount > 0::numeric", name: "contributions_amount_positive"
+  end
 
   create_table "gift_ideas", force: :cascade do |t|
     t.string "title"
@@ -32,6 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
     t.string "merchant"
     t.boolean "price_is_approximate", default: false, null: false
     t.string "kind", default: "object", null: false
+    t.decimal "goal_amount", precision: 10, scale: 2
     t.index ["buyer_id"], name: "index_gift_ideas_on_buyer_id"
     t.index ["created_by_id"], name: "index_gift_ideas_on_created_by_id"
     t.index ["occasion_id"], name: "index_gift_ideas_on_occasion_id"
@@ -323,6 +336,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_120100) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "contributions", "gift_ideas", on_delete: :cascade
+  add_foreign_key "contributions", "users", on_delete: :cascade
   add_foreign_key "gift_ideas", "occasions"
   add_foreign_key "gift_ideas", "users", column: "buyer_id"
   add_foreign_key "gift_ideas", "users", column: "created_by_id"
