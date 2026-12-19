@@ -10,19 +10,19 @@ class GiftIdea
     def reserve!(user)
       raise InvalidTransition, "cannot reserve a #{status} gift" unless status == 'available'
 
-      update!(status: 'reserved', buyer: user)
+      persist_transition(status: 'reserved', buyer: user)
     end
 
     def cancel_reservation!
       raise InvalidTransition, 'nothing to cancel' if status == 'available'
 
-      update!(status: 'available', buyer: nil)
+      persist_transition(status: 'available', buyer: nil)
     end
 
     def mark_bought!(user = buyer)
       raise InvalidTransition, 'already bought' if status == 'bought'
 
-      update!(status: 'bought', buyer: user)
+      persist_transition(status: 'bought', buyer: user)
     end
 
     # Le destinataire ne voit jamais l'avancement de ses souhaits.
@@ -58,6 +58,15 @@ class GiftIdea
       cancel_reservation!
     rescue InvalidTransition
       false
+    end
+
+    private
+
+    # Seuls statut et acheteur changent : un cadeau devenu invalide (ex. créateur sorti du
+    # cercle) doit rester réservable.
+    def persist_transition(attrs)
+      assign_attributes(attrs)
+      save!(validate: false)
     end
   end
 end

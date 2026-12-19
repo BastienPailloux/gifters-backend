@@ -283,6 +283,17 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
       described_class.new(user, idea)
     end
 
+    describe 'purchase actions for a recipient of a wish' do
+      %w[available reserved bought].each do |status|
+        it "are all denied to the recipient when #{status}" do
+          idea = idea_for(alice, alice, status: status, buyer: status == 'available' ? nil : carla)
+          pol = policy_for(alice, idea)
+          expect([pol.reserve?, pol.mark_bought?, pol.cancel_reservation?, pol.cancel_purchase?,
+                  pol.mark_as_buying?, pol.mark_as_bought?, pol.cancel_buying?]).to all(be(false))
+        end
+      end
+    end
+
     describe '#reserve?' do
       it 'allows another member on an available wish' do
         expect(policy_for(bob, idea_for(alice, alice)).reserve?).to be(true)

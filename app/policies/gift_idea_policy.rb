@@ -75,6 +75,8 @@ class GiftIdeaPolicy < ApplicationPolicy
   end
 
   def reserve?
+    return false if record.hidden_status_for?(user)
+
     # Un utilisateur peut marquer comme "en cours d'achat" si :
     # - Il n'est pas lui-même destinataire (mais peut acheter pour ses enfants)
     # - Le cadeau est visible pour lui ou pour un de ses enfants
@@ -108,6 +110,8 @@ class GiftIdeaPolicy < ApplicationPolicy
   end
 
   def mark_bought?
+    return false if record.hidden_status_for?(user)
+
     # Un utilisateur peut marquer comme "acheté" si :
     # - Il est l'acheteur (buyer) ou un de ses enfants est l'acheteur
     # - Ou le créateur/parent du créateur
@@ -122,6 +126,8 @@ class GiftIdeaPolicy < ApplicationPolicy
   end
 
   def cancel_reservation?
+    return false if record.hidden_status_for?(user)
+
     # Un utilisateur peut annuler l'achat si :
     # - Il est l'acheteur ou un de ses enfants est l'acheteur
     # - Le statut est "reserved" ou "shared"
@@ -139,6 +145,8 @@ class GiftIdeaPolicy < ApplicationPolicy
 
   # Annuler l'achat, y compris déjà marqué acheté
   def cancel_purchase?
+    return false if record.hidden_status_for?(user)
+
     return false unless record.status.in?(%w[reserved shared bought])
     return true if record.buyer_id == user.id
 

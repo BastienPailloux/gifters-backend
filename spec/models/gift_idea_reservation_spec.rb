@@ -116,4 +116,19 @@ RSpec.describe GiftIdea, 'réservation et statut affiché' do
       expect(idea.display_status_for(lea)).to eq(:available)
     end
   end
+
+  describe 'on a record failing validation' do
+    let(:outsider) { create(:user) }
+    let(:idea) { idea_for(outsider, alice) }
+
+    it 'still reserves, marks bought and cancels' do
+      expect(idea).not_to be_valid
+      idea.reserve!(carla)
+      expect(idea.reload.status).to eq('reserved')
+      idea.mark_bought!
+      expect(idea.reload.status).to eq('bought')
+      idea.cancel_reservation!
+      expect(idea.reload).to have_attributes(status: 'available', buyer_id: nil)
+    end
+  end
 end

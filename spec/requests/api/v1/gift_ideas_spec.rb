@@ -508,6 +508,21 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
   end
 
   describe "PUT /api/v1/gift_ideas/:id/mark_as_buying" do
+    context "when the idea no longer passes validation" do
+      let(:outsider) { create(:user) }
+      let(:stale_idea) do
+        idea = build(:gift_idea, created_by: outsider, recipients: [another_user])
+        idea.save!(validate: false)
+        idea
+      end
+
+      it "still reserves it" do
+        put "/api/v1/gift_ideas/#{stale_idea.id}/mark_as_buying", headers: headers
+        expect(response).to have_http_status(:ok)
+        expect(stale_idea.reload.status).to eq('reserved')
+      end
+    end
+
     context "when authenticated" do
       context "when the gift idea is visible to the user" do
         before { put "/api/v1/gift_ideas/#{gift_idea_for_another_user.id}/mark_as_buying", headers: headers }
