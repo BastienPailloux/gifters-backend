@@ -3,7 +3,7 @@
 <div class="flex flex-col gap-5">
   <h1 class="font-display text-3xl font-extrabold"><%= @gift_idea.title %></h1>
 
-  <%= render Ruban::SecretBandComponent.new(hidden_from: @gift_idea.recipients.map(&:name).to_sentence) %>
+  <%= render Ruban::SecretBandComponent.new.with_content(discussion_hidden_from(@gift_idea)) %>
 
   <%= render Ruban::DiscussionComponent.new(gift_idea: @gift_idea, viewer: current_user, comment: @comment) %>
 </div>

@@ -31,6 +31,10 @@ RSpec.describe 'Discussion on a gift', type: :request do
   end
 
   describe 'GET /cadeaux/:id/discussion' do
+    def secret_band
+      response.parsed_body.at_css('[role="note"]').text.squish
+    end
+
     it 'shows the gift and its discussion to a member of the circle' do
       wish.comments.create!(user: claire, body: 'Je la commande vendredi.')
       sign_in bob, scope: :user
@@ -39,6 +43,23 @@ RSpec.describe 'Discussion on a gift', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Draisienne', 'Discussion', 'Je la commande vendredi.')
+    end
+
+    it 'says above the discussion that the managed recipient and her parents do not see it' do
+      sign_in bob, scope: :user
+
+      get gift_idea_comments_path(wish)
+
+      expect(secret_band).to eq('Léa et ses parents ne voient pas ce qui suit.')
+    end
+
+    it 'names only the recipients themselves when none of them is managed' do
+      idea = build(:gift_idea, created_by: bob, recipients: [claire, alice]).tap { |i| i.save!(validate: false) }
+      sign_in bob, scope: :user
+
+      get gift_idea_comments_path(idea)
+
+      expect(secret_band).to eq('Alice et Claire ne voient pas ce qui suit.')
     end
 
     it 'answers 404 to the recipient\'s parent, to someone outside the circle and for an unknown gift' do
