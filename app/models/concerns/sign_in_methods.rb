@@ -13,6 +13,8 @@ module SignInMethods
 
     before_update :mark_password_set, if: :will_save_change_to_encrypted_password?
     before_update :unconfirm_on_email_change, if: :will_save_change_to_email?
+    # Every way of confirming (link, magic link, password reset) goes through it.
+    after_update :unlink_identities_on_confirmation, if: :just_confirmed?
   end
 
   class_methods do
@@ -37,8 +39,8 @@ module SignInMethods
   # Confirms the address after a magic link was used: it was received there.
   # An unconfirmed account may have been created by someone else with this
   # address (pre-hijacking): its password is discarded, which also ends the
-  # sessions and remember cookies salted with it, and the providers linked
-  # to it are unlinked. True if the password was discarded.
+  # sessions and remember cookies salted with it (its providers are unlinked
+  # by unlink_identities_on_confirmation). True if the password was discarded.
   def confirm_by_magic_link!
     @password_discarded = !confirmed? && password?
     return false if confirmed?
@@ -48,10 +50,7 @@ module SignInMethods
       self.password_set = false
     end
     skip_confirmation!
-    transaction do
-      save!(validate: false)
-      identities.destroy_all
-    end
+    save!(validate: false)
     @password_discarded
   end
 
@@ -66,14 +65,9 @@ module SignInMethods
 
   # The reset link was received at this address: it proves it (saved with
   # the new password, nothing is saved if the password is invalid).
-  # Taking back an unconfirmed account also unlinks its providers: whoever
-  # created it may have linked their own Google / Apple account.
   def reset_password(new_password, new_password_confirmation)
-    taking_back = new_password.present? && !confirmed?
-    skip_confirmation! if taking_back
-    saved = super
-    identities.destroy_all if saved && taking_back
-    saved
+    skip_confirmation! if new_password.present? && !confirmed?
+    super
   end
 
   private
@@ -90,6 +84,17 @@ module SignInMethods
     self.confirmation_token = nil
     self.confirmation_sent_at = nil
     magic_link_tokens.where(used_at: nil).delete_all
+  end
+
+  def just_confirmed?
+    saved_change_to_confirmed_at? && confirmed_at_before_last_save.nil? && confirmed_at.present?
+  end
+
+  # Providers linked while the address was not confirmed (e.g. before an
+  # e-mail change to someone else's address) may belong to whoever created
+  # the account: unlinked when the owner of the address confirms it.
+  def unlink_identities_on_confirmation
+    identities.destroy_all
   end
 
   def mark_password_set

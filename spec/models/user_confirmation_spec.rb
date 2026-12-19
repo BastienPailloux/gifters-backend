@@ -101,6 +101,30 @@ RSpec.describe User, 'e-mail confirmation (Devise :confirmable)', type: :model d
     expect(user.identities.reload.count).to eq(1)
   end
 
+  describe 'providers linked before the address was confirmed (pre-hijacking)' do
+    it 'unlinks them when the account is confirmed with the e-mailed link' do
+      attacker = create(:user, email: 'attacker@example.com')
+      create(:identity, user: attacker, uid: 'attacker-google')
+      attacker.update!(email: 'victim@example.com')
+      attacker.send_confirmation_instructions
+      token = ActionMailer::Base.deliveries.last.text_part.body.decoded[/confirmation_token=([\w-]+)/, 1]
+
+      described_class.confirm_by_token(token)
+
+      expect(attacker.reload).to be_confirmed
+      expect(attacker.identities).to be_empty
+    end
+
+    it 'keeps the identity of an account created through a provider (confirmed at creation)' do
+      user = described_class.new_without_password(name: 'Alix', email: 'alix@example.com')
+      user.identities.build(provider: 'apple', uid: 'a-1')
+      user.skip_confirmation!
+      user.save!
+
+      expect(user.reload.identities.count).to eq(1)
+    end
+  end
+
   describe 'e-mail change (pre-hijacking through a stale link)' do
     let(:user) { create(:user, :unconfirmed, email: 'attacker@example.com') }
 
