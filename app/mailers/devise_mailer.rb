@@ -33,13 +33,24 @@ class DeviseMailer < Devise::Mailer
     end
   end
 
+  # Confirmation of the address (web UI only, see User#send_confirmation_notification?).
+  def confirmation_instructions(record, token, opts = {})
+    @confirmation_url = user_confirmation_url(confirmation_token: token, **WebOrigin.url_options)
+    I18n.with_locale(mail_locale_for(record)) { super }
+  end
+
   private
+
+  def mail_locale_for(record)
+    locale = record.locale.to_s
+    I18n.available_locales.map(&:to_s).include?(locale) ? locale : I18n.default_locale
+  end
 
   # Nouvelle UI Rails (NEW_UI) : page de réinitialisation servie par Rails,
   # sinon celle du frontend React. Le même token marche sur les deux.
   def reset_password_url_for(token)
     if NewUi.enabled?
-      edit_user_password_url(reset_password_token: token)
+      edit_user_password_url(reset_password_token: token, **WebOrigin.url_options)
     else
       "#{@frontend_url}/reset-password?reset_password_token=#{token}"
     end

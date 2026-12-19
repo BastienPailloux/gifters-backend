@@ -1,0 +1,19 @@
+<% content_for :title, t(".title") %>
+
+<header>
+  <h1 class="font-display text-4xl font-extrabold tracking-tight"><%= t(".heading") %></h1>
+  <p class="mt-1.5 text-base text-encre-douce"><%= t(".intro") %></p>
+</header>
+
+<%= form_with url: magic_links_path, method: :post, class: "flex flex-col gap-[18px]" do %>
+  <div class="flex flex-col gap-1.5">
+    <%= label_tag :email, t(".email"), class: "text-sm font-semibold" %>
+    <%= render Ruban::InputComponent.new(name: "email", type: :email, id: "email", class: "w-full",
+                                         autocomplete: "email", required: true, autofocus: true,
+                                         placeholder: t(".email_placeholder")) %>
+  </div>
+  <%= render Ruban::ButtonComponent.new(type: :submit, class: "w-full") do %><%= t(".submit") %><% end %>
+<% end %>
+
+<%= link_to t(".back"), new_user_session_path,
+            class: "self-center p-2 text-[15px] font-semibold text-ruban hover:text-ruban-fonce" %>

@@ -128,3 +128,8 @@ group :test do
 end
 
 gem "rails-i18n", "~> 8.1"
+
+# Social sign in (web, Ruban): Google and Sign in with Apple via Devise :omniauthable
+gem 'omniauth-google-oauth2'
+gem 'omniauth-apple'
+gem 'omniauth-rails_csrf_protection'

@@ -1,0 +1,10 @@
+<% content_for :title, t(".title") %>
+
+<header>
+  <h1 class="font-display text-4xl font-extrabold tracking-tight"><%= t(".heading") %></h1>
+  <p class="mt-1.5 text-base text-encre-douce"><%= t(".intro", email: @magic_link.user.email) %></p>
+</header>
+
+<%= button_to t(".submit"), consume_magic_link_path(params[:token]), method: :post,
+              form: { class: "flex flex-col" },
+              class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:primary], "w-full") %>

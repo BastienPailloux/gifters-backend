@@ -2,6 +2,8 @@
 
 <section class="flex flex-col items-start gap-6">
   <h1 class="font-display text-4xl font-extrabold tracking-tight"><%= t(".greeting", name: current_user.name) %></h1>
+  <%= link_to t(".connections"), connections_path,
+              class: "text-[15px] font-semibold text-ruban hover:text-ruban-fonce" %>
   <%= button_to t(".sign_out"), destroy_user_session_path, method: :delete,
                 class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:secondary]) %>
 </section>

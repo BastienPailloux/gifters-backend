@@ -19,14 +19,30 @@ Rails.application.routes.draw do
     scope path_names: { new: 'nouveau', edit: 'modifier' } do
       devise_for :users,
                  path: '',
-                 only: %i[sessions passwords],
-                 controllers: { sessions: 'users/sessions', passwords: 'users/passwords' },
-                 path_names: { sign_in: 'connexion', sign_out: 'deconnexion', password: 'mot-de-passe' }
+                 only: %i[sessions passwords omniauth_callbacks confirmations],
+                 controllers: { sessions: 'users/sessions', passwords: 'users/passwords',
+                                omniauth_callbacks: 'users/omniauth_callbacks',
+                                confirmations: 'users/confirmations' },
+                 path_names: { sign_in: 'connexion', sign_out: 'deconnexion', password: 'mot-de-passe',
+                               confirmation: 'confirmation' }
     end
 
     devise_scope :user do
       get 'inscription' => 'users/registrations#new', as: :new_user_registration
       post 'inscription' => 'users/registrations#create', as: :user_registration
+    end
+
+    # Sign in by a single use link sent by e-mail ("lien magique").
+    get 'lien-magique' => 'users/magic_links#new', as: :new_magic_link
+    post 'lien-magique' => 'users/magic_links#create', as: :magic_links
+    get 'lien-magique/:token' => 'users/magic_links#show', as: :magic_link
+    post 'lien-magique/:token' => 'users/magic_links#consume', as: :consume_magic_link
+
+    # Profile, "Connexion" section: linked providers and password.
+    scope 'profil/connexion', as: :connections do
+      get '' => 'users/connections#show'
+      delete 'fournisseurs/:id' => 'users/connections#unlink', as: :identity
+      patch 'mot-de-passe' => 'users/connections#update_password', as: :password
     end
 
     get 'tableau-de-bord' => 'dashboards#show', as: :dashboard
@@ -38,6 +54,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1, defaults: { format: :json } do
       devise_for :users,
+                 skip: %i[omniauth_callbacks confirmations],
                  controllers: {
                    sessions: 'api/v1/sessions',
                    registrations: 'api/v1/registrations',

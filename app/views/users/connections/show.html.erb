@@ -1,0 +1,67 @@
+<% content_for :title, t(".title") %>
+
+<div class="flex max-w-xl flex-col gap-6">
+  <section class="flex flex-col gap-3 rounded-[28px] border border-trait bg-white p-6">
+    <h1 class="font-display text-[22px] font-extrabold"><%= t(".heading") %></h1>
+
+    <% Identity::PROVIDERS.each do |provider| %>
+      <% identity = @identities[provider] %>
+      <% kind = t("users.providers.#{provider}") %>
+      <div data-provider="<%= provider %>" class="flex min-h-11 items-center justify-between gap-3 text-[15px]">
+        <span><%= kind %></span>
+        <% if identity %>
+          <span class="flex items-center gap-3">
+            <%= render Ruban::PillComponent.new(tone: :sapin, size: :sm) do %><%= t(".linked") %><% end %>
+            <% if current_user.can_unlink?(identity) %>
+              <%= button_to t(".unlink"), connections_identity_path(identity), method: :delete,
+                            form: { data: { turbo_confirm: t(".unlink_confirm", kind: kind) } },
+                            class: "text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+            <% else %>
+              <span class="sr-only"><%= t(".last_method") %></span>
+            <% end %>
+          </span>
+        <% elsif current_user.confirmed? %>
+          <%= button_to t(".link"), omniauth_authorize_path(:user, provider), method: :post,
+                        data: { turbo: false },
+                        class: "text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% unless current_user.confirmed? %>
+      <p class="text-sm text-encre-douce"><%= t(".confirm_to_link") %></p>
+      <%= button_to t(".resend_confirmation"), user_confirmation_path, method: :post,
+                    params: { "user[email]" => current_user.email },
+                    class: "self-start text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+    <% end %>
+  </section>
+
+  <section class="flex flex-col gap-4 rounded-[28px] border border-trait bg-white p-6">
+    <h2 class="font-display text-[22px] font-extrabold"><%= t(".password") %></h2>
+    <% unless current_user.password? %>
+      <p class="text-sm text-encre-douce"><%= t(".no_password") %></p>
+    <% end %>
+
+    <%= render "users/shared/errors", resource: current_user %>
+
+    <%= form_with url: connections_password_path, scope: :user, method: :patch, class: "flex flex-col gap-4" do %>
+      <% if current_user.password? %>
+        <%= render "users/shared/field", scope: :user, attribute: :current_password, type: :password,
+                                         label: t(".current_password"),
+                                         options: { autocomplete: "current-password", required: true } %>
+      <% end %>
+      <%= render "users/shared/field", scope: :user, attribute: :password, type: :password,
+                                       label: t(".new_password"),
+                                       options: { autocomplete: "new-password", required: true,
+                                                  minlength: Devise.password_length.min } %>
+      <%= render "users/shared/field", scope: :user, attribute: :password_confirmation, type: :password,
+                                       label: t(".password_confirmation"),
+                                       options: { autocomplete: "new-password", required: true } %>
+      <%= render Ruban::ButtonComponent.new(type: :submit, class: "self-start") do %>
+        <%= current_user.password? ? t(".change_password") : t(".add_password") %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <%= link_to t(".back"), dashboard_path, class: "self-start text-[15px] font-semibold text-ruban hover:text-ruban-fonce" %>
+</div>
