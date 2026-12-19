@@ -112,5 +112,17 @@ RSpec.describe 'Web authentication (session)', type: :request do
       get dashboard_path
       expect(response).to redirect_to(new_user_session_path)
     end
+
+    it 'closes the WebSockets of the user when signing out (live discussions, GIF-11)' do
+      connections = instance_double(ActionCable::RemoteConnections::RemoteConnection, disconnect: nil)
+      remote = instance_double(ActionCable::RemoteConnections)
+      allow(ActionCable.server).to receive(:remote_connections).and_return(remote)
+      allow(remote).to receive(:where).with(current_user: user).and_return(connections)
+      sign_in_via_form
+
+      delete destroy_user_session_path
+
+      expect(connections).to have_received(:disconnect)
+    end
   end
 end
