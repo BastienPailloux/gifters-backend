@@ -24,7 +24,7 @@ RSpec.describe 'Sharing a wish list by link', type: :system do
   it 'lets a visitor without an account reserve then cancel, until the link is regenerated' do
     sign_in_claire
     click_on 'Créer un lien'
-    expect(page).to have_css('[role="status"]', text: 'Nouveau lien créé')
+    expect(page).to have_css('[role="status"]', text: 'Lien créé. Envoie-le')
     old_url = shared_url
 
     Capybara.using_session(:visitor) do

@@ -21,6 +21,7 @@ en:
       see_link: "See the link"
   list_share_links:
     create:
+      created: "Link created. Send it to your loved ones."
       regenerated: "New link created. The previous one no longer works."
     destroy:
       revoked: "Link disabled: nobody can open the list with it anymore."

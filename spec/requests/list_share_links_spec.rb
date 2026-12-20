@@ -27,8 +27,17 @@ RSpec.describe 'List share links', type: :request do
       expect { post list_share_link_path }.to change { claire.list_share_links.active.count }.from(0).to(1)
 
       expect(response).to redirect_to(dashboard_path)
-      expect(flash[:notice]).to eq(t_fr('list_share_links.create.regenerated'))
+      expect(flash[:notice]).to eq(t_fr('list_share_links.create.created'))
       expect(claire.list_share_link.created_by).to eq(claire)
+    end
+
+    it 'says the previous link stops working only when one was active' do
+      create(:list_share_link, owner: claire)
+      sign_in_as(claire)
+
+      post list_share_link_path
+
+      expect(flash[:notice]).to eq(t_fr('list_share_links.create.regenerated'))
     end
 
     it 'regenerates: the previous token stops working' do
