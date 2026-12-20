@@ -16,9 +16,7 @@ class GuestReservationsController < ApplicationController
     buyer = signed_in_or_new_guest
     return redirect_back_to_list(alert: t('list_shares.name_required')) unless buyer
 
-    return redirect_back_to_list(notice: t('list_shares.reserved')) if reserved_by?(wish, buyer)
-
-    wish.reserve!(buyer)
+    wish.reserve!(buyer) unless reserved_by?(wish, buyer)
     redirect_back_to_list(notice: t('list_shares.reserved'))
   rescue GiftIdea::Reservation::InvalidTransition
     redirect_back_to_list(alert: t('list_shares.already_reserved'))
