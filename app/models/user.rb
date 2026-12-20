@@ -33,6 +33,11 @@ class User < ApplicationRecord
   # Discussion sur les cadeaux (GIF-11)
   has_many :comments, dependent: :delete_all
 
+  # Lien de partage de la liste, sans compte (GIF-14)
+  has_many :list_share_links, foreign_key: :owner_id, inverse_of: :owner, dependent: :delete_all
+  has_many :created_list_share_links, class_name: 'ListShareLink', foreign_key: :created_by_id,
+                                      inverse_of: :created_by, dependent: :delete_all
+
   # Validations
   validates :name, presence: true
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :standard?
@@ -50,6 +55,28 @@ class User < ApplicationRecord
   before_destroy :leave_group_gifts, prepend: true
 
   # Methods
+  # The most recent active share link of the list.
+  def list_share_link
+    list_share_links.active.order(created_at: :desc, id: :desc).first
+  end
+
+  # New link: the previous ones stop working. The owner row is locked so that two
+  # concurrent regenerations leave a single active link.
+  def regenerate_list_share_link!(by:)
+    transaction do
+      lock!
+      revoke_active_list_share_links
+      list_share_links.create!(created_by: by)
+    end
+  end
+
+  def revoke_list_share_links!
+    transaction do
+      lock!
+      revoke_active_list_share_links
+    end
+  end
+
   def managed?
     account_type == 'managed'
   end
@@ -153,6 +180,11 @@ class User < ApplicationRecord
   end
 
   private
+
+  # One timestamp for the batch, no callbacks on ListShareLink.
+  def revoke_active_list_share_links
+    list_share_links.active.update_all(revoked_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   # Override des méthodes Devise pour désactiver les validations email/password pour les comptes managed
   def email_required?
