@@ -71,6 +71,23 @@ RSpec.describe Activity::Feed do
     expect(entries(limit: 2).size).to eq(2)
   end
 
+  it 'names the occasion only for a member of its circle, and groups the wishes as if it had none' do
+    other_circle = create(:group).tap { |g| create(:membership, user: claire, group: g) }
+    wedding = create(:occasion, :wedding, group: other_circle, title: 'Mariage secret')
+    wish(claire, occasion: wedding, at: 2.hours.ago)
+    wish(claire, at: 1.hour.ago)
+
+    expect(entries).to contain_exactly(have_attributes(occasion: nil, count: 2))
+  end
+
+  it 'preloads what the sentence needs' do
+    birthday = create(:occasion, :birthday, group: circle)
+    wish(claire, occasion: birthday)
+
+    entry = entries.find { |e| e.verb == 'wish_added' }
+    expect(entry.occasion.association(:celebrated_user)).to be_loaded
+  end
+
   it 'ignores activities older than the horizon' do
     wish(claire, at: (described_class::HORIZON + 1.day).ago)
 

@@ -13,7 +13,7 @@ class Membership < ApplicationRecord
   # Callbacks
   before_validation :set_default_role
   after_create :create_upcoming_birthday
-  after_create :record_member_joined
+  after_create :record_member_joined, unless: :founder?
   after_destroy :remove_upcoming_birthday
   after_destroy :leave_unseen_group_gifts
 
@@ -31,6 +31,11 @@ class Membership < ApplicationRecord
   end
 
   private
+
+  # Première adhésion d'un cercle : celle de son créateur, qui ne le « rejoint » pas.
+  def founder?
+    !Membership.where(group_id: group_id).where.not(id: id).exists?
+  end
 
   # « Sophie a rejoint Les copains de Toulouse » (GIF-15) ; oublié s'il quitte le cercle.
   def record_member_joined

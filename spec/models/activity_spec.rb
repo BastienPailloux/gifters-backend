@@ -69,6 +69,16 @@ RSpec.describe Activity do
         .to contain_exactly(have_attributes(actor: sophie, subject: gift))
     end
 
+    it 'records a participation only once when someone withdraws and comes back' do
+      gift = shared_gift_for(claire, organizer: marc)
+
+      gift.contribute!(sophie, 20)
+      gift.withdraw!(sophie)
+      gift.contribute!(sophie, 10)
+
+      expect(described_class.where(verb: 'group_gift_joined', actor: sophie).count).to eq(1)
+    end
+
     it 'records the organizer who starts a group gift with a share' do
       gift = gift_for(paul, claire, price: 100)
 
@@ -83,6 +93,14 @@ RSpec.describe Activity do
 
       expect(described_class.find_by(verb: 'member_joined'))
         .to have_attributes(actor: outsider, subject: membership, group: circle)
+    end
+
+    it 'records nothing for the first member, who created the circle' do
+      new_circle = create(:group)
+
+      create(:membership, :admin, user: claire, group: new_circle)
+
+      expect(described_class.where(group: new_circle)).to be_empty
     end
 
     it 'records a member joining through an invitation' do

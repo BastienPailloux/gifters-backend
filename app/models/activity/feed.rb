@@ -38,8 +38,19 @@ class Activity
                         .includes(:actor, :group, :subject)
                         .to_a
       gifts = records.map(&:subject).grep(GiftIdea)
-      ActiveRecord::Associations::Preloader.new(records: gifts, associations: :occasion).call
+      ActiveRecord::Associations::Preloader.new(records: gifts, associations: { occasion: :celebrated_user }).call
       records
+    end
+
+    # Occasion nommée dans la phrase : seulement celle d'un cercle du spectateur (un souhait vu
+    # par un autre cercle ne révèle pas le nom d'une occasion qui ne le concerne pas).
+    def occasion_of(gift)
+      occasion = gift.occasion
+      occasion if occasion && viewer_group_ids.include?(occasion.group_id)
+    end
+
+    def viewer_group_ids
+      @viewer_group_ids ||= Membership.where(user_id: @viewer.id).pluck(:group_id).to_set
     end
 
     def group(records)
@@ -61,14 +72,14 @@ class Activity
 
     # Seuls les souhaits se regroupent (par personne et occasion) ; le reste reste une ligne.
     def key_for(activity)
-      return [activity.actor_id, activity.verb, activity.subject.occasion_id] if activity.verb == 'wish_added'
+      return [activity.actor_id, activity.verb, occasion_of(activity.subject)&.id] if activity.verb == 'wish_added'
 
       [activity.id]
     end
 
     def new_entry(activity)
       Entry.new(verb: activity.verb, actor: activity.actor, subjects: [activity.subject], group: activity.group,
-                occasion: (activity.subject.occasion if activity.subject.is_a?(GiftIdea)), at: activity.created_at)
+                occasion: (occasion_of(activity.subject) if activity.subject.is_a?(GiftIdea)), at: activity.created_at)
     end
   end
 end
