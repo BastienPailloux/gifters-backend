@@ -6,6 +6,7 @@ fr:
     reserved: "C’est noté : tu t’en occupes."
     already_reserved: "Désolé, quelqu’un s’en occupe déjà."
     name_required: "Dis-nous ton prénom pour réserver."
+    name_too_long: "Ton prénom est trop long (50 caractères au plus)."
     email_invalid: "Cette adresse e-mail ne semble pas valide."
     cancelled: "Réservation annulée."
     cancel: "Annuler"

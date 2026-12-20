@@ -22,7 +22,7 @@
     <%= form_with url: public_list_reservations_path(@link.token), class: "flex flex-col gap-2" do |form| %>
       <%= form.hidden_field :gift_idea_id, value: wish.id, id: nil %>
       <% unless user_signed_in? %>
-        <%= form.text_field :name, value: current_guest&.name, required: current_guest.nil?,
+        <%= form.text_field :name, value: current_guest&.name, required: current_guest.nil?, maxlength: 50,
                             autocomplete: "given-name", id: nil,
                             placeholder: t("list_shares.name_label"), "aria-label": t("list_shares.name_label"),
                             class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>

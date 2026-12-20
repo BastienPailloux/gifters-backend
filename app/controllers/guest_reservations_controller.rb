@@ -61,7 +61,10 @@ class GuestReservationsController < ApplicationController
   end
 
   def invalid_guest_alert(guest)
-    guest.errors.include?(:contact_email) ? t('list_shares.email_invalid') : t('list_shares.name_required')
+    return t('list_shares.email_invalid') if guest.errors.include?(:contact_email)
+    return t('list_shares.name_too_long') if guest.errors.of_kind?(:name, :too_long)
+
+    t('list_shares.name_required')
   end
 
   def redirect_back_to_list(**flash)

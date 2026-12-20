@@ -278,6 +278,21 @@ RSpec.describe 'Guest reservations', type: :request do
     end
   end
 
+  describe 'a first name too long' do
+    it 'says the first name is too long, not missing, and reserves nothing' do
+      expect { reserve(name: 'a' * 51) }.not_to(change(User, :count))
+
+      expect(flash[:alert]).to eq(t_fr('list_shares.name_too_long'))
+      expect(wish.reload.status).to eq('available')
+    end
+
+    it 'caps the first name field at 50 characters' do
+      get public_list_path(link.token)
+
+      expect(response.body).to include('maxlength="50"')
+    end
+  end
+
   describe 'signing out on a shared computer' do
     it 'forgets the guest of the browser: the next visitor cannot cancel its reservations' do
       reserve
