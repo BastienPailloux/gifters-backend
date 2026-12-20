@@ -1,0 +1,41 @@
+fr:
+  list_shares:
+    not_found: "Ce lien n’est plus valide."
+    reserved_by_you: "Tu t’en occupes"
+    reserve: "Je m’en occupe"
+    reserved: "C’est noté : tu t’en occupes."
+    already_reserved: "Désolé, quelqu’un s’en occupe déjà."
+    name_required: "Dis-nous ton prénom pour réserver."
+    name_too_long: "Ton prénom est trop long (50 caractères au plus)."
+    email_invalid: "Cette adresse e-mail ne semble pas valide."
+    cancelled: "Réservation annulée."
+    cancel: "Annuler"
+    cancel_failed: "Impossible d’annuler cette réservation."
+    name_label: "Ton prénom"
+    email_label: "Ton e-mail (facultatif)"
+    show:
+      title: "La liste de %{name}"
+      heading: "La liste de %{name}"
+      intro: "Voici ce que %{name} aimerait recevoir."
+      empty: "Rien à offrir pour le moment."
+      approximate: "environ"
+      see_link: "Voir le lien"
+  list_share_links:
+    create:
+      created: "Lien créé. Envoie-le à tes proches."
+      regenerated: "Nouveau lien créé. L’ancien ne marche plus."
+    destroy:
+      revoked: "Lien désactivé\u00A0: plus personne ne peut ouvrir la liste avec."
+    section:
+      title: "Partager ma liste"
+      intro: "Un lien à envoyer à tes proches, sans qu’ils aient besoin d’un compte pour réserver un cadeau."
+      mine: "Ma liste"
+      for: "La liste de %{name}"
+      url_label: "Lien de la liste"
+      copy: "Copier"
+      copied: "Copié"
+      create: "Créer un lien"
+      regenerate: "Nouveau lien"
+      regenerate_confirm: "L’ancien lien ne marchera plus. Continuer\u00A0?"
+      revoke: "Désactiver"
+      revoke_confirm: "Plus personne ne pourra ouvrir la liste avec ce lien. Continuer\u00A0?"

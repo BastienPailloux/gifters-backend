@@ -1,0 +1,38 @@
+<section class="flex w-full max-w-md flex-col gap-3 rounded-ruban border border-trait bg-white p-4">
+  <h2 class="font-display text-xl font-extrabold"><%= t("list_share_links.section.title") %></h2>
+  <p class="text-sm text-encre-douce"><%= t("list_share_links.section.intro") %></p>
+
+  <% owners.each do |owner| %>
+    <% link = owner.list_share_link %>
+    <% owner_params = owner == current_user ? {} : { owner_id: owner.id } %>
+    <div class="flex flex-col gap-2" id="<%= dom_id(owner, :list_share) %>">
+      <h3 class="text-sm font-semibold">
+        <%= owner == current_user ? t("list_share_links.section.mine") : t("list_share_links.section.for", name: owner.name) %>
+      </h3>
+      <% if link %>
+        <% url = public_list_url(link.token, **WebOrigin.url_options) %>
+        <div class="flex gap-2" data-controller="clipboard" data-clipboard-text-value="<%= url %>">
+          <input type="text" readonly value="<%= url %>" data-testid="list-share-url"
+                 aria-label="<%= t("list_share_links.section.url_label") %>"
+                 class="h-10 min-w-0 flex-1 rounded-xl border border-trait px-3 text-[13px]">
+          <button type="button" data-action="clipboard#copy" data-clipboard-target="button"
+                  data-copied-label="<%= t("list_share_links.section.copied") %>"
+                  class="h-10 cursor-pointer rounded-xl bg-ruban px-3.5 text-sm font-semibold text-white">
+            <%= t("list_share_links.section.copy") %>
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1">
+          <%= button_to t("list_share_links.section.regenerate"), list_share_link_path, method: :post, params: owner_params,
+                        data: { turbo_confirm: t("list_share_links.section.regenerate_confirm") },
+                        class: "min-h-11 cursor-pointer text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+          <%= button_to t("list_share_links.section.revoke"), list_share_link_path, method: :delete, params: owner_params,
+                        data: { turbo_confirm: t("list_share_links.section.revoke_confirm") },
+                        class: "min-h-11 cursor-pointer text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+        </div>
+      <% else %>
+        <%= button_to t("list_share_links.section.create"), list_share_link_path, method: :post, params: owner_params,
+                      class: class_names(Ruban::ButtonComponent::BASE, Ruban::ButtonComponent::VARIANTS[:secondary]) %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

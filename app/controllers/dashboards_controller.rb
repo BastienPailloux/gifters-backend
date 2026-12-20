@@ -8,5 +8,7 @@ class DashboardsController < ApplicationController
   def show
     # Tirages au sort à venir (GIF-12) : l'e-mail « Voir mon tirage » mène ici.
     @secret_santa_occasions = Occasion.upcoming_for(current_user).where(secret_santa: true).includes(:group)
+    # Partage de la liste par lien (GIF-14) : moi, puis chaque profil géré.
+    @share_owners = [current_user] + current_user.children.managed.order(:name, :id)
   end
 end

@@ -9,6 +9,7 @@ module Childrenable
     # Scopes
     scope :standard, -> { where(account_type: 'standard') }
     scope :managed, -> { where(account_type: 'managed') }
+    scope :guest, -> { where(account_type: 'guest') }
   end
 
   # Méthodes d'instance

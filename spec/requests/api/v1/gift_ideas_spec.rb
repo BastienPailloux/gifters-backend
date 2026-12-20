@@ -720,6 +720,27 @@ RSpec.describe "Api::V1::GiftIdeas", type: :request do
       idea
     end
 
+    context "when a wish is reserved by a guest (shared list link)" do
+      let(:guest) { create(:guest_user) }
+
+      it "lets a non-recipient circle member free it with cancel_purchase" do
+        idea = wish(status: 'reserved', buyer: guest)
+        put "/api/v1/gift_ideas/#{idea.id}/cancel_purchase", headers: auth(bob)
+
+        expect(response).to have_http_status(200)
+        expect(idea.reload.status).to eq('available')
+        expect(idea.buyer_id).to be_nil
+      end
+
+      it "refuses the recipient" do
+        idea = wish(status: 'reserved', buyer: guest)
+        put "/api/v1/gift_ideas/#{idea.id}/cancel_purchase", headers: auth(alice)
+
+        expect(response).to have_http_status(:forbidden)
+        expect(idea.reload.status).to eq('reserved')
+      end
+    end
+
     context "when the recipient changes the recipients of her wish" do
       it "refuses to remove herself (422) and keeps the wish masked" do
         idea = wish(status: 'reserved', buyer: carla)

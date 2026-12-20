@@ -127,6 +127,7 @@ class GiftIdeaPolicy < ApplicationPolicy
     # - Le statut est "reserved" ou "shared"
     return false unless record.status.in?(%w[reserved shared])
     return true if record.buyer_id == user.id
+    return true if abandoned_guest_reservation?
 
     # Si un enfant est l'acheteur, le parent peut aussi annuler
     child_of_user?(record.buyer_id)
@@ -173,11 +174,19 @@ class GiftIdeaPolicy < ApplicationPolicy
 
     return false unless record.status.in?(%w[reserved shared bought])
     return true if record.buyer_id == user.id
+    return true if abandoned_guest_reservation?
 
     child_of_user?(record.buyer_id)
   end
 
   private
+
+  # Réservation faite par un invité (lien de liste, sans compte) : il ne peut pas revenir
+  # la libérer, donc un membre du cercle qui voit le souhait peut le faire (jamais le destinataire).
+  def abandoned_guest_reservation?
+    record.status == 'reserved' && record.buyer&.guest? &&
+      !record.is_recipient?(user) && record.visible_to?(user)
+  end
 
   # L'acheteur (ou son parent) peut modifier / supprimer une idée secrète, jamais un souhait :
   # sur un souhait, cela révélerait qu'il est réservé.

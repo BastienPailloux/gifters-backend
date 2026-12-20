@@ -18,7 +18,9 @@ class GiftIdea
       raise InvalidTransition, 'nothing to cancel' if status == 'available'
       return cancel_group_gift!(by: by) if status == 'shared' && by
 
-      persist_transition({ status: 'available', buyer: nil }, from: GiftIdea.where.not(status: 'available'))
+      # Statut et acheteur tels qu'ils ont été lus (et autorisés) : si le cadeau a changé de
+      # main entre-temps (annulé puis réservé par un autre, acheté), rien n'est effacé.
+      persist_transition({ status: 'available', buyer: nil }, from: GiftIdea.where(status: status, buyer_id: buyer_id))
     end
 
     def mark_bought!(user = buyer, by: nil)

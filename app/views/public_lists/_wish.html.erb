@@ -1,0 +1,37 @@
+<li class="flex flex-col gap-2 rounded-ruban border border-trait bg-white p-4" id="<%= dom_id(wish) %>">
+  <h2 class="font-display text-lg font-bold"><%= wish.title %></h2>
+  <% if wish.price.present? %>
+    <p class="text-sm text-encre-douce">
+      <%= t("list_shares.show.approximate") if wish.price_is_approximate %>
+      <%= t("ruban.amount", amount: number_with_precision(wish.price, precision: 2, strip_insignificant_zeros: true)) %>
+    </p>
+  <% end %>
+  <% if (url = safe_wish_url(wish.link)) %>
+    <%= link_to (wish.merchant.presence || t("list_shares.show.see_link")), url,
+                target: "_blank", rel: "noopener noreferrer nofollow", class: "text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+  <% end %>
+  <% note = wish.note.presence || wish.description.presence %>
+  <% if note %>
+    <p class="text-sm text-encre-douce"><%= note %></p>
+  <% end %>
+  <% if wish.status == "reserved" %>
+    <p class="text-sm font-semibold text-sapin"><%= t("list_shares.reserved_by_you") %></p>
+    <%= button_to t("list_shares.cancel"), public_list_reservation_path(@link.token, wish), method: :delete,
+                  class: "self-start text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+  <% else %>
+    <%= form_with url: public_list_reservations_path(@link.token), class: "flex flex-col gap-2" do |form| %>
+      <%= form.hidden_field :gift_idea_id, value: wish.id, id: nil %>
+      <% unless user_signed_in? %>
+        <%= form.text_field :name, value: current_guest&.name, required: current_guest.nil?, maxlength: 50,
+                            autocomplete: "given-name", id: nil,
+                            placeholder: t("list_shares.name_label"), "aria-label": t("list_shares.name_label"),
+                            class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
+        <%= form.email_field :email, autocomplete: "email", id: nil,
+                             placeholder: t("list_shares.email_label"), "aria-label": t("list_shares.email_label"),
+                             class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
+      <% end %>
+      <%= form.submit t("list_shares.reserve"),
+                      class: "self-start rounded-ruban bg-ruban px-4 py-2 text-sm font-semibold text-white hover:bg-ruban-fonce" %>
+    <% end %>
+  <% end %>
+</li>

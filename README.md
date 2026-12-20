@@ -17,6 +17,7 @@
 - 👥 Group and membership management - DONE
 - 🎁 Gift ideas and wishlists management - DONE
 - 👶 Managed accounts (children/dependents) - ONGOING
+- 🔗 Share a wish list by link, reservable without an account - DONE (web UI, GIF-14)
 - 📅 Events and reminders - NOT YET STARTED
 - 🔍 Search and filtering capabilities - NOT YET STARTED
 - 📊 RESTful API with comprehensive documentation
@@ -211,12 +212,13 @@ Here's a simplified overview of our database schema:
 ```
 users                # User accounts
   ├── parent_id      # Reference to parent user (for managed accounts)
-  ├── account_type   # 'standard' or 'managed'
+  ├── account_type   # 'standard', 'managed' or 'guest' (link visitor)
   ├── groups         # Groups that users belong to
   ├── memberships    # User membership in groups
   ├── gift_ideas     # Gift ideas created by users
   ├── events         # Events created by users
   ├── invitations    # Invitations to join a Group
+  ├── list_share_links # Revocable links to the wish list (GIF-14)
   └── children       # Child (managed) accounts
 ```
 

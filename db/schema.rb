@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -110,6 +110,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["jti"], name: "index_jwt_denylists_on_jti"
+  end
+
+  create_table "list_share_links", force: :cascade do |t|
+    t.bigint "owner_id", null: false
+    t.bigint "created_by_id", null: false
+    t.string "token", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_list_share_links_on_created_by_id"
+    t.index ["owner_id"], name: "index_list_share_links_on_owner_id"
+    t.index ["token"], name: "index_list_share_links_on_token", unique: true
   end
 
   create_table "magic_link_tokens", force: :cascade do |t|
@@ -374,6 +386,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
     t.string "confirmation_token"
     t.datetime "confirmed_at"
     t.datetime "confirmation_sent_at"
+    t.string "contact_email"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["newsletter_subscription"], name: "index_users_on_newsletter_subscription"
@@ -393,6 +406,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
   add_foreign_key "identities", "users", on_delete: :cascade
   add_foreign_key "invitations", "groups"
   add_foreign_key "invitations", "users", column: "created_by_id"
+  add_foreign_key "list_share_links", "users", column: "created_by_id"
+  add_foreign_key "list_share_links", "users", column: "owner_id"
   add_foreign_key "magic_link_tokens", "invitations", on_delete: :nullify
   add_foreign_key "magic_link_tokens", "users", on_delete: :cascade
   add_foreign_key "memberships", "groups"

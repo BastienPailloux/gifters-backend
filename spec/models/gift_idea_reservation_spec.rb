@@ -63,6 +63,25 @@ RSpec.describe GiftIdea, 'réservation et statut affiché' do
     it 'raises when already available' do
       expect { idea_for(alice, alice).cancel_reservation! }.to raise_error(GiftIdea::InvalidTransition)
     end
+
+    it 'never clears a reservation that changed hands since the record was loaded' do
+      idea = idea_for(alice, alice, status: 'reserved', buyer: bob)
+      stale = GiftIdea.find(idea.id)
+      idea.cancel_reservation!
+      idea.reserve!(carla)
+
+      expect { stale.cancel_reservation! }.to raise_error(GiftIdea::InvalidTransition)
+      expect(idea.reload).to have_attributes(status: 'reserved', buyer_id: carla.id)
+    end
+
+    it 'never clears a gift whose status changed since the record was loaded' do
+      idea = idea_for(alice, alice, status: 'reserved', buyer: bob)
+      stale = GiftIdea.find(idea.id)
+      idea.mark_bought!(bob)
+
+      expect { stale.cancel_reservation! }.to raise_error(GiftIdea::InvalidTransition)
+      expect(idea.reload).to have_attributes(status: 'bought', buyer_id: bob.id)
+    end
   end
 
   describe '#mark_bought!' do
