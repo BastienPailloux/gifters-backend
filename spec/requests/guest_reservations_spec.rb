@@ -62,6 +62,27 @@ RSpec.describe 'Guest reservations', type: :request do
       expect(wish.reload.status).to eq('available')
     end
 
+    it 'refuses an invalid e-mail from a new visitor: no guest, nothing reserved' do
+      expect { reserve(email: 'paul@') }.not_to change(User, :count)
+
+      expect(response).to redirect_to(public_list_path(link.token))
+      expect(flash[:alert]).to eq(t_fr('list_shares.email_invalid'))
+      expect(wish.reload.status).to eq('available')
+    end
+
+    it 'refuses an invalid e-mail from an existing guest: nothing reserved, guest unchanged' do
+      reserve
+      guest = wish.reload.buyer
+      other = create(:gift_idea, created_by: owner, recipients: [owner])
+
+      reserve(gift: other, name: 'Pierre', email: 'paul@')
+
+      expect(response).to redirect_to(public_list_path(link.token))
+      expect(flash[:alert]).to eq(t_fr('list_shares.email_invalid'))
+      expect(other.reload.status).to eq('available')
+      expect(guest.reload.name).to eq('Paul')
+    end
+
     it 'reuses the same guest for a second reservation' do
       other = create(:gift_idea, created_by: owner, recipients: [owner])
       reserve

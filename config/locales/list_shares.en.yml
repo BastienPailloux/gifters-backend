@@ -6,6 +6,7 @@ en:
     reserved: "Noted: you’re taking care of it."
     already_reserved: "Sorry, someone is already taking care of it."
     name_required: "Tell us your first name to reserve."
+    email_invalid: "This e-mail address does not look valid."
     cancelled: "Reservation cancelled."
     cancel: "Cancel"
     cancel_failed: "This reservation cannot be cancelled."

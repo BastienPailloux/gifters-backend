@@ -20,6 +20,8 @@ class GuestReservationsController < ApplicationController
     redirect_back_to_list(notice: t('list_shares.reserved'))
   rescue GiftIdea::Reservation::InvalidTransition
     redirect_back_to_list(alert: t('list_shares.already_reserved'))
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_back_to_list(alert: invalid_guest_alert(e.record))
   end
 
   def destroy
@@ -48,6 +50,10 @@ class GuestReservationsController < ApplicationController
     return if params[:name].to_s.strip.blank? && current_guest.nil?
 
     find_or_create_guest!(name: params[:name], contact_email: params[:email])
+  end
+
+  def invalid_guest_alert(guest)
+    guest.errors.include?(:contact_email) ? t('list_shares.email_invalid') : t('list_shares.name_required')
   end
 
   def redirect_back_to_list(**flash)
