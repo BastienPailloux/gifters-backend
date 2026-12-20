@@ -19,5 +19,13 @@ FactoryBot.define do
       confirmed_at { nil }
       association :parent, factory: :user
     end
+
+    # Factory pour un invité (partage de liste par lien, sans compte)
+    factory :guest_user do
+      email { nil }
+      password { nil }
+      account_type { "guest" }
+      confirmed_at { nil }
+    end
   end
 end

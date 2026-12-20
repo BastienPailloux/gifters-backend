@@ -38,9 +38,10 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :standard?
   validates :email, uniqueness: { allow_blank: true }, if: :managed?
   validates :password, presence: true, if: -> { standard? && password_required? }
-  validates :account_type, presence: true, inclusion: { in: %w[standard managed] }
+  validates :account_type, presence: true, inclusion: { in: %w[standard managed guest] }
   validates :parent_id, presence: true, if: :managed?
-  validates :parent_id, absence: true, if: :standard?
+  validates :parent_id, absence: true, if: -> { standard? || guest? }
+  validates :contact_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
 
   # Callbacks
   before_validation :set_default_account_type
@@ -51,6 +52,10 @@ class User < ApplicationRecord
   # Methods
   def managed?
     account_type == 'managed'
+  end
+
+  def guest?
+    account_type == 'guest'
   end
 
   def standard?
@@ -144,7 +149,7 @@ class User < ApplicationRecord
   end
 
   def inactive_message
-    managed? ? :account_managed : super
+    managed? || guest? ? :account_managed : super
   end
 
   private
@@ -163,7 +168,7 @@ class User < ApplicationRecord
   end
 
   def password_required?
-    return false if managed?
+    return false if managed? || guest?
     return false if persisted? && password.blank? && password_confirmation.blank?
     true
   end
