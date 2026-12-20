@@ -145,6 +145,13 @@ RSpec.describe "Api::V1::Groups", type: :request do
           expect(group.users).to include(user)
           expect(group.admin_users).to include(user)
         end
+
+        # GIF-15 : le créateur ne « rejoint » pas son propre cercle.
+        it "records no activity for the creator joining" do
+          group = Group.find(JSON.parse(response.body)['id'])
+
+          expect(Activity.where(group: group)).to be_empty
+        end
       end
 
       context "when the request is invalid" do

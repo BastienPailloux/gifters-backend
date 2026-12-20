@@ -3,6 +3,11 @@ class Membership < ApplicationRecord
   belongs_to :group
   has_many :activities, as: :subject, dependent: :delete_all
 
+  # Adhésion du créateur, à la création du cercle : il ne le « rejoint » pas (GIF-15). Dit par
+  # le chemin de création, jamais déduit de l'ordre des adhésions (si la sienne échoue, le
+  # premier invité doit quand même apparaître).
+  attribute :founder, :boolean, default: false
+
   # Constants
   ROLES = %w[member admin].freeze
 
@@ -31,11 +36,6 @@ class Membership < ApplicationRecord
   end
 
   private
-
-  # Première adhésion d'un cercle : celle de son créateur, qui ne le « rejoint » pas.
-  def founder?
-    !Membership.where(group_id: group_id).where.not(id: id).exists?
-  end
 
   # « Sophie a rejoint Les copains de Toulouse » (GIF-15) ; oublié s'il quitte le cercle.
   def record_member_joined

@@ -23,7 +23,7 @@ module Api
         @group.creator = @user || current_user
 
         if @group.save
-          @group.memberships.create(user: @user || current_user, role: 'admin')
+          @group.memberships.create(user: @user || current_user, role: 'admin', founder: true)
           render status: :created
         else
           render json: { errors: @group.errors.full_messages }, status: :unprocessable_entity

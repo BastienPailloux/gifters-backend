@@ -95,12 +95,22 @@ RSpec.describe Activity do
         .to have_attributes(actor: outsider, subject: membership, group: circle)
     end
 
-    it 'records nothing for the first member, who created the circle' do
+    it 'records nothing for the founder of a circle' do
       new_circle = create(:group)
 
-      create(:membership, :admin, user: claire, group: new_circle)
+      create(:membership, :admin, user: claire, group: new_circle, founder: true)
 
       expect(described_class.where(group: new_circle)).to be_empty
+    end
+
+    # Le créateur n'est pas déduit de l'ordre des adhésions : si la sienne a échoué, le premier
+    # invité arrive quand même.
+    it 'records the first member of a circle when they are not its founder' do
+      new_circle = create(:group)
+
+      create(:membership, user: claire, group: new_circle)
+
+      expect(described_class.where(group: new_circle, verb: 'member_joined')).to exist
     end
 
     it 'records a member joining through an invitation' do
