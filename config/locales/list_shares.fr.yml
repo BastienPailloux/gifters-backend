@@ -2,6 +2,15 @@ fr:
   list_shares:
     not_found: "Ce lien n’est plus valide."
     reserved_by_you: "Tu t’en occupes"
+    reserve: "Je m’en occupe"
+    reserved: "C’est noté : tu t’en occupes."
+    already_reserved: "Désolé, quelqu’un s’en occupe déjà."
+    name_required: "Dis-nous ton prénom pour réserver."
+    cancelled: "Réservation annulée."
+    cancel: "Annuler"
+    cancel_failed: "Impossible d’annuler cette réservation."
+    name_label: "Ton prénom"
+    email_label: "Ton e-mail (facultatif)"
     show:
       title: "La liste de %{name}"
       heading: "La liste de %{name}"

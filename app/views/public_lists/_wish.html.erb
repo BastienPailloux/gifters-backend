@@ -16,6 +16,19 @@
   <% end %>
   <% if wish.status == "reserved" %>
     <p class="text-sm font-semibold text-sapin"><%= t("list_shares.reserved_by_you") %></p>
+    <%= button_to t("list_shares.cancel"), public_list_reservation_path(@link.token, wish), method: :delete,
+                  class: "self-start text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+  <% else %>
+    <%= form_with url: public_list_reservations_path(@link.token), class: "flex flex-col gap-2" do |form| %>
+      <%= form.hidden_field :gift_idea_id, value: wish.id, id: nil %>
+      <%= form.text_field :name, required: true, autocomplete: "given-name", id: nil,
+                          placeholder: t("list_shares.name_label"), "aria-label": t("list_shares.name_label"),
+                          class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
+      <%= form.email_field :email, autocomplete: "email", id: nil,
+                           placeholder: t("list_shares.email_label"), "aria-label": t("list_shares.email_label"),
+                           class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
+      <%= form.submit t("list_shares.reserve"),
+                      class: "self-start rounded-ruban bg-ruban px-4 py-2 text-sm font-semibold text-white hover:bg-ruban-fonce" %>
+    <% end %>
   <% end %>
-  <%# Task 5: reservation form ("Je m'en occupe") for available wishes goes here. %>
 </li>

@@ -2,6 +2,15 @@ en:
   list_shares:
     not_found: "This link is no longer valid."
     reserved_by_you: "You’re taking care of it"
+    reserve: "I’ll take care of it"
+    reserved: "Noted: you’re taking care of it."
+    already_reserved: "Sorry, someone is already taking care of it."
+    name_required: "Tell us your first name to reserve."
+    cancelled: "Reservation cancelled."
+    cancel: "Cancel"
+    cancel_failed: "This reservation cannot be cancelled."
+    name_label: "Your first name"
+    email_label: "Your e-mail (optional)"
     show:
       title: "%{name}’s list"
       heading: "%{name}’s list"

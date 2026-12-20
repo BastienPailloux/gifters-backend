@@ -39,8 +39,9 @@ class GiftIdea
     class_methods do
       # Souhaits affichés sur la liste publique d'une personne (GIF-14) : le propriétaire est le
       # seul destinataire, disponibles, hors cadeau à plusieurs. Avec `reserved_by:` (un invité),
-      # s'ajoutent les souhaits de cette liste qu'il a lui-même réservés.
-      def on_public_list_of(owner, reserved_by: nil)
+      # s'ajoutent les souhaits de cette liste qu'il a lui-même réservés ; avec `any_reservation:`,
+      # tous les souhaits réservés (pour répondre « déjà réservé » plutôt que 404).
+      def on_public_list_of(owner, reserved_by: nil, any_reservation: false)
         only_owner = wishes.where(<<~SQL.squish, owner_id: owner.id)
           gift_ideas.group_gift_allowed = FALSE
           AND EXISTS (SELECT 1 FROM gift_recipients owner_recipients
@@ -48,6 +49,8 @@ class GiftIdea
           AND NOT EXISTS (SELECT 1 FROM gift_recipients other_recipients
                           WHERE other_recipients.gift_idea_id = gift_ideas.id AND other_recipients.user_id <> :owner_id)
         SQL
+        return only_owner.where(status: %w[available reserved]) if any_reservation
+
         listed = only_owner.where(status: 'available')
         reserved_by ? listed.or(only_owner.where(status: 'reserved', buyer_id: reserved_by.id)) : listed
       end

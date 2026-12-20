@@ -45,4 +45,14 @@ RSpec.describe GiftIdea, '.on_public_list_of' do
       expect(described_class.on_public_list_of(owner, reserved_by: guest)).to contain_exactly(available, mine)
     end
   end
+
+  describe 'any_reservation:' do
+    it 'adds the reserved wishes of the list, whoever reserved them' do
+      available = idea(created_by: owner, recipients: [owner])
+      taken = idea(created_by: owner, recipients: [owner], status: 'reserved', buyer: create(:guest_user))
+      idea(created_by: owner, recipients: [owner], status: 'bought', buyer: create(:guest_user))
+
+      expect(described_class.on_public_list_of(owner, any_reservation: true)).to contain_exactly(available, taken)
+    end
+  end
 end
