@@ -21,12 +21,15 @@
   <% else %>
     <%= form_with url: public_list_reservations_path(@link.token), class: "flex flex-col gap-2" do |form| %>
       <%= form.hidden_field :gift_idea_id, value: wish.id, id: nil %>
-      <%= form.text_field :name, required: true, autocomplete: "given-name", id: nil,
-                          placeholder: t("list_shares.name_label"), "aria-label": t("list_shares.name_label"),
-                          class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
-      <%= form.email_field :email, autocomplete: "email", id: nil,
-                           placeholder: t("list_shares.email_label"), "aria-label": t("list_shares.email_label"),
-                           class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
+      <% unless user_signed_in? %>
+        <%= form.text_field :name, value: current_guest&.name, required: current_guest.nil?,
+                            autocomplete: "given-name", id: nil,
+                            placeholder: t("list_shares.name_label"), "aria-label": t("list_shares.name_label"),
+                            class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
+        <%= form.email_field :email, autocomplete: "email", id: nil,
+                             placeholder: t("list_shares.email_label"), "aria-label": t("list_shares.email_label"),
+                             class: "rounded-ruban border border-trait px-3 py-2 text-sm" %>
+      <% end %>
       <%= form.submit t("list_shares.reserve"),
                       class: "self-start rounded-ruban bg-ruban px-4 py-2 text-sm font-semibold text-white hover:bg-ruban-fonce" %>
     <% end %>

@@ -30,6 +30,36 @@ RSpec.describe 'Public wish list', type: :request do
       expect(response.body).not_to include('Idée secrète', 'Déjà pris')
     end
 
+    it 'shows no name nor e-mail field to a signed-in member' do
+      create(:gift_idea, created_by: owner, recipients: [owner])
+      sign_in_as(stranger)
+
+      get public_list_path(link.token)
+
+      expect(response.parsed_body.css('input[name="name"], input[name="email"]')).to be_empty
+    end
+
+    it 'prefills the name, not required, for a returning guest' do
+      wish = create(:gift_idea, created_by: owner, recipients: [owner])
+      other = create(:gift_idea, created_by: owner, recipients: [owner])
+      post public_list_reservations_path(link.token), params: { gift_idea_id: wish.id, name: 'Paul' }
+
+      get public_list_path(link.token)
+
+      field = response.parsed_body.at_css("form input[name='name']")
+      expect(field['value']).to eq('Paul')
+      expect(field['required']).to be_nil
+      expect(other.reload.status).to eq('available')
+    end
+
+    it 'requires the name from a first-time visitor' do
+      create(:gift_idea, created_by: owner, recipients: [owner])
+
+      get public_list_path(link.token)
+
+      expect(response.parsed_body.at_css("input[name='name']")['required']).not_to be_nil
+    end
+
     it 'mentions neither discussion nor participation' do
       wish = create(:gift_idea, created_by: owner, recipients: [owner])
 

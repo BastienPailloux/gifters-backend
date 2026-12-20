@@ -12,6 +12,7 @@ module SharedListLink
     # Tokens are long but guessable by brute force: count unknown ones too (declared before set_link).
     rate_limit to: 60, within: 1.minute, name: 'public_list_lookups', with: -> { head :too_many_requests }
     before_action :no_index
+    helper_method :current_guest
 
     layout 'auth'
   end
