@@ -277,4 +277,17 @@ RSpec.describe 'Guest reservations', type: :request do
       expect(wish.reload.status).to eq('reserved')
     end
   end
+
+  describe 'signing out on a shared computer' do
+    it 'forgets the guest of the browser: the next visitor cannot cancel its reservations' do
+      reserve
+      sign_in_as(stranger)
+      delete destroy_user_session_path
+
+      delete public_list_reservation_path(link.token, wish)
+
+      expect(response).to have_http_status(:not_found)
+      expect(wish.reload.status).to eq('reserved')
+    end
+  end
 end
