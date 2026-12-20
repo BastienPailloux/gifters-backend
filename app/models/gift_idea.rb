@@ -13,6 +13,7 @@ class GiftIdea < ApplicationRecord
   # Relation many-to-many avec les destinataires
   has_many :gift_recipients, dependent: :destroy
   has_many :recipients, through: :gift_recipients, source: :user
+  has_many :activities, as: :subject, dependent: :delete_all
 
   # Constants
   STATUSES = %w[available reserved shared bought].freeze
@@ -33,6 +34,7 @@ class GiftIdea < ApplicationRecord
   # Callbacks
   before_validation :set_default_status
   before_validation :derive_merchant
+  after_create :record_wish_added, if: :wish?
 
   # Nom du marchand déduit d'un lien : hôte en minuscules sans « www. » initial.
   def self.merchant_from(link)
@@ -184,6 +186,11 @@ class GiftIdea < ApplicationRecord
     return unless merchant.blank? || merchant == self.class.merchant_from(link_was)
 
     self.merchant = self.class.merchant_from(link)
+  end
+
+  # « Claire a ajouté un souhait pour Noël » (GIF-15).
+  def record_wish_added
+    Activity.record!(actor: created_by, verb: 'wish_added', subject: self, group: occasion&.group)
   end
 
   def set_default_status

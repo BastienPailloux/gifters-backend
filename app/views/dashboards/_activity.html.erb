@@ -1,0 +1,12 @@
+<section class="flex w-full max-w-md flex-col gap-3 rounded-ruban border border-trait bg-white p-4">
+  <h2 class="font-display text-xl font-extrabold"><%= t(".title") %></h2>
+  <% if entries.any? %>
+    <ul class="flex flex-col gap-3">
+      <% entries.each do |entry| %>
+        <%= render Ruban::ActivityComponent.new(entry: entry) %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-sm text-encre-douce"><%= t(".empty") %></p>
+  <% end %>
+</section>

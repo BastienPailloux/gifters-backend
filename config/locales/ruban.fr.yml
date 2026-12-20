@@ -57,3 +57,13 @@ fr:
       close: "Fermer"
     locale_switcher:
       legend: "Langue"
+    # Fil « Dans tes cercles » (GIF-15).
+    activity:
+      wish_added_html:
+        one: "%{actor} a ajouté un souhait"
+        other: "%{actor} a ajouté %{count} souhaits"
+      wish_added_for_html:
+        one: "%{actor} a ajouté un souhait pour %{occasion}"
+        other: "%{actor} a ajouté %{count} souhaits pour %{occasion}"
+      group_gift_joined_html: "%{actor} participe à «\u00A0%{gift}\u00A0»"
+      member_joined_html: "%{actor} a rejoint %{group}"

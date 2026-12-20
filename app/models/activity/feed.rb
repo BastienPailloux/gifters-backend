@@ -1,0 +1,74 @@
+# frozen_string_literal: true
+
+class Activity
+  # Fil « Dans tes cercles » d'une personne (GIF-15) : ses activités visibles, de la plus récente
+  # à la plus ancienne, les souhaits ajoutés par une même personne pour une même occasion
+  # regroupés tant qu'ils se suivent à moins de WINDOW (« Claire a ajouté 3 souhaits pour Noël »).
+  # Le regroupement se fait après le filtrage : un souhait caché n'est jamais compté.
+  class Feed
+    WINDOW = 6.hours
+    HORIZON = 30.days
+    # Activités lues au plus, avant regroupement.
+    SCAN_LIMIT = 200
+
+    Entry = Struct.new(:verb, :actor, :subjects, :group, :occasion, :at, keyword_init: true) do
+      def count = subjects.size
+      def subject = subjects.first
+      # Instant de la plus ancienne activité du groupe, pour l'étendre de proche en proche.
+      attr_accessor :oldest_at
+    end
+
+    def initialize(viewer, limit: 10, now: Time.current)
+      @viewer = viewer
+      @limit = limit
+      @now = now
+    end
+
+    def entries
+      @entries ||= group(activities).first(@limit)
+    end
+
+    private
+
+    def activities
+      records = Activity.visible_to(@viewer)
+                        .where(created_at: (@now - HORIZON)..)
+                        .order(created_at: :desc, id: :desc)
+                        .limit(SCAN_LIMIT)
+                        .includes(:actor, :group, :subject)
+                        .to_a
+      gifts = records.map(&:subject).grep(GiftIdea)
+      ActiveRecord::Associations::Preloader.new(records: gifts, associations: :occasion).call
+      records
+    end
+
+    def group(records)
+      open = {}
+      records.each_with_object([]) do |activity, entries|
+        key = key_for(activity)
+        if within_window?(open[key], activity)
+          open[key].subjects << activity.subject
+        else
+          entries << (open[key] = new_entry(activity))
+        end
+        open[key].oldest_at = activity.created_at
+      end
+    end
+
+    def within_window?(entry, activity)
+      entry.present? && entry.oldest_at - activity.created_at <= WINDOW
+    end
+
+    # Seuls les souhaits se regroupent (par personne et occasion) ; le reste reste une ligne.
+    def key_for(activity)
+      return [activity.actor_id, activity.verb, activity.subject.occasion_id] if activity.verb == 'wish_added'
+
+      [activity.id]
+    end
+
+    def new_entry(activity)
+      Entry.new(verb: activity.verb, actor: activity.actor, subjects: [activity.subject], group: activity.group,
+                occasion: (activity.subject.occasion if activity.subject.is_a?(GiftIdea)), at: activity.created_at)
+    end
+  end
+end

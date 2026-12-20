@@ -8,6 +8,7 @@
       <%= render Ruban::SecretSantaComponent.for(occasion, viewer: current_user) %>
     </div>
   <% end %>
+  <%= render "dashboards/activity", entries: @activity_entries %>
   <%= render "dashboards/list_share", owners: @share_owners %>
   <%= link_to t(".connections"), connections_path,
               class: "text-[15px] font-semibold text-ruban hover:text-ruban-fonce" %>

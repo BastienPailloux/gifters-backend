@@ -1,6 +1,7 @@
 class Membership < ApplicationRecord
   belongs_to :user
   belongs_to :group
+  has_many :activities, as: :subject, dependent: :delete_all
 
   # Constants
   ROLES = %w[member admin].freeze
@@ -12,6 +13,7 @@ class Membership < ApplicationRecord
   # Callbacks
   before_validation :set_default_role
   after_create :create_upcoming_birthday
+  after_create :record_member_joined
   after_destroy :remove_upcoming_birthday
   after_destroy :leave_unseen_group_gifts
 
@@ -29,6 +31,11 @@ class Membership < ApplicationRecord
   end
 
   private
+
+  # « Sophie a rejoint Les copains de Toulouse » (GIF-15) ; oublié s'il quitte le cercle.
+  def record_member_joined
+    Activity.record!(actor: user, verb: 'member_joined', subject: self, group: group)
+  end
 
   def create_upcoming_birthday
     Occasion.ensure_birthday!(user, group_id) if user&.birthday

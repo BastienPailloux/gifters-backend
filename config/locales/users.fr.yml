@@ -50,6 +50,9 @@ fr:
         password: "Nouveau mot de passe"
         submit: "Changer mon mot de passe"
   dashboards:
+    activity:
+      title: "Dans tes cercles"
+      empty: "Rien de neuf dans tes cercles pour l’instant."
     show:
       title: "Tableau de bord · Gifters"
       greeting: "Bonjour %{name}"
