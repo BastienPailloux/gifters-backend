@@ -174,6 +174,7 @@ class GiftIdeaPolicy < ApplicationPolicy
 
     return false unless record.status.in?(%w[reserved shared bought])
     return true if record.buyer_id == user.id
+    return true if abandoned_guest_reservation?
 
     child_of_user?(record.buyer_id)
   end

@@ -363,6 +363,24 @@ RSpec.describe GiftIdeaPolicy, type: :policy do
         expect(policy_for(carla, idea).cancel_purchase?).to be(true)
         expect(policy_for(carla, idea).cancel_buying?).to be(true)
       end
+
+      context 'when reserved by a guest, through cancel_purchase? (API endpoint)' do
+        let(:guest) { create(:guest_user) }
+        let(:guest_idea) { idea_for(alice, alice, status: 'reserved', buyer: guest) }
+
+        it 'allows a non-recipient circle member to free it' do
+          expect(policy_for(bob, guest_idea).cancel_purchase?).to be(true)
+        end
+
+        it 'denies the recipient' do
+          expect(policy_for(alice, guest_idea).cancel_purchase?).to be(false)
+        end
+
+        it 'keeps a wish bought by a guest buyer-only' do
+          bought = idea_for(alice, alice, status: 'bought', buyer: guest)
+          expect(policy_for(bob, bought).cancel_purchase?).to be(false)
+        end
+      end
     end
 
     describe '#mark_bought?' do
