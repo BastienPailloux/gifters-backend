@@ -12,7 +12,7 @@ class GuestReservationsController < ApplicationController
   before_action :reject_owner
 
   def create
-    wish = GiftIdea.on_public_list_of(@link.owner, any_reservation: true).find(params.expect(:gift_idea_id))
+    wish = reservable_wish
     buyer = signed_in_or_new_guest
     return redirect_back_to_list(alert: t('list_shares.name_required')) unless buyer
 
@@ -35,6 +35,10 @@ class GuestReservationsController < ApplicationController
   end
 
   private
+
+  def reservable_wish
+    GiftIdea.on_public_list_of(@link.owner, any_reservation: true).find(params.expect(:gift_idea_id))
+  end
 
   def reserved_by?(wish, buyer)
     wish.status == 'reserved' && wish.buyer_id == buyer.id
