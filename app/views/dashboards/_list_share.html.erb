@@ -10,7 +10,7 @@
         <%= owner == current_user ? t("list_share_links.section.mine") : t("list_share_links.section.for", name: owner.name) %>
       </h3>
       <% if link %>
-        <% url = public_list_url(link.token) %>
+        <% url = public_list_url(link.token, **WebOrigin.url_options) %>
         <div class="flex gap-2" data-controller="clipboard" data-clipboard-text-value="<%= url %>">
           <input type="text" readonly value="<%= url %>" data-testid="list-share-url"
                  aria-label="<%= t("list_share_links.section.url_label") %>"

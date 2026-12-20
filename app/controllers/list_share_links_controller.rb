@@ -22,7 +22,7 @@ class ListShareLinksController < ApplicationController
 
   # Freshly loaded: regenerating locks the row, which refuses a record with unsaved changes.
   def set_owner
-    @owner = User.find(params.permit(:owner_id)[:owner_id].presence || current_user.id)
+    @owner = User.find(params[:owner_id].presence || current_user.id)
     raise ActiveRecord::RecordNotFound unless ListShareLink.manageable_by?(@owner, current_user)
   end
 end

@@ -131,5 +131,15 @@ RSpec.describe 'List share links', type: :request do
       expect(response.body).to include('Léo')
       expect(child.list_share_link).to be_nil
     end
+
+    it 'builds the shared URL on the web origin (WEB_ORIGIN), not the request host' do
+      allow(WebOrigin).to receive(:url_options).and_return(host: 'gifters.fr', protocol: 'https')
+      link = create(:list_share_link, owner: claire)
+      sign_in_as(claire)
+
+      get dashboard_path
+
+      expect(response.body).to include("https://gifters.fr/l/#{link.token}")
+    end
   end
 end
