@@ -59,6 +59,7 @@ Rails.application.routes.draw do
     get 'l/:token' => 'public_lists#show', as: :public_list
     post 'l/:token/reservations' => 'guest_reservations#create', as: :public_list_reservations
     delete 'l/:token/reservations/:gift_idea_id' => 'guest_reservations#destroy', as: :public_list_reservation
+    resource :list_share_link, path: 'partage-de-liste', only: %i[create destroy]
 
     # Cercle : page provisoire (l'écran complet arrive avec GIF-23) et son lien d'invitation.
     resources :groups, path: 'cercles', only: :show do

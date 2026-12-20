@@ -19,3 +19,21 @@ en:
       empty: "Nothing to give for now."
       approximate: "about"
       see_link: "See the link"
+  list_share_links:
+    create:
+      regenerated: "New link created. The previous one no longer works."
+    destroy:
+      revoked: "Link disabled: nobody can open the list with it anymore."
+    section:
+      title: "Share my list"
+      intro: "A link to send to your loved ones, so they can reserve a gift without an account."
+      mine: "My list"
+      for: "%{name}’s list"
+      url_label: "List link"
+      copy: "Copy"
+      copied: "Copied"
+      create: "Create a link"
+      regenerate: "New link"
+      regenerate_confirm: "The previous link will stop working. Continue?"
+      revoke: "Disable"
+      revoke_confirm: "Nobody will be able to open the list with this link anymore. Continue?"
