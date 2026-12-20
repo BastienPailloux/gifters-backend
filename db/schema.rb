@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "activities", force: :cascade do |t|
+    t.bigint "actor_id", null: false
+    t.string "verb", null: false
+    t.string "subject_type", null: false
+    t.bigint "subject_id", null: false
+    t.bigint "group_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_activities_on_actor_id"
+    t.index ["created_at"], name: "index_activities_on_created_at"
+    t.index ["group_id"], name: "index_activities_on_group_id"
+    t.index ["subject_type", "subject_id"], name: "index_activities_on_subject"
+  end
 
   create_table "comments", force: :cascade do |t|
     t.bigint "gift_idea_id", null: false
@@ -394,6 +408,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120100) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "activities", "groups", on_delete: :cascade
+  add_foreign_key "activities", "users", column: "actor_id", on_delete: :cascade
   add_foreign_key "comments", "gift_ideas", on_delete: :cascade
   add_foreign_key "comments", "users", on_delete: :cascade
   add_foreign_key "contributions", "gift_ideas", on_delete: :cascade

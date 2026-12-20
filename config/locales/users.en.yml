@@ -51,6 +51,9 @@ en:
         password: "New password"
         submit: "Change my password"
   dashboards:
+    activity:
+      title: "In your circles"
+      empty: "Nothing new in your circles yet."
     show:
       title: "Dashboard · Gifters"
       greeting: "Hello %{name}"

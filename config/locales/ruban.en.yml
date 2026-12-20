@@ -56,3 +56,13 @@ en:
       close: "Close"
     locale_switcher:
       legend: "Language"
+    # « Dans tes cercles » feed (GIF-15).
+    activity:
+      wish_added_html:
+        one: "%{actor} added a wish"
+        other: "%{actor} added %{count} wishes"
+      wish_added_for_html:
+        one: "%{actor} added a wish for %{occasion}"
+        other: "%{actor} added %{count} wishes for %{occasion}"
+      group_gift_joined_html: "%{actor} is chipping in for “%{gift}”"
+      member_joined_html: "%{actor} joined %{group}"

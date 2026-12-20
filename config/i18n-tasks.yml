@@ -39,6 +39,7 @@ ignore_unused:
   - 'users.omniauth_callbacks.{errors,link,sign_in}.*' # Users::OmniauthCallbacksController: outcome / failure of OmniauthAuthenticator
   - 'users.providers.*'  # t("users.providers.#{provider}")
   - 'occasions.secret_santa.errors.*' # Occasion::Draw::Error: t("occasions.secret_santa.errors.#{key}")
+  - 'ruban.activity.*'   # Ruban::ActivityComponent: t("ruban.activity.#{key}"), key from the verb
 
 # French formats overriding rails-i18n: English keeps the Rails defaults.
 ignore_missing:

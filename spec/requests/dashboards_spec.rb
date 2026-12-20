@@ -37,4 +37,31 @@ RSpec.describe 'Tableau de bord', type: :request do
 
     expect(response.body).not_to include('Noël en famille', 'Sans tirage')
   end
+
+  describe 'Dans tes cercles (GIF-15)' do
+    let(:bob) { people.second }
+    let(:claire) { people.third }
+
+    it 'shows the activity of the circles, grouped' do
+      christmas = create(:occasion, group: circle, title: 'Noël')
+      2.times { create(:gift_idea, created_by: claire, recipients: [claire], occasion: christmas) }
+      sign_in alice, scope: :user
+
+      get dashboard_path
+
+      expect(response.body).to include('Dans tes cercles', 'a ajouté 2 souhaits pour Noël')
+    end
+
+    # Critère d'acceptation : rien ne fuit un cadeau vers son destinataire.
+    it 'never tells the recipient about a group gift for them' do
+      gift = create(:gift_idea, created_by: bob, recipients: [alice], title: 'Maison de poupée', price: 80)
+      gift.start_group_gift!(bob, amount: 20)
+      gift.contribute!(claire, 30)
+      sign_in alice, scope: :user
+
+      get dashboard_path
+
+      expect(response.body).not_to include('Maison de poupée', 'participe')
+    end
+  end
 end

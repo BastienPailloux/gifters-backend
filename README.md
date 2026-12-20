@@ -99,7 +99,9 @@ stateless JWT and never reads the session.
   `SegmentedControl`, `ProductLinkField`, `GiftCard` (status via the
   `with_status` slot), `GroupGift` (pot of a shared gift), `Discussion`
   (live messages of a gift, with `Comment` and `CommentForm`), `SecretSanta`
-  (Secret Santa draw of an occasion: "Tu offres à Marc · budget 40 €").
+  (Secret Santa draw of an occasion: "Tu offres à Marc · budget 40 €"),
+  `Activity` (one line of the "Dans tes cercles" feed: "Claire a ajouté
+  3 souhaits pour Noël · il y a 2 h").
 - **Styleguide**: http://localhost:3000/styleguide (development and test only).
 
 ### Languages (FR / EN)
