@@ -55,6 +55,9 @@ Rails.application.routes.draw do
       post 'nouveau-lien' => 'invitations#request_renewal', as: :short_invitation_renewal
     end
 
+    # Liste de souhaits partagée par lien, sans compte (GIF-14).
+    get 'l/:token' => 'public_lists#show', as: :public_list
+
     # Cercle : page provisoire (l'écran complet arrive avec GIF-23) et son lien d'invitation.
     resources :groups, path: 'cercles', only: :show do
       resource :invitation_link, path: 'invitation', only: %i[create destroy], controller: 'group_invitation_links' do

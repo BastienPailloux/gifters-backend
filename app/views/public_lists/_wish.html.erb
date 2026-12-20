@@ -1,0 +1,21 @@
+<li class="flex flex-col gap-2 rounded-ruban border border-trait bg-white p-4" id="<%= dom_id(wish) %>">
+  <h2 class="font-display text-lg font-bold"><%= wish.title %></h2>
+  <% if wish.price.present? %>
+    <p class="text-sm text-encre-douce">
+      <%= t("list_shares.show.approximate") if wish.price_is_approximate %>
+      <%= t("ruban.amount", amount: number_with_precision(wish.price, precision: 2, strip_insignificant_zeros: true)) %>
+    </p>
+  <% end %>
+  <% if wish.link.present? && wish.link.match?(%r{\Ahttps?://}i) %>
+    <%= link_to (wish.merchant.presence || t("list_shares.show.see_link")), wish.link,
+                target: "_blank", rel: "noopener noreferrer nofollow", class: "text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
+  <% end %>
+  <% note = wish.note.presence || wish.description.presence %>
+  <% if note %>
+    <p class="text-sm text-encre-douce"><%= note %></p>
+  <% end %>
+  <% if wish.status == "reserved" %>
+    <p class="text-sm font-semibold text-sapin"><%= t("list_shares.reserved_by_you") %></p>
+  <% end %>
+  <%# Task 5: reservation form ("Je m'en occupe") for available wishes goes here. %>
+</li>

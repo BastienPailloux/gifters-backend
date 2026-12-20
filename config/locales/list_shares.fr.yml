@@ -1,0 +1,11 @@
+fr:
+  list_shares:
+    not_found: "Ce lien n’est plus valide."
+    reserved_by_you: "Tu t’en occupes"
+    show:
+      title: "La liste de %{name}"
+      heading: "La liste de %{name}"
+      intro: "Voici ce que %{name} aimerait recevoir."
+      empty: "Rien à offrir pour le moment."
+      approximate: "environ"
+      see_link: "Voir le lien"

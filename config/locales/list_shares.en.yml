@@ -1,0 +1,11 @@
+en:
+  list_shares:
+    not_found: "This link is no longer valid."
+    reserved_by_you: "You’re taking care of it"
+    show:
+      title: "%{name}’s list"
+      heading: "%{name}’s list"
+      intro: "Here is what %{name} would love to receive."
+      empty: "Nothing to give for now."
+      approximate: "about"
+      see_link: "See the link"

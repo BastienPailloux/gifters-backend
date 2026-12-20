@@ -20,6 +20,21 @@ class GiftIdea
         SQL
       }
 
+      # Souhaits affichés sur la liste publique d'une personne (GIF-14) : le propriétaire est le
+      # seul destinataire, disponibles, hors cadeau à plusieurs. Avec `reserved_by:` (un invité),
+      # s'ajoutent les souhaits de cette liste qu'il a lui-même réservés.
+      scope :on_public_list_of, lambda { |owner, reserved_by: nil|
+        only_owner = wishes.where(<<~SQL.squish, owner_id: owner.id)
+          gift_ideas.group_gift_allowed = FALSE
+          AND EXISTS (SELECT 1 FROM gift_recipients owner_recipients
+                      WHERE owner_recipients.gift_idea_id = gift_ideas.id AND owner_recipients.user_id = :owner_id)
+          AND NOT EXISTS (SELECT 1 FROM gift_recipients other_recipients
+                          WHERE other_recipients.gift_idea_id = gift_ideas.id AND other_recipients.user_id <> :owner_id)
+        SQL
+        listed = only_owner.where(status: 'available')
+        reserved_by ? listed.or(only_owner.where(status: 'reserved', buyer_id: reserved_by.id)) : listed
+      }
+
       # Scope principal pour les idées visibles par un utilisateur
       # Mirrors #visible_to? in SQL: a recipient sees only wishes FOR them (created by them
       # or by their parent), never secret ideas; bought gifts are only visible to their
