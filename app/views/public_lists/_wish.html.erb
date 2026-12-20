@@ -6,8 +6,8 @@
       <%= t("ruban.amount", amount: number_with_precision(wish.price, precision: 2, strip_insignificant_zeros: true)) %>
     </p>
   <% end %>
-  <% if wish.link.present? && wish.link.match?(%r{\Ahttps?://}i) %>
-    <%= link_to (wish.merchant.presence || t("list_shares.show.see_link")), wish.link,
+  <% if (url = safe_wish_url(wish.link)) %>
+    <%= link_to (wish.merchant.presence || t("list_shares.show.see_link")), url,
                 target: "_blank", rel: "noopener noreferrer nofollow", class: "text-sm font-semibold text-ruban hover:text-ruban-fonce" %>
   <% end %>
   <% note = wish.note.presence || wish.description.presence %>
