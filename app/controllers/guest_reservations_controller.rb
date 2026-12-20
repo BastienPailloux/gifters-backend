@@ -16,6 +16,8 @@ class GuestReservationsController < ApplicationController
     buyer = signed_in_or_new_guest
     return redirect_back_to_list(alert: t('list_shares.name_required')) unless buyer
 
+    return redirect_back_to_list(notice: t('list_shares.reserved')) if reserved_by?(wish, buyer)
+
     wish.reserve!(buyer)
     redirect_back_to_list(notice: t('list_shares.reserved'))
   rescue GiftIdea::Reservation::InvalidTransition
@@ -35,6 +37,10 @@ class GuestReservationsController < ApplicationController
   end
 
   private
+
+  def reserved_by?(wish, buyer)
+    wish.status == 'reserved' && wish.buyer_id == buyer.id
+  end
 
   def require_link
     render_not_found unless @link

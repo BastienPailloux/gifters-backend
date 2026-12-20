@@ -101,6 +101,23 @@ RSpec.describe 'Guest reservations', type: :request do
       expect(wish.reload.buyer).to eq(stranger)
     end
 
+    it 'answers reserved (not already reserved) when the guest re-reserves their own wish' do
+      reserve
+      reserve
+
+      expect(flash[:notice]).to eq(t_fr('list_shares.reserved'))
+      expect(flash[:alert]).to be_nil
+    end
+
+    it 'answers reserved when a signed-in member re-reserves their own wish' do
+      sign_in_as(stranger)
+      reserve
+      reserve
+
+      expect(flash[:notice]).to eq(t_fr('list_shares.reserved'))
+      expect(flash[:alert]).to be_nil
+    end
+
     it 'answers already reserved when the wish is taken between the lookup and the write' do
       allow_any_instance_of(GiftIdea).to receive(:reserve!).and_raise(GiftIdea::Reservation::InvalidTransition)
 
