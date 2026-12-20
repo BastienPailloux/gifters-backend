@@ -46,7 +46,9 @@ class User < ApplicationRecord
   validates :account_type, presence: true, inclusion: { in: %w[standard managed guest] }
   validates :parent_id, presence: true, if: :managed?
   validates :parent_id, absence: true, if: -> { standard? || guest? }
-  validates :contact_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  validates :contact_email, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { maximum: 254 }, allow_blank: true
+  # Typed by anyone on a public page (GIF-14), then shown to the circle.
+  validates :name, length: { maximum: 50 }, if: :guest?
 
   # Callbacks
   before_validation :set_default_account_type

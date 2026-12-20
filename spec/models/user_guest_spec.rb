@@ -16,6 +16,15 @@ RSpec.describe User, 'guest account' do
     expect(build(:guest_user, contact_email: 'a@b.fr')).to be_valid
   end
 
+  it 'limits the name of a guest, typed on a public page' do
+    expect(build(:guest_user, name: 'a' * 50)).to be_valid
+    expect(build(:guest_user, name: 'a' * 51)).not_to be_valid
+  end
+
+  it 'limits the contact e-mail of a guest' do
+    expect(build(:guest_user, contact_email: "#{'a' * 250}@b.fr")).not_to be_valid
+  end
+
   it 'rejects a malformed contact e-mail' do
     expect(build(:guest_user, contact_email: 'pas-un-mail')).not_to be_valid
   end
