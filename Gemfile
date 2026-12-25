@@ -12,7 +12,7 @@ gem 'rack-cors'
 gem "propshaft"
 
 # Tailwind CSS v4 for the Rails views [https://github.com/rails/tailwindcss-rails]
-gem "tailwindcss-rails", "~> 4.0"
+gem "tailwindcss-rails", "~> 4.7"
 
 # Reusable, testable view components [https://viewcomponent.org]
 gem "view_component"
