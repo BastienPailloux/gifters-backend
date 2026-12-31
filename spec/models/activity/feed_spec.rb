@@ -93,4 +93,30 @@ RSpec.describe Activity::Feed do
 
     expect(entries).to be_empty
   end
+
+  describe 'a window and some verbs (daily digest, GIF-16)' do
+    it 'keeps only the activities created in the window' do
+      wish(claire, at: 3.days.ago)
+      recent = wish(claire, at: 2.hours.ago)
+
+      found = entries(since: 1.day.ago, before: 1.hour.ago)
+
+      expect(found.flat_map(&:subjects)).to eq([recent])
+    end
+
+    it 'excludes the end of the window (the next digest starts there)' do
+      now = Time.current.change(usec: 0)
+      wish(claire, at: now)
+
+      expect(entries(since: now - 1.day, before: now)).to be_empty
+      expect(entries(since: now, before: now + 1.hour)).not_to be_empty
+    end
+
+    it 'keeps only the given verbs' do
+      wish(claire)
+      create(:membership, user: create(:user), group: circle)
+
+      expect(entries(verbs: %w[wish_added]).map(&:verb)).to eq(%w[wish_added])
+    end
+  end
 end

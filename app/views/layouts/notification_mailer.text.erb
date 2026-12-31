@@ -1,0 +1,9 @@
+<%= yield %>
+
+--
+<%= t("notification_mailer.footer.reason", preference: t("notifications.preferences.#{@preference}")) %>
+<%= t("notification_mailer.footer.unsubscribe") %>
+<%= @unsubscribe_url %>
+
+<%= t("notification_mailer.footer.settings") %>
+<%= @settings_url %>

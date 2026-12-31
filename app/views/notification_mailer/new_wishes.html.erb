@@ -1,0 +1,7 @@
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 28px; line-height: 1.1;"><%= t(".subject", count: @entries.sum(&:count)) %></h1>
+<ul style="margin: 20px 0 0; padding: 0; list-style: none;">
+  <% @entries.each do |entry| %>
+    <li style="margin: 0 0 8px; padding: 14px 16px; background: #F3EDE4; border-radius: 18px; font-size: 15px;"><%= wish_entry_sentence(entry) %></li>
+  <% end %>
+</ul>
+<%= render "notification_mailer/action", url: @url, label: t(".action") %>

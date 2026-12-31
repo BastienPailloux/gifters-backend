@@ -1,0 +1,10 @@
+<% content_for :title, t(".heading") %>
+
+<header class="flex flex-col gap-[18px]">
+  <h1 class="font-display text-[42px] font-extrabold leading-[1.05] tracking-tight"><%= t(".heading") %></h1>
+  <p class="text-base text-encre-douce"><%= t(".explanation") %></p>
+</header>
+
+<p class="mt-8">
+  <%= link_to t(".settings"), notification_settings_path, class: "font-semibold text-ruban hover:text-ruban-fonce" %>
+</p>

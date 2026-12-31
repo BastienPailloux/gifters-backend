@@ -4,7 +4,7 @@
 # Visible de qui voit le cadeau, jamais du destinataire ni des parents d'un destinataire géré
 # (GiftIdea#discussion_visible_to?). Diffusé en direct (Turbo Streams, DiscussionChannel) et
 # publié en `comment.created` pour les notifications « Messages sur les cadeaux que je suis »
-# (GIF-16, destinataires : #followers).
+# (GIF-16, Notification::Discussion, destinataires : #followers).
 class Comment < ApplicationRecord
   MAX_LENGTH = 2000
 
@@ -20,19 +20,12 @@ class Comment < ApplicationRecord
   after_create_commit -> { ActiveSupport::Notifications.instrument('comment.created', comment: self) }
   after_destroy_commit :broadcast_destroyed
 
-  # Qui suit le cadeau : son créateur, son acheteur (ou organisateur), les participants d'un
-  # cadeau à plusieurs et ceux qui ont déjà écrit, sauf l'auteur et quiconque ne voit plus
-  # la discussion.
+  # Qui suit le cadeau (GiftIdea#discussion_followers), sauf l'auteur.
   def followers
-    User.where(id: follower_ids - [user_id]).select { |follower| gift_idea.discussion_visible_to?(follower) }
+    gift_idea.discussion_followers.reject { |follower| follower.id == user_id }
   end
 
   private
-
-  def follower_ids
-    [gift_idea.created_by_id, gift_idea.buyer_id,
-     *gift_idea.contributions.pluck(:user_id), *gift_idea.comments.pluck(:user_id)].compact.uniq
-  end
 
   def author_sees_the_discussion
     return if gift_idea.nil? || user.nil?

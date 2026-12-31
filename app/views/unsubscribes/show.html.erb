@@ -1,0 +1,12 @@
+<% content_for :title, t(".title") %>
+
+<header class="flex flex-col gap-[18px]">
+  <h1 class="font-display text-[42px] font-extrabold leading-[1.05] tracking-tight"><%= t(".heading") %></h1>
+  <p class="text-base text-encre-douce"><%= t(".explanation", preference: t("notifications.preferences.#{@preference}")) %></p>
+</header>
+
+<%= form_with url: unsubscribe_path, method: :post, class: "mt-8" do %>
+  <%= hidden_field_tag :token, params[:token] %>
+  <%= hidden_field_tag :type, @preference %>
+  <%= render Ruban::ButtonComponent.new(type: :submit) do %><%= t(".confirm") %><% end %>
+<% end %>

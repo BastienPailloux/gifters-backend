@@ -12,6 +12,8 @@ class User < ApplicationRecord
 
   # Password, Google / Apple, magic links and e-mail confirmation (after devise: overrides it)
   include SignInMethods
+  # Rappels et notifications par e-mail (GIF-16)
+  include NotificationPreferences
 
   has_many :memberships, dependent: :destroy
   has_many :groups, through: :memberships

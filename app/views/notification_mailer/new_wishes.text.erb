@@ -1,0 +1,8 @@
+<%= t(".subject", count: @entries.sum(&:count)) %>
+
+<% @entries.each do |entry| -%>
+- <%= strip_tags(wish_entry_sentence(entry)) %>
+<% end -%>
+
+<%= t(".action") %>
+<%= @url %>
