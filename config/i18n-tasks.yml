@@ -40,6 +40,7 @@ ignore_unused:
   - 'users.providers.*'  # t("users.providers.#{provider}")
   - 'occasions.secret_santa.errors.*' # Occasion::Draw::Error: t("occasions.secret_santa.errors.#{key}")
   - 'ruban.activity.*'   # Ruban::ActivityComponent: t("ruban.activity.#{key}"), key from the verb
+  - 'notifications.preferences.*' # t("notifications.preferences.#{kind}"), Notification::PREFERENCES
 
 # French formats overriding rails-i18n: English keeps the Rails defaults.
 ignore_missing:

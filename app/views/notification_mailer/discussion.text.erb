@@ -1,0 +1,13 @@
+<%= t(".subject", title: @gift_idea.title, count: @comments.size) %>
+<% if @comments.size > NotificationMailer::MAX_MESSAGES -%>
+<%= t(".earlier", count: @comments.size - NotificationMailer::MAX_MESSAGES) %>
+<% end -%>
+<% @comments.last(NotificationMailer::MAX_MESSAGES).each do |comment| %>
+<%= comment.user.name %> :
+<%= comment.body %>
+<% end %>
+
+<%= t(".action") %>
+<%= @url %>
+
+<%= t(".secret") %>

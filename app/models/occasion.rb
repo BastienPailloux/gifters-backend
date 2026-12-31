@@ -12,6 +12,7 @@ class Occasion < ApplicationRecord
   belongs_to :celebrated_user, class_name: 'User', optional: true
   has_many :occasion_participants, dependent: :destroy
   has_many :gift_ideas, dependent: :nullify
+  has_many :notifications, as: :subject, dependent: :delete_all
 
   validates :kind, inclusion: { in: KINDS }
   validates :date, presence: true

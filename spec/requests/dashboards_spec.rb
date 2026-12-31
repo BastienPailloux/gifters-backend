@@ -17,6 +17,14 @@ RSpec.describe 'Tableau de bord', type: :request do
     people.each { |u| create(:membership, user: u, group: circle) }
   end
 
+  it 'links to the reminder settings (GIF-16)' do
+    sign_in alice, scope: :user
+
+    get dashboard_path
+
+    expect(response.parsed_body.at_css("a[href='#{notification_settings_path}']").text).to eq('Rappels')
+  end
+
   it 'shows the viewer’s own Secret Santa target for the upcoming occasions' do
     occasion.draw!
     target = occasion.secret_santa_assignments.find_by(giver: alice).receiver

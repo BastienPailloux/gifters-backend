@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -161,6 +161,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.datetime "updated_at", null: false
     t.index ["group_id"], name: "index_memberships_on_group_id"
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "kind", null: false
+    t.string "key", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject_type", "subject_id"], name: "index_notifications_on_subject"
+    t.index ["user_id", "key"], name: "index_notifications_on_user_id_and_key", unique: true
+    t.index ["user_id", "kind", "created_at"], name: "index_notifications_on_user_id_and_kind_and_created_at"
   end
 
   create_table "occasion_participants", force: :cascade do |t|
@@ -401,6 +415,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
     t.datetime "confirmed_at"
     t.datetime "confirmation_sent_at"
     t.string "contact_email"
+    t.boolean "notify_occasion_reminders", default: true, null: false
+    t.boolean "notify_new_wishes", default: true, null: false
+    t.boolean "notify_discussions", default: true, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["newsletter_subscription"], name: "index_users_on_newsletter_subscription"
@@ -428,6 +445,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   add_foreign_key "magic_link_tokens", "users", on_delete: :cascade
   add_foreign_key "memberships", "groups"
   add_foreign_key "memberships", "users"
+  add_foreign_key "notifications", "users", on_delete: :cascade
   add_foreign_key "occasion_participants", "occasions"
   add_foreign_key "occasion_participants", "users"
   add_foreign_key "occasions", "groups"

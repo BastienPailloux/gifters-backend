@@ -45,6 +45,15 @@ Rails.application.routes.draw do
       patch 'mot-de-passe' => 'users/connections#update_password', as: :password
     end
 
+    # Profile, "Rappels" section (GIF-16): the three notification switches.
+    get 'profil/rappels' => 'users/notification_settings#show', as: :notification_settings
+    patch 'profil/rappels' => 'users/notification_settings#update'
+
+    # One click unsubscribe from a type of e-mail (GIF-16), signed token, no session needed.
+    # GET shows a button (mail scanners prefetch links); POST is also the RFC 8058 one click target.
+    get 'desinscription' => 'unsubscribes#show', as: :unsubscribe
+    post 'desinscription' => 'unsubscribes#create'
+
     get 'tableau-de-bord' => 'dashboards#show', as: :dashboard
 
     # Invitations v2 (GIF-13) : lien court gifters.fr/i/<code> (page Bienvenue, rejoindre en

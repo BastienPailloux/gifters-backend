@@ -1,0 +1,12 @@
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', Arial, sans-serif; font-size: 28px; line-height: 1.1;"><%= t(".subject", title: @gift_idea.title, count: @comments.size) %></h1>
+<% if @comments.size > NotificationMailer::MAX_MESSAGES %>
+  <p style="margin: 16px 0 0; font-size: 14px; color: #6B6573;"><%= t(".earlier", count: @comments.size - NotificationMailer::MAX_MESSAGES) %></p>
+<% end %>
+<% @comments.last(NotificationMailer::MAX_MESSAGES).each do |comment| %>
+  <div style="margin: 16px 0 0; padding: 14px 16px; background: #F3EDE4; border-radius: 18px;">
+    <p style="margin: 0; font-size: 14px; font-weight: 600;"><%= comment.user.name %></p>
+    <p style="margin: 4px 0 0; font-size: 15px; white-space: pre-line;"><%= comment.body %></p>
+  </div>
+<% end %>
+<%= render "notification_mailer/action", url: @url, label: t(".action") %>
+<p style="font-size: 13px; color: #6B6573;"><%= t(".secret") %></p>

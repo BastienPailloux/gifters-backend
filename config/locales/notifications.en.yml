@@ -1,0 +1,60 @@
+en:
+  notifications:
+    preferences:
+      occasion_reminder: "Occasion in 30 days and 7 days"
+      new_wishes: "New wishes in my circles"
+      discussion: "Messages on the gifts I follow"
+  notification_mailer:
+    footer:
+      reason: "You get this e-mail because the “%{preference}” reminder is on."
+      unsubscribe: "Unsubscribe from these e-mails"
+      settings: "Manage my reminders"
+    occasion_reminder:
+      badge: "Reminder"
+      subject:
+        one: "%{title} tomorrow"
+        other: "%{title} in %{count} days"
+      pitch: "A good time to look at the lists and reserve a gift."
+      action: "See the lists"
+    new_wishes:
+      subject:
+        one: "A new wish in your circles"
+        other: "%{count} new wishes in your circles"
+      action: "See in Gifters"
+    discussion:
+      subject:
+        one: "New message on “%{title}”"
+        other: "%{count} new messages on “%{title}”"
+      earlier:
+        one: "… and one earlier message."
+        other: "… and %{count} earlier messages."
+      action: "Reply"
+      secret: "The recipients of the gift do not see this discussion."
+  users:
+    notification_settings:
+      show:
+        title: "Reminders · Gifters"
+        heading: "Reminders"
+        explanation: "By e-mail. New wishes come in a single daily summary."
+        save: "Save"
+      update:
+        updated: "Reminders saved."
+        failed: "Your reminders could not be saved right now."
+  dashboards:
+    show:
+      notification_settings: "Reminders"
+  unsubscribes:
+    show:
+      title: "Unsubscribe · Gifters"
+      heading: "Stop these e-mails?"
+      explanation: "You will no longer get the “%{preference}” reminder. You can turn it back on in your profile."
+      confirm: "Unsubscribe"
+    done:
+      title: "Unsubscribe · Gifters"
+      heading: "Done"
+      explanation: "You will no longer get the “%{preference}” reminder."
+      settings: "Manage my reminders"
+    not_found:
+      heading: "This link is no longer valid"
+      explanation: "You can still manage your reminders from your profile."
+      settings: "Manage my reminders"

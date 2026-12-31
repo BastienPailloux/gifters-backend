@@ -18,10 +18,14 @@ class Activity
       attr_accessor :oldest_at
     end
 
-    def initialize(viewer, limit: 10, now: Time.current)
+    # `since` / `before` : fenêtre [since, before[ (par défaut les HORIZON derniers jours) ; `verbs` :
+    # les seuls types gardés. Le récapitulatif quotidien des nouveaux souhaits (GIF-16) s'en sert.
+    def initialize(viewer, limit: 10, since: HORIZON.ago, before: nil, verbs: Activity::VERBS)
       @viewer = viewer
       @limit = limit
-      @now = now
+      @since = since
+      @before = before
+      @verbs = verbs
     end
 
     def entries
@@ -32,7 +36,7 @@ class Activity
 
     def activities
       records = Activity.visible_to(@viewer)
-                        .where(created_at: (@now - HORIZON)..)
+                        .where(verb: @verbs, created_at: @since...@before)
                         .order(created_at: :desc, id: :desc)
                         .limit(SCAN_LIMIT)
                         .includes(:actor, :group, :subject)

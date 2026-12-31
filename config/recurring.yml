@@ -21,3 +21,12 @@ production:
     class: MagicLinkTokensCleanupJob
     queue: default
     schedule: every day at 4am
+  # Rappels et récapitulatif des nouveaux souhaits (GIF-16), en UTC : 8 h / 9 h à Paris.
+  occasion_reminders:
+    class: OccasionRemindersJob
+    queue: default
+    schedule: every day at 7am
+  new_wishes_digest:
+    class: NewWishesDigestJob
+    queue: default
+    schedule: every day at 7:30am

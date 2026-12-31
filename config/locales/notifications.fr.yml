@@ -1,0 +1,60 @@
+fr:
+  notifications:
+    preferences:
+      occasion_reminder: "Occasion dans 30 jours et 7 jours"
+      new_wishes: "Nouveaux souhaits dans mes cercles"
+      discussion: "Messages sur les cadeaux que je suis"
+  notification_mailer:
+    footer:
+      reason: "Tu reçois cet e-mail car le rappel «\u00A0%{preference}\u00A0» est activé."
+      unsubscribe: "Me désinscrire de ces e-mails"
+      settings: "Gérer mes rappels"
+    occasion_reminder:
+      badge: "Rappel"
+      subject:
+        one: "%{title} demain"
+        other: "%{title} dans %{count}\u00A0jours"
+      pitch: "C’est le bon moment pour regarder les listes et réserver un cadeau."
+      action: "Voir les listes"
+    new_wishes:
+      subject:
+        one: "Un nouveau souhait dans tes cercles"
+        other: "%{count} nouveaux souhaits dans tes cercles"
+      action: "Voir dans Gifters"
+    discussion:
+      subject:
+        one: "Nouveau message sur «\u00A0%{title}\u00A0»"
+        other: "%{count} nouveaux messages sur «\u00A0%{title}\u00A0»"
+      earlier:
+        one: "… et un message plus ancien."
+        other: "… et %{count} messages plus anciens."
+      action: "Répondre"
+      secret: "Les destinataires du cadeau ne voient pas cette discussion."
+  users:
+    notification_settings:
+      show:
+        title: "Rappels · Gifters"
+        heading: "Rappels"
+        explanation: "Par e-mail. Les nouveaux souhaits arrivent en un seul récapitulatif par jour."
+        save: "Enregistrer"
+      update:
+        updated: "Rappels enregistrés."
+        failed: "Impossible d’enregistrer tes rappels pour l’instant."
+  dashboards:
+    show:
+      notification_settings: "Rappels"
+  unsubscribes:
+    show:
+      title: "Désinscription · Gifters"
+      heading: "Ne plus recevoir ces e-mails ?"
+      explanation: "Tu ne recevras plus le rappel «\u00A0%{preference}\u00A0». Tu pourras le réactiver dans ton profil."
+      confirm: "Me désinscrire"
+    done:
+      title: "Désinscription · Gifters"
+      heading: "C’est fait"
+      explanation: "Tu ne recevras plus le rappel «\u00A0%{preference}\u00A0»."
+      settings: "Gérer mes rappels"
+    not_found:
+      heading: "Ce lien n’est plus valide"
+      explanation: "Tu peux toujours gérer tes rappels depuis ton profil."
+      settings: "Gérer mes rappels"

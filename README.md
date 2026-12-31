@@ -251,6 +251,7 @@ users                # User accounts
 - **Solid Queue**: Active Job backend (production), run by the `worker` process (`bin/jobs`)
 - **Solid Cable**: Action Cable / Turbo Streams adapter (production)
 - Both store their data in the primary PostgreSQL database
+- **Reminders and notifications by email** (`NEW_UI` only): daily recurring jobs in `config/recurring.yml` (`OccasionRemindersJob` for occasions in 30 and 7 days, `NewWishesDigestJob` for the daily digest of new wishes), discussion notifications grouped 10 minutes after a message; idempotent (`notifications` table, one key per person), one click unsubscribe, three switches per user at `/profil/rappels`
 
 ### API & Views
 - **Jbuilder**: JSON template engine for API responses
