@@ -15,6 +15,8 @@ class NotificationMailer < ApplicationMailer
   MAX_MESSAGES = 5
 
   def occasion_reminder(notification)
+    return unless wanted?(notification)
+
     @occasion = notification.subject
     @days = @occasion.days_until
     return if @days < 1
@@ -25,6 +27,8 @@ class NotificationMailer < ApplicationMailer
   end
 
   def new_wishes(notification)
+    return unless wanted?(notification)
+
     since, before = notification.data.values_at('since', 'before').map { |time| Time.zone.parse(time) }
     @entries = Notification::NewWishesDigest.entries(notification.user, since: since, before: before)
     return if @entries.empty?
@@ -35,7 +39,7 @@ class NotificationMailer < ApplicationMailer
 
   def discussion(notification)
     @gift_idea = notification.subject
-    return unless @gift_idea.discussion_visible_to?(notification.user)
+    return unless wanted?(notification) && @gift_idea.discussion_visible_to?(notification.user)
 
     @comments = Notification::Discussion.comments_for(notification)
     return if @comments.empty?
@@ -45,6 +49,11 @@ class NotificationMailer < ApplicationMailer
   end
 
   private
+
+  # L'interrupteur a pu être coupé entre l'enregistrement et l'envoi.
+  def wanted?(notification)
+    Notification.enabled_for?(notification.user, notification.kind)
+  end
 
   def deliver(notification)
     @user = notification.user

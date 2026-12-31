@@ -44,7 +44,7 @@ RSpec.describe Ruban::CountdownComponent, type: :component, locale: :fr do
     end
 
     it 'passes the translations to the browser' do
-      render_inline(described_class.new(on: Date.new(2026, 12, 25)))
+      travel_to(Date.new(2026, 12, 18)) { render_inline(described_class.new(on: Date.new(2026, 12, 25))) }
 
       labels = JSON.parse(page.find('[data-controller="countdown"]')['data-countdown-labels-value'])
       expect(labels).to eq(I18n.t('ruban.countdown.label', locale: :fr).stringify_keys

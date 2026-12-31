@@ -9,8 +9,11 @@ module Users
     def show; end
 
     def update
-      current_user.update!(settings_params)
-      redirect_to notification_settings_path, notice: t('.updated'), status: :see_other
+      if current_user.update(settings_params)
+        redirect_to notification_settings_path, notice: t('.updated'), status: :see_other
+      else
+        redirect_to notification_settings_path, alert: t('.failed'), status: :see_other
+      end
     end
 
     private

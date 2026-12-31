@@ -39,6 +39,7 @@ en:
         save: "Save"
       update:
         updated: "Reminders saved."
+        failed: "Your reminders could not be saved right now."
   dashboards:
     show:
       notification_settings: "Reminders"

@@ -39,6 +39,7 @@ fr:
         save: "Enregistrer"
       update:
         updated: "Rappels enregistrés."
+        failed: "Impossible d’enregistrer tes rappels pour l’instant."
   dashboards:
     show:
       notification_settings: "Rappels"

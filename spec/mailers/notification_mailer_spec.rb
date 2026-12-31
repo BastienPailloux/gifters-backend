@@ -70,6 +70,12 @@ RSpec.describe NotificationMailer, type: :mailer do
       expect(mail.subject).to eq('Noël in 30 days')
     end
 
+    it 'sends nothing once the person turned the reminder off' do
+      camille.update!(notify_occasion_reminders: false)
+
+      expect(mail.message).to be_a(ActionMailer::Base::NullMail)
+    end
+
     it 'sends nothing once the occasion is past' do
       occasion.update!(date: Date.current - 1)
 

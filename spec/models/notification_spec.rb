@@ -30,7 +30,7 @@ RSpec.describe Notification, type: :model do
 
       again = -> { described_class.deliver_once!(user: user, kind: 'occasion_reminder', key: 'k1', subject: occasion) }
 
-      expect(again).not_to(change { enqueued_jobs.size })
+      expect { again.call }.not_to(change { enqueued_jobs.size })
       expect(again.call).to be_nil
       expect(described_class.count).to eq(1)
     end
@@ -54,7 +54,7 @@ RSpec.describe Notification, type: :model do
     it 'e-mails it by default' do
       deliver = -> { described_class.deliver_once!(user: user, kind: 'occasion_reminder', key: 'k', subject: occasion) }
 
-      expect(deliver).to have_enqueued_mail(NotificationMailer, :occasion_reminder)
+      expect { deliver.call }.to have_enqueued_mail(NotificationMailer, :occasion_reminder)
     end
   end
 

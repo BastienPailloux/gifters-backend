@@ -63,10 +63,35 @@ RSpec.describe 'Désinscription', type: :request do
       ActionController::Base.allow_forgery_protection = false
     end
 
+    it 'works for an account that no longer passes a later validation' do
+      user.update_column(:name, '') # rubocop:disable Rails/SkipsModelValidations
+
+      post unsubscribe_path, params: { token: token, type: 'discussion' }
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.notify_discussions).to be(false)
+    end
+
     it 'refuses an invalid link' do
       post unsubscribe_path, params: { token: 'forged', type: 'discussion' }
 
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'rate limit' do
+    before { allow(UnsubscribesController.cache_store).to receive(:increment).and_return(1000) }
+
+    it 'throttles the page past the limit' do
+      get unsubscribe_path(token: token, type: 'new_wishes')
+
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it 'never throttles the one click POST (mail providers send many from few IPs)' do
+      post unsubscribe_path, params: { token: token, type: 'discussion' }
+
+      expect(response).to have_http_status(:ok)
     end
   end
 end

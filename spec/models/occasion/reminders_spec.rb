@@ -106,4 +106,14 @@ RSpec.describe Occasion::Reminders, type: :model do
 
     expect(reminded).to contain_exactly(camille)
   end
+
+  it 'never reminds the celebrated parent through their managed child' do
+    lea = create(:managed_user, name: 'Léa', parent: marc)
+    create(:membership, user: lea, group: circle)
+    create(:occasion, group: circle, kind: 'birthday', title: nil, celebrated_user: marc, date: today + 7)
+
+    deliver
+
+    expect(reminded).to contain_exactly(camille)
+  end
 end

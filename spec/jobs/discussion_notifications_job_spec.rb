@@ -22,4 +22,11 @@ RSpec.describe DiscussionNotificationsJob, type: :job do
 
     expect(Notification::Discussion).not_to have_received(:deliver_all!)
   end
+
+  it 'runs one at a time per gift, so concurrent jobs never announce the same messages twice' do
+    idea = build(:gift_idea).tap { |gift| gift.save!(validate: false) }
+
+    expect(described_class.new(idea).concurrency_key).to eq("DiscussionNotificationsJob/GiftIdea/#{idea.id}")
+    expect(described_class.concurrency_limit).to eq(1)
+  end
 end

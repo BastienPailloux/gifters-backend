@@ -29,8 +29,10 @@ class Occasion
     end
 
     def self.recipients(occasion)
-      occasion.participants.where.not(id: occasion.celebrated_user_id).includes(:parent)
-              .map(&:responsible_user).uniq
+      # Filtré après le passage au parent : la personne fêtée ne doit pas être prévenue par
+      # l'intermédiaire de son enfant géré, membre du cercle.
+      occasion.participants.includes(:parent).map(&:responsible_user).uniq
+              .reject { |user| user.id == occasion.celebrated_user_id }
               .select { |user| Notification.enabled_for?(user, 'occasion_reminder') }
     end
   end

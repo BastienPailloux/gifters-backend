@@ -8,8 +8,11 @@
 # l'interrupteur. POST est aussi la cible du bouton « Se désabonner » des clients mail
 # (List-Unsubscribe-Post, RFC 8058), envoyé sans cookie ni jeton CSRF : le jeton du lien suffit.
 class UnsubscribesController < ApplicationController
-  # Jetons signés : on limite quand même les essais, inconnus compris (déclaré avant set_user).
-  rate_limit to: 30, within: 1.minute, name: 'unsubscribe_lookups', with: -> { head :too_many_requests }
+  # La page : on limite les essais par IP, jetons inconnus compris (déclaré avant set_user). Pas le
+  # POST : en un clic, il vient des serveurs des fournisseurs de messagerie (beaucoup de personnes,
+  # peu d'IP) et un 429 ferait perdre la désinscription ; le jeton signé ne se devine pas.
+  rate_limit to: 30, within: 1.minute, only: :show, name: 'unsubscribe_lookups',
+             with: -> { head :too_many_requests }
   skip_forgery_protection only: :create
   before_action :no_index, :set_user_and_preference
 
@@ -18,7 +21,8 @@ class UnsubscribesController < ApplicationController
   def show; end
 
   def create
-    @user.update!(Notification::PREFERENCES.fetch(@preference) => false)
+    # Un seul booléen : sans les validations du compte, qu'un vieux compte invalide ne bloque pas.
+    @user.update_columns(Notification::PREFERENCES.fetch(@preference) => false, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
     render :done
   end
 
