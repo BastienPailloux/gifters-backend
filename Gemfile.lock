@@ -368,9 +368,9 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7-arm64-darwin)
+    nokogiri (1.20.0-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
+    nokogiri (1.20.0-x86_64-linux-gnu)
       racc (~> 1.4)
     oauth2 (2.1.0)
       anonymous_loader (~> 0.1, >= 0.1.5)
@@ -649,7 +649,7 @@ DEPENDENCIES
   jbuilder
   jsonapi-serializer
   letter_opener
-  nokogiri (~> 1.18)
+  nokogiri (~> 1.20)
   omniauth-apple
   omniauth-google-oauth2
   omniauth-rails_csrf_protection
